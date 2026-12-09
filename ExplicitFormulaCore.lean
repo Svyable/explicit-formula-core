@@ -24,3 +24,4 @@ import ExplicitFormulaCore.ZetaResidue
 import ExplicitFormulaCore.HorizontalBound
 import ExplicitFormulaCore.Rectangle
 import ExplicitFormulaCore.RectanglePoles
+import ExplicitFormulaCore.GoodHeight

@@ -147,6 +147,15 @@ lines is nothing; we have done millions.
   `g` — needs the trivial-zero classification for Dirichlet L
   (not in this Mathlib rev) plus local factorizations at s = 0,
   −1 and the trivial zeros. Certified theorems 232 → 242.
+  CORRECTION Dec 9 (15): `logDerivBoundAtGoodHeight` is PROVED
+  in `GoodHeight.lean` (`logDerivBoundAtGoodHeight_of_primitive`,
+  primitive χ ≠ 1, UNCONDITIONAL, no GRH, standard axioms) —
+  the last analytic input for the corrected (G). The corrected
+  (G) now follows unconditionally for primitive χ ≠ 1, and the
+  Residue rework can proceed. Scope: primitive χ ≠ 1 only — the
+  def is false for imprimitive χ ≠ 1 (Euler-factor zeros on the
+  imaginary axis) and χ = 1 needs its own FE. Certified theorems
+  242 → 265.
   with an exponent-3
   conditional assembly already proved — and the unconditional
   exponent-3 theorem for χ ≠ 1 proved Dec 9 in
