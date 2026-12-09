@@ -40,9 +40,12 @@ lines is nothing; we have done millions.
   `logDerivStripBound`; 0 sorries. CORRECTION Dec 9: that strip
   bound is FALSE as stated — `not_logDerivStripBound_of_zero`
   proves the conditional negation in Lean — so the assembly can
-  never be applied as written. Re-scoped targets
-  `logDerivStripBoundOffLine` + `logDerivLineBound` are stated,
-  not proved).
+  never be applied as written. CORRECTION Dec 9 (2): the sharp
+  line bound `logDerivLineBound` is ALSO FALSE as stated
+  (`not_logDerivLineBound_of_zero`). Live target:
+  `logDerivStripBoundOffLine` (stated, not proved; blockers: a
+  digamma bound + differentiated Poisson–Jensen), with an
+  exponent-3 conditional assembly already proved).
 - **Spec, sorry-marked:** `ExplicitFormulaCore/Spec.lean` — the target
   theorems (zero counting, truncated + smoothed
   explicit formula, Bach Lemma 1 parts (3)(4)), each with its exact
@@ -53,18 +56,21 @@ lines is nothing; we have done millions.
   `LZeros` now lives in `Basic.lean`, breaking the old import cycle)
   and (Z) the zero-sum bound is DONE (`Spec.zeroSum_tsum_bound`;
   `GRHNonvanishing`/`GRHZerosOnLine` now live in `Basic.lean`).
-  (E) is REDUCED, not proved — and the reduction's hypothesis is
-  FALSE: the (L′/L) strip bound `logDerivStripBound` cannot hold on
-  any 2-D region containing a zero (conditional negation proved in
-  Lean, Dec 9). The re-scoped targets are the off-line bound
-  `logDerivStripBoundOffLine` and the sharp line bound
-  `logDerivLineBound` (both stated in `ExplicitFormula.lean`, not
-  proved) — prove them via differentiated Poisson–Jensen from the
-  `circle_bound`, then rework the assembly to consume them. The
-  truncated formula additionally needs a truncated Perron for ψ + a
+  (E) is REDUCED, not proved — and both of the reduction's
+  hypotheses are FALSE: the (L′/L) strip bound `logDerivStripBound`
+  cannot hold on any 2-D region containing a zero, and the sharp
+  line bound `logDerivLineBound` cannot hold either (the 1/ε pole
+  beats log(1/ε)) — both conditional negations proved in Lean,
+  Dec 9. The live target is the off-line bound
+  `logDerivStripBoundOffLine` (stated in `ExplicitFormula.lean`,
+  not proved; exact blockers: a digamma bound + differentiated
+  Poisson–Jensen from the `circle_bound`), with an exponent-3
+  conditional assembly already proved. The `(log Nx)²` exponent
+  via the line-bound route is dead; recovering it needs a
+  residue-sum route (exact residues + multiplicity handling) or a
+  Spec weakening to `(log Nx)³` (decision open). The truncated
+  formula additionally needs a truncated Perron for ψ + a
   multiplicity decision, and χ = 1 needs the pole subtraction.
-  Open spec question: keep Spec's `(log Nx)²` (needs the sharp line
-  bound) or weaken to `(log Nx)³` (crude off-line bound suffices).
   Then Bach / LLS / Fan–Pollack inputs. (P1′), (P2′), (P3′) and the
   smoothed Perron assembly are DONE and proved in `Perron.lean` — the
   `Re s > 1` / `s(s+1)` / `σ = 2` forms in the old decomposition doc

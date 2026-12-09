@@ -682,6 +682,7 @@ theorem not_logDerivStripBound_of_zero {χ : DirichletCharacter ℂ N} (hχ : χ
   have hcontra : K < K := lt_of_lt_of_le hlt hle
   exact (lt_irrefl K) hcontra
 
+
 /-- The `(L'/L)` bound on `Re s ≥ 3/2` — the part of the strip where the
 `χΛ` Dirichlet series still converges absolutely, so the bound is a
 constant (no `log` factor at all). This is the proved fragment of the
@@ -766,6 +767,367 @@ def logDerivLineBound (χ : DirichletCharacter ℂ N) : Prop :=
     ‖deriv (DirichletCharacter.LFunction χ) ((1 / 2 + ε) + t * Complex.I)
       / DirichletCharacter.LFunction χ ((1 / 2 + ε) + t * Complex.I)‖
       ≤ C * Real.log (N * (|t| + 2)) * Real.log (2 + 1 / ε)
+
+/-- Lower bound for `(L'/L)` near a zero, extracted from the proof of
+`not_logDerivStripBound_of_zero` (E-TRACE §8): along the horizontal ray
+`ρ + t` (`t > 0` real), `(L'/L)(ρ + t) = (k+1)/t + (deriv g)/(g)` with the
+second term bounded, so `‖(L'/L)(ρ+t)‖ ≥ (k+1)/t - B` for `t` small.
+This is the common core of both falsity arguments (strip bound and line
+bound). -/
+lemma logDeriv_lower_bound_near_zero {χ : DirichletCharacter ℂ N} (hχ : χ ≠ 1)
+    {ρ : ℂ} (hρ : ρ ∈ LZeros χ) :
+    ∃ k : ℕ, ∃ B δ : ℝ, 0 < δ ∧ ∀ t : ℝ, 0 < t → t < δ →
+      (k + 1 : ℝ) / t - B ≤
+        ‖deriv (DirichletCharacter.LFunction χ) (ρ + (t : ℂ))
+          / DirichletCharacter.LFunction χ (ρ + (t : ℂ))‖ := by
+  have hfρ : DirichletCharacter.LFunction χ ρ = 0 := hρ.1
+  have hfA : ∀ z : ℂ, AnalyticAt ℂ (DirichletCharacter.LFunction χ) z :=
+    fun z => (DirichletCharacter.differentiable_LFunction hχ).analyticAt z
+  have hf2 : DirichletCharacter.LFunction χ 2 ≠ 0 :=
+    DirichletCharacter.LFunction_ne_zero_of_one_le_re χ (Or.inl hχ) (by simp)
+  -- The order of vanishing at `ρ` is finite (else `L` vanishes near `ρ`,
+  -- hence identically, contradicting `L(2) ≠ 0`).
+  have htop : analyticOrderAt (DirichletCharacter.LFunction χ) ρ ≠ ⊤ := by
+    intro htop
+    rw [analyticOrderAt_eq_top] at htop
+    have hfreq : ∃ᶠ z in 𝓝[≠] ρ, DirichletCharacter.LFunction χ z = 0 :=
+      (eventually_nhdsWithin_of_eventually_nhds htop).frequently
+    have hA : AnalyticOnNhd ℂ (DirichletCharacter.LFunction χ)
+        (Metric.closedBall (2 : ℂ) (‖ρ - 2‖ + 1)) := fun x _ => hfA x
+    have hρball : ρ ∈ Metric.closedBall (2 : ℂ) (‖ρ - 2‖ + 1) := by
+      rw [Metric.mem_closedBall, dist_eq_norm]
+      linarith [norm_nonneg (ρ - 2)]
+    have hEq : Set.EqOn (DirichletCharacter.LFunction χ) 0
+        (Metric.closedBall (2 : ℂ) (‖ρ - 2‖ + 1)) :=
+      hA.eqOn_zero_of_preconnected_of_frequently_eq_zero
+        (convex_closedBall (2 : ℂ) (‖ρ - 2‖ + 1)).isPreconnected hρball hfreq
+    have h2mem : (2 : ℂ) ∈ Metric.closedBall (2 : ℂ) (‖ρ - 2‖ + 1) :=
+      Metric.mem_closedBall_self (by linarith [norm_nonneg (ρ - 2)])
+    exact hf2 (by simpa using hEq h2mem)
+  -- Write the order as `k + 1`, with `k + 1 ≠ 0` since `L ρ = 0`.
+  obtain ⟨m, hm⟩ : ∃ m : ℕ,
+      analyticOrderAt (DirichletCharacter.LFunction χ) ρ = (m : ℕ∞) :=
+    ⟨analyticOrderNatAt (DirichletCharacter.LFunction χ) ρ,
+      (Nat.cast_analyticOrderNatAt htop).symm⟩
+  have hm0 : m ≠ 0 := by
+    intro h0
+    have hord : analyticOrderAt (DirichletCharacter.LFunction χ) ρ = 0 := by
+      rw [hm, h0]; simp
+    exact (hfA ρ).analyticOrderAt_ne_zero.mpr hfρ hord
+  obtain ⟨k, hk⟩ : ∃ k : ℕ, m = k + 1 := ⟨m - 1, by omega⟩
+  subst hk
+  -- Factorisation `L z = (z - ρ)^(k+1) * g z` near `ρ`, with `g ρ ≠ 0`.
+  obtain ⟨g, hgA, hg0, hfg⟩ := (hfA ρ).analyticOrderAt_eq_natCast.mp hm
+  obtain ⟨ε1, hε1, hε1U⟩ := Metric.eventually_nhds_iff_ball.mp hfg
+  obtain ⟨r, hrpos, hrA⟩ := hgA.exists_ball_analyticOnNhd
+  have hgcont : ContinuousAt g ρ := hgA.continuousAt
+  have hdgcont : ContinuousAt (deriv g) ρ := hgA.deriv.continuousAt
+  have hgρpos : (0 : ℝ) < ‖g ρ‖ := norm_pos_iff.mpr hg0
+  obtain ⟨δg, hδg, hδg'⟩ :=
+    Metric.continuousAt_iff.mp hgcont (‖g ρ‖ / 2) (by linarith)
+  obtain ⟨δd, hδd, hδd'⟩ :=
+    Metric.continuousAt_iff.mp hdgcont (1 : ℝ) one_pos
+  -- Constants along the ray: `‖deriv g / g‖ ≤ B` near `ρ`.
+  set B : ℝ := (‖deriv g ρ‖ + 1) / (‖g ρ‖ / 2) with hBdef
+  set δ : ℝ := min (min (min ε1 δg) δd) r with hδdef
+  have hδpos : 0 < δ := by
+    rw [hδdef]
+    exact lt_min (lt_min (lt_min hε1 hδg) hδd) hrpos
+  have hδε1 : δ ≤ ε1 := by
+    rw [hδdef]
+    exact le_trans (min_le_left _ _) (le_trans (min_le_left _ _) (min_le_left _ _))
+  have hδg : δ ≤ δg := by
+    rw [hδdef]
+    exact le_trans (min_le_left _ _) (le_trans (min_le_left _ _) (min_le_right _ _))
+  have hδd : δ ≤ δd := by
+    rw [hδdef]
+    exact le_trans (min_le_left _ _) (min_le_right _ _)
+  have hδr : δ ≤ r := by rw [hδdef]; exact min_le_right _ _
+  refine ⟨k, B, δ, hδpos, ?_⟩
+  intro t htpos htδ
+  -- The point `s = ρ + t`.
+  set s : ℂ := ρ + (t : ℂ) with hsdef
+  have hs_sub : s - ρ = (t : ℂ) := by rw [hsdef]; ring
+  have hs_dist : ‖s - ρ‖ = t := by
+    rw [hs_sub]
+    exact (RCLike.norm_ofReal t).trans (abs_of_pos htpos)
+  have hs_ball1 : s ∈ Metric.ball ρ ε1 := by
+    rw [Metric.mem_ball, dist_eq_norm, hs_dist]
+    exact lt_of_lt_of_le htδ hδε1
+  have hs_ballg : dist s ρ < δg := by
+    rw [dist_eq_norm, hs_dist]; exact lt_of_lt_of_le htδ hδg
+  have hs_balld : dist s ρ < δd := by
+    rw [dist_eq_norm, hs_dist]; exact lt_of_lt_of_le htδ hδd
+  have hs_ballr : s ∈ Metric.ball ρ r := by
+    rw [Metric.mem_ball, dist_eq_norm, hs_dist]
+    exact lt_of_lt_of_le htδ hδr
+  -- `g s ≠ 0` and the bound `‖deriv g s / g s‖ ≤ B`.
+  have hgs_ne : g s ≠ 0 := by
+    have h1 := hδg' hs_ballg
+    rw [dist_eq_norm] at h1
+    have h2 : ‖g ρ‖ ≤ ‖g s‖ + ‖g s - g ρ‖ := by
+      have h := norm_add_le (g ρ - g s) (g s)
+      rw [sub_add_cancel, norm_sub_rev] at h
+      linarith [h]
+    have h3 : (0:ℝ) < ‖g s‖ := by linarith [hgρpos, h1, h2]
+    exact norm_pos_iff.mp h3
+  have hgs_norm : ‖g ρ‖ / 2 ≤ ‖g s‖ := by
+    have h1 := hδg' hs_ballg
+    rw [dist_eq_norm] at h1
+    have h2 : ‖g ρ‖ ≤ ‖g s‖ + ‖g s - g ρ‖ := by
+      have h := norm_add_le (g ρ - g s) (g s)
+      rw [sub_add_cancel, norm_sub_rev] at h
+      linarith [h]
+    linarith [h1, h2]
+  have hdgs_norm : ‖deriv g s‖ ≤ ‖deriv g ρ‖ + 1 := by
+    have h1 := hδd' hs_balld
+    rw [dist_eq_norm] at h1
+    calc ‖deriv g s‖ = ‖(deriv g s - deriv g ρ) + deriv g ρ‖ := by
+          rw [sub_add_cancel]
+      _ ≤ ‖deriv g s - deriv g ρ‖ + ‖deriv g ρ‖ := norm_add_le _ _
+      _ ≤ 1 + ‖deriv g ρ‖ := by linarith [h1]
+      _ = ‖deriv g ρ‖ + 1 := by ring
+  have hBbound : ‖deriv g s / g s‖ ≤ B := by
+    rw [hBdef, norm_div]
+    exact div_le_div₀ (by positivity : (0:ℝ) ≤ ‖deriv g ρ‖ + 1) hdgs_norm
+      (by linarith : (0:ℝ) < ‖g ρ‖ / 2) hgs_norm
+  -- `L s = t^(k+1) * g s` and `deriv L s = (k+1) t^k g s + t^(k+1) deriv g s`.
+  have hfs : DirichletCharacter.LFunction χ s = (t : ℂ) ^ (k + 1) * g s := by
+    have h := hε1U s hs_ball1
+    rw [hs_sub, smul_eq_mul] at h
+    exact h
+  have hEqs : DirichletCharacter.LFunction χ =ᶠ[𝓝 s]
+      (fun z => (z - ρ) ^ (k + 1) * g z) := by
+    have h : ∀ᶠ z in 𝓝 s,
+        DirichletCharacter.LFunction χ z = (z - ρ) ^ (k + 1) * g z := by
+      rw [Metric.eventually_nhds_iff_ball]
+      refine ⟨ε1 - t, by linarith, ?_⟩
+      intro z hz
+      rw [Metric.mem_ball] at hz
+      have hzρ : z ∈ Metric.ball ρ ε1 := by
+        rw [Metric.mem_ball, dist_eq_norm]
+        calc ‖z - ρ‖ = ‖(z - s) + (s - ρ)‖ := by rw [sub_add_sub_cancel]
+          _ ≤ ‖z - s‖ + ‖s - ρ‖ := norm_add_le _ _
+          _ < (ε1 - t) + t := by
+              rw [dist_eq_norm] at hz
+              have hsd : ‖s - ρ‖ = t := hs_dist
+              linarith [hz, hsd]
+          _ = ε1 := by ring
+      have h2 := hε1U z hzρ
+      simpa [smul_eq_mul] using h2
+    exact h
+  have hderiv : deriv (DirichletCharacter.LFunction χ) s
+      = ((k + 1 : ℕ) : ℂ) * (s - ρ) ^ k * g s + (s - ρ) ^ (k + 1) * deriv g s := by
+    have hder := hEqs.deriv_eq
+    rw [hder]
+    have hgA_s : AnalyticAt ℂ g s := hrA s hs_ballr
+    have hpow : HasDerivAt (fun z : ℂ => (z - ρ) ^ (k + 1))
+        (((k + 1 : ℕ) : ℂ) * (s - ρ) ^ k) s := by
+      have h1 : HasDerivAt (fun w : ℂ => w ^ (k + 1))
+          (((k + 1 : ℕ) : ℂ) * (s - ρ) ^ k) (s - ρ) :=
+        hasDerivAt_pow (k + 1) (s - ρ)
+      have h2 : HasDerivAt (fun z : ℂ => z - ρ) (1 : ℂ) s :=
+        (hasDerivAt_id s).sub_const ρ
+      have h3 := h1.comp s h2
+      simpa [Function.comp_def] using h3
+    have hmul := hpow.mul (hgA_s.differentiableAt.hasDerivAt)
+    exact hmul.deriv
+  -- Hence `(L'/L)(s) = (k+1)/t + (deriv g s)/(g s)`.
+  have hdiv : deriv (DirichletCharacter.LFunction χ) s
+      / DirichletCharacter.LFunction χ s
+      = (((k + 1 : ℕ) : ℂ) / (t : ℂ)) + deriv g s / g s := by
+    rw [hderiv, hfs, hs_sub]
+    have htne : (t : ℂ) ≠ 0 := by
+      exact_mod_cast ne_of_gt htpos
+    have htkne : (t : ℂ) ^ k ≠ 0 := pow_ne_zero k htne
+    field_simp
+    ring
+  -- Lower bound: `‖(L'/L)(s)‖ ≥ (k+1)/t - B`.
+  have hnorm_ratio : ‖(((k + 1 : ℕ) : ℂ) / (t : ℂ))‖ = (k + 1 : ℝ) / t := by
+    rw [norm_div]
+    have h1 : ‖(((k + 1 : ℕ) : ℂ))‖ = ((k + 1 : ℕ) : ℝ) := Complex.norm_natCast _
+    have h2 : ‖(t : ℂ)‖ = t := (RCLike.norm_ofReal t).trans (abs_of_pos htpos)
+    rw [h1, h2]
+    simp only [Nat.cast_add, Nat.cast_one]
+  have hge : (k + 1 : ℝ) / t - B ≤
+      ‖deriv (DirichletCharacter.LFunction χ) s
+        / DirichletCharacter.LFunction χ s‖ := by
+    rw [hdiv]
+    have h1 : ‖(((k + 1 : ℕ) : ℂ) / (t : ℂ))‖
+        ≤ ‖(((k + 1 : ℕ) : ℂ) / (t : ℂ)) + deriv g s / g s‖ + ‖deriv g s / g s‖ := by
+      calc ‖(((k + 1 : ℕ) : ℂ) / (t : ℂ))‖
+          = ‖((((k + 1 : ℕ) : ℂ) / (t : ℂ)) + deriv g s / g s) - deriv g s / g s‖ := by
+            rw [add_sub_cancel_right]
+        _ ≤ ‖(((k + 1 : ℕ) : ℂ) / (t : ℂ)) + deriv g s / g s‖ + ‖deriv g s / g s‖ :=
+            norm_sub_le _ _
+    rw [hnorm_ratio] at h1
+    linarith [h1, hBbound]
+  exact hge
+
+/-- `log (2 + 1/ε) ≤ 3 + 2/√ε` for `0 < ε ≤ 1` (from `log x ≤ 2√x`). -/
+lemma log_two_add_inv_le (ε : ℝ) (hε : 0 < ε) (_hε1 : ε ≤ 1) :
+    Real.log (2 + 1 / ε) ≤ 3 + 2 * (1 / Real.sqrt ε) := by
+  have h1 : (1:ℝ) ≤ 2 + 1 / ε := by
+    have hpos : (0:ℝ) < 1 / ε := by positivity
+    linarith
+  have h2 := log_le_two_mul_sqrt h1
+  have h3 : Real.sqrt (2 + 1 / ε) ≤ Real.sqrt 2 + Real.sqrt (1 / ε) := by
+    have hnn : (0:ℝ) ≤ Real.sqrt 2 + Real.sqrt (1 / ε) := by positivity
+    rw [← sq_le_sq₀ (Real.sqrt_nonneg _) hnn,
+      Real.sq_sqrt (by positivity : (0:ℝ) ≤ 2 + 1 / ε)]
+    rw [add_sq, Real.sq_sqrt (by norm_num : (0:ℝ) ≤ 2),
+      Real.sq_sqrt (by positivity : (0:ℝ) ≤ 1 / ε)]
+    have hnn2 : (0:ℝ) ≤ 2 * (Real.sqrt 2 * Real.sqrt (1 / ε)) := by positivity
+    linarith
+  have h4 : Real.sqrt 2 ≤ 3 / 2 := by
+    rw [← sq_le_sq₀ (Real.sqrt_nonneg _) (by norm_num : (0:ℝ) ≤ 3 / 2),
+      Real.sq_sqrt (by norm_num : (0:ℝ) ≤ 2)]
+    norm_num
+  have h5 : Real.sqrt (1 / ε) = 1 / Real.sqrt ε := by
+    rw [Real.sqrt_div (by norm_num : (0:ℝ) ≤ 1), Real.sqrt_one]
+  calc Real.log (2 + 1 / ε) ≤ 2 * Real.sqrt (2 + 1 / ε) := h2
+    _ ≤ 2 * (Real.sqrt 2 + Real.sqrt (1 / ε)) :=
+        mul_le_mul_of_nonneg_left h3 (by norm_num)
+    _ = 2 * Real.sqrt 2 + 2 * (1 / Real.sqrt ε) := by rw [h5]; ring
+    _ ≤ 2 * (3 / 2) + 2 * (1 / Real.sqrt ε) := by
+        have h6 : 2 * Real.sqrt 2 ≤ 2 * (3 / 2) :=
+          mul_le_mul_of_nonneg_left h4 (by norm_num : (0:ℝ) ≤ 2)
+        linarith [h6]
+    _ = 3 + 2 * (1 / Real.sqrt ε) := by ring
+
+/-- The SHARP line bound is FALSE whenever `L(χ, ·)` has a zero `ρ` with
+`Re ρ ≥ 1/2` (in particular under GRH, where every zero has `Re ρ = 1/2`).
+Proof: along the horizontal ray `s = ρ + t` (`t > 0` real), the point lies
+on the line `Re s = 1/2 + ε` with `ε = ρ.re - 1/2 + t` and `Im s = ρ.im`,
+and `‖(L'/L)(s)‖ ≥ (k+1)/t - B` by `logDeriv_lower_bound_near_zero`,
+while the claimed bound would give `≤ C·log(N(|ρ.im|+2))·log(2+1/ε)`.
+Since `ε ≥ t`, `log(2+1/ε) ≤ 3 + 2/√t`, so the right-hand side is
+`≪ 1/√t` while the left-hand side is `≫ 1/t`; choosing `t` small gives
+a contradiction. The `1/ε` pole term beats the `log(1/ε)` factor — the
+same obstruction as for the strip bound, one dimension lower. -/
+theorem not_logDerivLineBound_of_zero {χ : DirichletCharacter ℂ N} (hχ : χ ≠ 1)
+    {ρ : ℂ} (hρ : ρ ∈ LZeros χ) (hρre : 1 / 2 ≤ ρ.re) :
+    ¬ logDerivLineBound χ := by
+  intro hline
+  obtain ⟨C, hC, hb⟩ := hline
+  obtain ⟨k, B, δ, hδpos, key⟩ := logDeriv_lower_bound_near_zero hχ hρ
+  have hρre1 : ρ.re < 1 := hρ.2.2
+  -- `A := C * log (N * (|ρ.im| + 2)) ≥ 0`: the `t`-independent factor.
+  set A : ℝ := C * Real.log ((N : ℝ) * (|ρ.im| + 2)) with hAdef
+  have hlogN0 : (0:ℝ) ≤ Real.log ((N : ℝ) * (|ρ.im| + 2)) := by
+    apply Real.log_nonneg
+    have hN1 : (1:ℝ) ≤ (N:ℝ) :=
+      by exact_mod_cast Nat.one_le_iff_ne_zero.mpr (NeZero.ne N)
+    calc (1:ℝ) ≤ 1 * 2 := by norm_num
+      _ ≤ (N:ℝ) * (|ρ.im| + 2) :=
+          mul_le_mul hN1 (by linarith [abs_nonneg ρ.im]) (by norm_num) (by linarith)
+  have hA0 : 0 ≤ A := mul_nonneg hC hlogN0
+  -- `E := 3A + |B| + 2A + 1 > 0`: the constant in the `√t` comparison.
+  set E : ℝ := 3 * A + |B| + 2 * A + 1 with hEdef
+  have hEpos : 0 < E := by
+    rw [hEdef]; linarith [hA0, abs_nonneg B]
+  have hk1 : (0:ℝ) < (k + 1 : ℝ) := by
+    exact_mod_cast Nat.succ_pos k
+  -- The approach distance `t`: small enough to stay in the ball, `≤ 1/2`,
+  -- and `√t ≤ (k+1)/(2E)` so that `(3A+|B|)·t + 2A·√t < k+1`.
+  set t : ℝ := min (δ / 2) (min (1 / 2) (((k + 1 : ℝ) / (2 * E)) ^ 2)) with htdef
+  have htpos : 0 < t := by
+    rw [htdef]
+    exact lt_min (by linarith) (lt_min (by norm_num)
+      (pow_pos (div_pos hk1 (by linarith)) 2))
+  have htδ : t < δ := by
+    rw [htdef]
+    calc min (δ / 2) (min (1 / 2) (((k + 1 : ℝ) / (2 * E)) ^ 2))
+        ≤ δ / 2 := min_le_left _ _
+      _ < δ := by linarith
+  have ht12 : t ≤ 1 / 2 := by
+    rw [htdef]
+    calc min (δ / 2) (min (1 / 2) (((k + 1 : ℝ) / (2 * E)) ^ 2))
+        ≤ min (1 / 2) (((k + 1 : ℝ) / (2 * E)) ^ 2) := min_le_right _ _
+      _ ≤ 1 / 2 := min_le_left _ _
+  have hsqrt_t : Real.sqrt t ≤ (k + 1 : ℝ) / (2 * E) := by
+    have h1 : t ≤ ((k + 1 : ℝ) / (2 * E)) ^ 2 := by
+      rw [htdef]
+      exact le_trans (min_le_right _ _) (min_le_right _ _)
+    have h2 : (0:ℝ) ≤ (k + 1 : ℝ) / (2 * E) := div_nonneg hk1.le (by linarith)
+    calc Real.sqrt t ≤ Real.sqrt (((k + 1 : ℝ) / (2 * E)) ^ 2) :=
+          Real.sqrt_le_sqrt h1
+      _ = (k + 1 : ℝ) / (2 * E) := Real.sqrt_sq h2
+  -- `ε := ρ.re - 1/2 + t`: the line parameter of the point `s = ρ + t`.
+  set ε : ℝ := ρ.re - 1 / 2 + t with hεdef
+  have hεpos : 0 < ε := by rw [hεdef]; linarith [hρre, htpos]
+  have hε1 : ε ≤ 1 := by rw [hεdef]; linarith [hρre1, ht12]
+  have hεt : t ≤ ε := by rw [hεdef]; linarith [hρre]
+  have hsqrt_le : 1 / Real.sqrt ε ≤ 1 / Real.sqrt t :=
+    div_le_div_of_nonneg_left (by norm_num : (0:ℝ) ≤ 1)
+      (Real.sqrt_pos.mpr htpos) (Real.sqrt_le_sqrt hεt)
+  have hlogbound : Real.log (2 + 1 / ε) ≤ 3 + 2 * (1 / Real.sqrt t) := by
+    have h := log_two_add_inv_le ε hεpos hε1
+    have h6 : 2 * (1 / Real.sqrt ε) ≤ 2 * (1 / Real.sqrt t) :=
+      mul_le_mul_of_nonneg_left hsqrt_le (by norm_num)
+    linarith [h, h6]
+  -- The key inequality: `(k+1)/t > A·log(2+1/ε) + B`.
+  have hkey : A * Real.log (2 + 1 / ε) + B < (k + 1 : ℝ) / t := by
+    rw [lt_div_iff₀ htpos]
+    have ht_le_sqrt : t ≤ Real.sqrt t := by
+      have h1 : Real.sqrt t ≤ 1 := by
+        rw [Real.sqrt_le_one]
+        linarith [ht12]
+      calc t = Real.sqrt t * Real.sqrt t := (Real.mul_self_sqrt htpos.le).symm
+        _ ≤ 1 * Real.sqrt t := mul_le_mul_of_nonneg_right h1 (Real.sqrt_nonneg _)
+        _ = Real.sqrt t := one_mul _
+    have h9 : (3 * A + |B|) * t + 2 * A * Real.sqrt t < (k + 1 : ℝ) := by
+      have h10 : (3 * A + |B|) * t ≤ (3 * A + |B|) * Real.sqrt t :=
+        mul_le_mul_of_nonneg_left ht_le_sqrt (by positivity)
+      have h11 : (3 * A + |B| + 2 * A) * Real.sqrt t ≤ (k + 1 : ℝ) / 2 := by
+        have hle : 3 * A + |B| + 2 * A ≤ E := by rw [hEdef]; linarith
+        have h12 : (3 * A + |B| + 2 * A) * Real.sqrt t ≤ E * ((k + 1 : ℝ) / (2 * E)) := by
+          calc (3 * A + |B| + 2 * A) * Real.sqrt t ≤ E * Real.sqrt t :=
+                mul_le_mul_of_nonneg_right hle (Real.sqrt_nonneg _)
+            _ ≤ E * ((k + 1 : ℝ) / (2 * E)) :=
+                mul_le_mul_of_nonneg_left hsqrt_t hEpos.le
+        have h13 : E * ((k + 1 : ℝ) / (2 * E)) = (k + 1 : ℝ) / 2 := by
+          have hEne : E ≠ 0 := ne_of_gt hEpos
+          field_simp
+        linarith [h12, h13]
+      linarith [h10, h11]
+    have h13 : (A * Real.log (2 + 1 / ε) + B) * t
+        ≤ (3 * A + |B|) * t + 2 * A * Real.sqrt t := by
+      have h14 : A * Real.log (2 + 1 / ε) ≤ A * (3 + 2 * (1 / Real.sqrt t)) :=
+        mul_le_mul_of_nonneg_left hlogbound hA0
+      have h15 : (A * (3 + 2 * (1 / Real.sqrt t)) + |B|) * t
+          = (3 * A + |B|) * t + 2 * A * Real.sqrt t := by
+        have hne : Real.sqrt t ≠ 0 := (Real.sqrt_pos.mpr htpos).ne'
+        have hdiv : t / Real.sqrt t = Real.sqrt t := by
+          rw [div_eq_iff hne]
+          exact (Real.mul_self_sqrt htpos.le).symm
+        calc (A * (3 + 2 * (1 / Real.sqrt t)) + |B|) * t
+            = (3 * A + |B|) * t + 2 * A * (t / Real.sqrt t) := by ring
+          _ = (3 * A + |B|) * t + 2 * A * Real.sqrt t := by rw [hdiv]
+      calc (A * Real.log (2 + 1 / ε) + B) * t
+          ≤ (A * (3 + 2 * (1 / Real.sqrt t)) + |B|) * t := by
+            apply mul_le_mul_of_nonneg_right _ htpos.le
+            linarith [h14, le_abs_self B]
+        _ = (3 * A + |B|) * t + 2 * A * Real.sqrt t := h15
+    linarith [h13, h9]
+  -- The point `s = ρ + t` is `(1/2+ε) + ρ.im·I`, so the line bound applies.
+  have hpoint : ρ + (t : ℂ) = (1 / 2 : ℂ) + (ε : ℂ) + (ρ.im : ℂ) * Complex.I := by
+    rw [Complex.ext_iff]
+    constructor
+    · have e1 : (ρ + (t : ℂ)).re = ρ.re + t := by simp
+      have e2 : ((1 / 2 : ℂ) + (ε : ℂ) + (ρ.im : ℂ) * Complex.I).re = 1 / 2 + ε := by simp
+      rw [e1, e2, hεdef]; ring
+    · have e1 : (ρ + (t : ℂ)).im = ρ.im := by simp
+      have e2 : ((1 / 2 : ℂ) + (ε : ℂ) + (ρ.im : ℂ) * Complex.I).im = ρ.im := by simp
+      rw [e1, e2]
+  have hbound := hb ε hεpos hε1 ρ.im
+  rw [← hpoint] at hbound
+  have hAeq : C * Real.log ((N : ℝ) * (|ρ.im| + 2)) * Real.log (2 + 1 / ε)
+      = A * Real.log (2 + 1 / ε) := by rw [hAdef]
+  rw [hAeq] at hbound
+  have hlow := key t htpos htδ
+  linarith [hbound, hlow, hkey]
+
 
 theorem norm_sq_two_add_mul_I (t : ℝ) :
     ‖(2 : ℂ) + t * Complex.I‖ ^ 2 = 4 + t ^ 2 := by
@@ -1503,6 +1865,291 @@ theorem horizontal_integral_tendsto_zero (χ : DirichletCharacter ℂ N)
       simp only [Nat.cast_add, Nat.cast_one, Complex.ofReal_add, Complex.ofReal_one,
         Complex.ofReal_natCast]) key.2
 
+/-! ## Off-line versions of the vertical/horizontal helpers
+
+The same lemmas as above, but conditional on the off-line bound
+(`Re s ≥ 1/2 + ε`, constant `C` depending on `ε`) instead of the false
+full strip bound. The proofs are the same verbatim: the helpers only
+ever apply the bound at points with `Re s ≥ 1/2 + ε`. -/
+
+/-- Pointwise bound for the smoothed Perron integrand on `Re s = 1/2 + ε`,
+conditional on the off-line bound. -/
+theorem perronIntegrand_norm_le_of_re_half_eps_offLine (χ : DirichletCharacter ℂ N)
+    {C ε : ℝ} (hC : 0 ≤ C)
+    (hbound : ∀ s : ℂ, 1 / 2 + ε ≤ s.re → s.re ≤ 2 →
+      ‖deriv (DirichletCharacter.LFunction χ) s / DirichletCharacter.LFunction χ s‖
+        ≤ C * (Real.log (N * (|s.im| + 2))) ^ 2)
+    {x : ℝ} (hx : 1 ≤ x) (hε : 0 < ε) (hε2 : ε ≤ 1) {t : ℝ} :
+    ‖perronIntegrand χ x ((1/2 + ε) + t * Complex.I)‖
+      ≤ C * (Real.log (N * (|t| + 2))) ^ 2 * x ^ (1/2 + ε) * (2 * (1 + t ^ 2)⁻¹) := by
+  set s : ℂ := (1/2 + ε) + t * Complex.I with hs
+  have hsre : s.re = 1/2 + ε := by simp [hs]
+  have hsim : s.im = t := by simp [hs]
+  have hLbound : ‖deriv (DirichletCharacter.LFunction χ) s
+      / DirichletCharacter.LFunction χ s‖
+      ≤ C * (Real.log (N * (|t| + 2))) ^ 2 := by
+    have h := hbound s (by rw [hsre]) (by rw [hsre]; linarith)
+    rwa [hsim] at h
+  have hpow : ‖(x : ℂ) ^ s‖ = x ^ (1/2 + ε) := by
+    rw [Complex.norm_cpow_eq_rpow_re_of_pos (by linarith : (0:ℝ) < x), hsre]
+  have hden : (1/2 : ℝ) * (1 + t ^ 2) ≤ ‖s * (s + 1)‖ := by
+    have hsq1 : ‖s‖ ^ 2 = (1/2 + ε) ^ 2 + t ^ 2 := by
+      rw [← Complex.normSq_eq_norm_sq, Complex.normSq_apply]
+      simp [hs]
+      ring
+    have hsq2 : ‖s + 1‖ ^ 2 = (3/2 + ε) ^ 2 + t ^ 2 := by
+      rw [← Complex.normSq_eq_norm_sq, Complex.normSq_apply]
+      simp [hs]
+      ring
+    have h1 : (1/2 : ℝ) * Real.sqrt (1 + t ^ 2) ≤ ‖s‖ := by
+      have h1a : ((1/2 : ℝ) * Real.sqrt (1 + t ^ 2)) ^ 2 ≤ ‖s‖ ^ 2 := by
+        rw [mul_pow, Real.sq_sqrt (by positivity : (0:ℝ) ≤ 1 + t ^ 2), hsq1]
+        nlinarith [sq_nonneg ε, sq_nonneg t]
+      exact (sq_le_sq₀ (by positivity) (norm_nonneg _)).mp h1a
+    have h2 : Real.sqrt (1 + t ^ 2) ≤ ‖s + 1‖ := by
+      have h2a : (Real.sqrt (1 + t ^ 2)) ^ 2 ≤ ‖s + 1‖ ^ 2 := by
+        rw [Real.sq_sqrt (by positivity : (0:ℝ) ≤ 1 + t ^ 2), hsq2]
+        nlinarith [sq_nonneg ε, sq_nonneg t]
+      exact (sq_le_sq₀ (Real.sqrt_nonneg _) (norm_nonneg _)).mp h2a
+    calc (1/2 : ℝ) * (1 + t ^ 2)
+        = ((1/2) * Real.sqrt (1 + t ^ 2)) * Real.sqrt (1 + t ^ 2) := by
+          rw [mul_assoc, Real.mul_self_sqrt (by positivity : (0:ℝ) ≤ 1 + t ^ 2)]
+      _ ≤ ‖s‖ * ‖s + 1‖ := mul_le_mul h1 h2 (Real.sqrt_nonneg _) (by positivity)
+      _ = ‖s * (s + 1)‖ := (norm_mul _ _).symm
+  unfold perronIntegrand
+  rw [norm_div, norm_mul, hpow, norm_neg]
+  have hnum : ‖deriv (DirichletCharacter.LFunction χ) s
+      / DirichletCharacter.LFunction χ s‖ * x ^ (1/2 + ε)
+      ≤ C * (Real.log (N * (|t| + 2))) ^ 2 * x ^ (1/2 + ε) :=
+    mul_le_mul_of_nonneg_right hLbound
+      (Real.rpow_nonneg (by linarith : (0:ℝ) ≤ x) _)
+  have hdenpos : (0:ℝ) < (1/2) * (1 + t ^ 2) := by positivity
+  have htarget : C * (Real.log (N * (|t| + 2))) ^ 2 * x ^ (1/2 + ε)
+        / ((1/2) * (1 + t ^ 2))
+      = C * (Real.log (N * (|t| + 2))) ^ 2 * x ^ (1/2 + ε) * (2 * (1 + t ^ 2)⁻¹) := by
+    field_simp
+  rw [← htarget]
+  exact div_le_div₀
+    (mul_nonneg (mul_nonneg hC (sq_nonneg _)) (Real.rpow_nonneg (by linarith : (0:ℝ) ≤ x) _))
+    hnum hdenpos hden
+/-- Integrability of the smoothed Perron integrand on `Re s = 1/2 + ε`. -/
+theorem perronIntegrand_integrable_re_half_eps_offLine (χ : DirichletCharacter ℂ N)
+    (hχ : χ ≠ 1) (hGRH : GRHNonvanishing)
+    {C ε : ℝ} (hC : 0 ≤ C)
+    (hbound : ∀ s : ℂ, 1 / 2 + ε ≤ s.re → s.re ≤ 2 →
+      ‖deriv (DirichletCharacter.LFunction χ) s / DirichletCharacter.LFunction χ s‖
+        ≤ C * (Real.log (N * (|s.im| + 2))) ^ 2)
+    {x : ℝ} (hx : 1 ≤ x) (hε : 0 < ε) (hε2 : ε ≤ 1) (hN : 1 ≤ N) :
+    Integrable (fun t : ℝ => perronIntegrand χ x ((1/2 + ε) + t * Complex.I)) := by
+  have hdom : Integrable (fun t : ℝ => (C * x ^ (1/2 + ε) * 2)
+      * ((Real.log (N * (|t| + 2))) ^ 2 * (1 + t ^ 2)⁻¹)) :=
+    (integrable_log_sq_N_div_one_add_sq hN).const_mul _
+  refine Integrable.mono' hdom
+    ((continuous_perronIntegrand_re_half_eps χ hχ hGRH hx hε hε2).aestronglyMeasurable)
+    (Filter.Eventually.of_forall fun t => ?_)
+  have hpt := perronIntegrand_norm_le_of_re_half_eps_offLine χ hC hbound hx hε hε2 (t := t)
+  calc ‖perronIntegrand χ x ((1/2 + ε) + t * Complex.I)‖
+      ≤ C * (Real.log (N * (|t| + 2))) ^ 2 * x ^ (1/2 + ε) * (2 * (1 + t ^ 2)⁻¹) := hpt
+    _ = (C * x ^ (1/2 + ε) * 2) * ((Real.log (N * (|t| + 2))) ^ 2 * (1 + t ^ 2)⁻¹) := by ring
+/-- The `Re s = 1/2 + ε` vertical integral, bounded by the off-line constant. -/
+theorem perron_integral_bound_re_half_eps_offLine (χ : DirichletCharacter ℂ N)
+    (hχ : χ ≠ 1) (hGRH : GRHNonvanishing)
+    {C ε : ℝ} (hC : 0 ≤ C)
+    (hbound : ∀ s : ℂ, 1 / 2 + ε ≤ s.re → s.re ≤ 2 →
+      ‖deriv (DirichletCharacter.LFunction χ) s / DirichletCharacter.LFunction χ s‖
+        ≤ C * (Real.log (N * (|s.im| + 2))) ^ 2)
+    {x : ℝ} (hx : 1 ≤ x) (hε : 0 < ε) (hε2 : ε ≤ 1) (hN : 2 ≤ N) :
+    ‖∫ t : ℝ, perronIntegrand χ x ((1/2 + ε) + t * Complex.I)‖
+      ≤ (C * x ^ (1/2 + ε) * 2)
+        * (2 * Real.pi * (Real.log N) ^ 2 + 2 * logSqIntegral) := by
+  have hN1 : (1:ℝ) ≤ (N:ℝ) := by exact_mod_cast (by omega : 1 ≤ N)
+  have hint := perronIntegrand_integrable_re_half_eps_offLine χ hχ hGRH hC hbound hx hε hε2
+    (by omega : 1 ≤ N)
+  have hdom : Integrable (fun t : ℝ => (C * x ^ (1/2 + ε) * 2)
+      * ((Real.log (N * (|t| + 2))) ^ 2 * (1 + t ^ 2)⁻¹)) :=
+    (integrable_log_sq_N_div_one_add_sq (by omega : 1 ≤ N)).const_mul _
+  have hpt : ∀ t : ℝ, ‖perronIntegrand χ x ((1/2 + ε) + t * Complex.I)‖
+      ≤ (C * x ^ (1/2 + ε) * 2) * ((Real.log (N * (|t| + 2))) ^ 2 * (1 + t ^ 2)⁻¹) := by
+    intro t
+    have h := perronIntegrand_norm_le_of_re_half_eps_offLine χ hC hbound hx hε hε2 (t := t)
+    calc ‖perronIntegrand χ x ((1/2 + ε) + t * Complex.I)‖
+        ≤ C * (Real.log (N * (|t| + 2))) ^ 2 * x ^ (1/2 + ε) * (2 * (1 + t ^ 2)⁻¹) := h
+      _ = (C * x ^ (1/2 + ε) * 2) * ((Real.log (N * (|t| + 2))) ^ 2 * (1 + t ^ 2)⁻¹) := by ring
+  calc ‖∫ t : ℝ, perronIntegrand χ x ((1/2 + ε) + t * Complex.I)‖
+      ≤ ∫ t : ℝ, (C * x ^ (1/2 + ε) * 2)
+          * ((Real.log (N * (|t| + 2))) ^ 2 * (1 + t ^ 2)⁻¹) :=
+        MeasureTheory.norm_integral_le_of_norm_le hdom (Filter.Eventually.of_forall hpt)
+    _ = (C * x ^ (1/2 + ε) * 2)
+          * ∫ t : ℝ, (Real.log (N * (|t| + 2))) ^ 2 * (1 + t ^ 2)⁻¹ := by
+        rw [MeasureTheory.integral_const_mul]
+    _ ≤ (C * x ^ (1/2 + ε) * 2)
+          * (2 * Real.pi * (Real.log N) ^ 2 + 2 * logSqIntegral) :=
+        mul_le_mul_of_nonneg_left (integral_log_sq_N_le hN)
+          (mul_nonneg (mul_nonneg hC (Real.rpow_nonneg (by linarith : (0:ℝ) ≤ x) _))
+            (by norm_num))
+/-- Pointwise bound for the smoothed Perron integrand on a horizontal line
+`|Im s| = T`, `1/2+ε ≤ Re s ≤ 2`, conditional on the off-line bound. -/
+theorem perronIntegrand_norm_le_horizontal_of_offLine (χ : DirichletCharacter ℂ N)
+    {C ε : ℝ} (hC : 0 ≤ C)
+    (hbound : ∀ s : ℂ, 1 / 2 + ε ≤ s.re → s.re ≤ 2 →
+      ‖deriv (DirichletCharacter.LFunction χ) s / DirichletCharacter.LFunction χ s‖
+        ≤ C * (Real.log (N * (|s.im| + 2))) ^ 2)
+    {x T : ℝ} (hx : 1 ≤ x) (hT : 1 ≤ T)
+    {s : ℂ} (hsre2 : 1 / 2 + ε ≤ s.re) (hsre : s.re ≤ 2) (hsim : |s.im| = T) :
+    ‖perronIntegrand χ x s‖
+      ≤ C * (Real.log (N * (T + 2))) ^ 2 * x ^ 2 / T ^ 2 := by
+  have hLbound : ‖deriv (DirichletCharacter.LFunction χ) s
+      / DirichletCharacter.LFunction χ s‖
+      ≤ C * (Real.log (N * (T + 2))) ^ 2 := by
+    have h := hbound s hsre2 hsre
+    rwa [hsim] at h
+  have hpow : ‖(x : ℂ) ^ s‖ ≤ x ^ 2 := by
+    rw [Complex.norm_cpow_eq_rpow_re_of_pos (by linarith : (0:ℝ) < x), ← Real.rpow_two]
+    exact Real.rpow_le_rpow_of_exponent_le (by linarith : (1:ℝ) ≤ x) hsre
+  have hden : (T:ℝ) ^ 2 ≤ ‖s * (s + 1)‖ := by
+    have h1 : T ≤ ‖s‖ := by
+      have h := Complex.abs_im_le_norm s
+      rw [hsim] at h
+      exact h
+    have h2 : T ≤ ‖s + 1‖ := by
+      have h := Complex.abs_im_le_norm (s + 1)
+      have him : (s + 1).im = s.im := by simp
+      rw [him, hsim] at h
+      exact h
+    calc (T:ℝ) ^ 2 = T * T := by ring
+      _ ≤ ‖s‖ * ‖s + 1‖ := mul_le_mul h1 h2 (by linarith : (0:ℝ) ≤ T) (norm_nonneg _)
+      _ = ‖s * (s + 1)‖ := (norm_mul _ _).symm
+  unfold perronIntegrand
+  rw [norm_div, norm_mul, norm_neg]
+  have hnum : ‖deriv (DirichletCharacter.LFunction χ) s
+      / DirichletCharacter.LFunction χ s‖ * ‖(x : ℂ) ^ s‖
+      ≤ C * (Real.log (N * (T + 2))) ^ 2 * x ^ 2 :=
+    mul_le_mul hLbound hpow (norm_nonneg _) (mul_nonneg hC (sq_nonneg _))
+  exact div_le_div₀
+    (mul_nonneg (mul_nonneg hC (sq_nonneg _)) (by positivity))
+    hnum (by positivity : (0:ℝ) < T ^ 2) hden
+/-- Horizontal integral bound along a path of height `T`. -/
+theorem horizontal_integral_bound_offLine (χ : DirichletCharacter ℂ N)
+    {C ε : ℝ} (hC : 0 ≤ C)
+    (hbound : ∀ s : ℂ, 1 / 2 + ε ≤ s.re → s.re ≤ 2 →
+      ‖deriv (DirichletCharacter.LFunction χ) s / DirichletCharacter.LFunction χ s‖
+        ≤ C * (Real.log (N * (|s.im| + 2))) ^ 2)
+    {x T : ℝ} (hx : 1 ≤ x) (hε : 0 < ε) (hε2 : ε ≤ 1) (hT : 1 ≤ T)
+    {w : ℝ → ℂ}
+    (hw : ∀ σ ∈ Set.uIcc (1/2 + ε) 2, (1/2 + ε) ≤ (w σ).re ∧ (w σ).re ≤ 2 ∧ |(w σ).im| = T) :
+    ‖∫ σ : ℝ in (1/2 + ε)..2, perronIntegrand χ x (w σ)‖
+      ≤ (3/2) * C * (Real.log (N * (T + 2))) ^ 2 * x ^ 2 / T ^ 2 := by
+  have hpt : ∀ σ ∈ Set.uIcc (1/2 + ε) 2, ‖perronIntegrand χ x (w σ)‖
+      ≤ C * (Real.log (N * (T + 2))) ^ 2 * x ^ 2 / T ^ 2 := by
+    intro σ hσ
+    obtain ⟨h1, h2, h3⟩ := hw σ hσ
+    exact perronIntegrand_norm_le_horizontal_of_offLine χ hC hbound hx hT h1 h2 h3
+  have hM : (0:ℝ) ≤ C * (Real.log (N * (T + 2))) ^ 2 * x ^ 2 / T ^ 2 :=
+    div_nonneg (mul_nonneg (mul_nonneg hC (sq_nonneg _)) (by positivity)) (by positivity)
+  calc ‖∫ σ : ℝ in (1/2 + ε)..2, perronIntegrand χ x (w σ)‖
+      ≤ (2 - (1/2 + ε)) * (C * (Real.log (N * (T + 2))) ^ 2 * x ^ 2 / T ^ 2) :=
+        intervalIntegral_bound_of_pointwise (by linarith) hpt
+    _ ≤ (3/2) * (C * (Real.log (N * (T + 2))) ^ 2 * x ^ 2 / T ^ 2) :=
+        mul_le_mul_of_nonneg_right (by linarith) hM
+    _ = (3/2) * C * (Real.log (N * (T + 2))) ^ 2 * x ^ 2 / T ^ 2 := by ring
+/-- Both horizontal integrals in the contour shift tend to `0` as the
+height `n → ∞`. -/
+theorem horizontal_integral_tendsto_zero_offLine (χ : DirichletCharacter ℂ N)
+    {C ε : ℝ} (hC : 0 ≤ C)
+    (hbound : ∀ s : ℂ, 1 / 2 + ε ≤ s.re → s.re ≤ 2 →
+      ‖deriv (DirichletCharacter.LFunction χ) s / DirichletCharacter.LFunction χ s‖
+        ≤ C * (Real.log (N * (|s.im| + 2))) ^ 2)
+    {x : ℝ} (hx : 1 ≤ x) (hε : 0 < ε) (hε2 : ε ≤ 1) (hN : 1 ≤ N) :
+    Filter.Tendsto (fun n : ℕ => ∫ σ : ℝ in (1/2 + ε)..2,
+        perronIntegrand χ x (σ + (n:ℝ) * Complex.I)) Filter.atTop (𝓝 0) ∧
+    Filter.Tendsto (fun n : ℕ => ∫ σ : ℝ in (1/2 + ε)..2,
+        perronIntegrand χ x (σ - (n:ℝ) * Complex.I)) Filter.atTop (𝓝 0) := by
+  have hNpos : (0:ℝ) < (N:ℝ) := by exact_mod_cast (by omega : 0 < N)
+  -- the dominating sequence tends to 0
+  have hg0 : Filter.Tendsto (fun n : ℕ => (3/2) * C
+      * (Real.log (N * (((n:ℝ) + 1) + 2))) ^ 2 * x ^ 2 / ((n:ℝ) + 1) ^ 2)
+      Filter.atTop (𝓝 0) := by
+    apply squeeze_zero (g := fun n : ℕ => (36 * C * (N:ℝ) * x ^ 2) / ((n:ℝ) + 1))
+    · intro n
+      exact div_nonneg (mul_nonneg (mul_nonneg (mul_nonneg (by norm_num) hC) (sq_nonneg _))
+        (by positivity)) (by positivity)
+    · intro n
+      set y : ℝ := (n:ℝ) + 1 with hy
+      have hy1 : (1:ℝ) ≤ y := by
+        have hnn : (0:ℝ) ≤ (n:ℝ) := Nat.cast_nonneg n
+        linarith
+      have hypos : (0:ℝ) < y := by linarith
+      have hNy : (1:ℝ) ≤ (N:ℝ) * (y + 2) := by
+        have h1 : (1:ℝ) ≤ (N:ℝ) := by exact_mod_cast hN
+        have h2 : (1:ℝ) ≤ y + 2 := by linarith
+        calc (1:ℝ) = 1 * 1 := (one_mul 1).symm
+          _ ≤ (N:ℝ) * (y + 2) := mul_le_mul h1 h2 (by norm_num) (by linarith)
+      have hlog : Real.log ((N:ℝ) * (y + 2)) ≤ 2 * Real.sqrt ((N:ℝ) * (y + 2)) :=
+        log_le_two_mul_sqrt hNy
+      have hlognn : (0:ℝ) ≤ Real.log ((N:ℝ) * (y + 2)) := Real.log_nonneg hNy
+      have hlog2 : (Real.log ((N:ℝ) * (y + 2))) ^ 2 ≤ 4 * ((N:ℝ) * (y + 2)) := by
+        have h := pow_le_pow_left₀ hlognn hlog 2
+        rw [mul_pow, Real.sq_sqrt (by positivity : (0:ℝ) ≤ (N:ℝ) * (y + 2))] at h
+        linarith [h]
+      have hx2 : (0:ℝ) ≤ x ^ 2 := by positivity
+      have hnum : (3/2) * C * (Real.log ((N:ℝ) * (y + 2))) ^ 2 * x ^ 2
+          ≤ (3/2) * C * (4 * ((N:ℝ) * (y + 2))) * x ^ 2 :=
+        mul_le_mul_of_nonneg_right
+          (mul_le_mul_of_nonneg_left hlog2 (mul_nonneg (by norm_num) hC)) hx2
+      have hrat : (y + 2) / y ^ 2 ≤ 6 / y := by
+        rw [div_le_iff₀ (by positivity : (0:ℝ) < y ^ 2)]
+        have heq : (6 / y) * y ^ 2 = 6 * y := by field_simp
+        rw [heq]
+        linarith [hy1]
+      calc (3/2) * C * (Real.log ((N:ℝ) * (y + 2))) ^ 2 * x ^ 2 / y ^ 2
+          ≤ (3/2) * C * (4 * ((N:ℝ) * (y + 2))) * x ^ 2 / y ^ 2 :=
+            div_le_div₀
+              (mul_nonneg (mul_nonneg (mul_nonneg (by norm_num : (0:ℝ) ≤ 3/2) hC)
+                (mul_nonneg (by norm_num) (mul_nonneg hNpos.le (by linarith : (0:ℝ) ≤ y + 2)))) hx2)
+              hnum (pow_pos hypos 2) (le_refl _)
+        _ = 6 * C * (N:ℝ) * x ^ 2 * (y + 2) / y ^ 2 := by ring
+        _ = (6 * C * (N:ℝ) * x ^ 2) * ((y + 2) / y ^ 2) := by rw [mul_div_assoc]
+        _ ≤ (6 * C * (N:ℝ) * x ^ 2) * (6 / y) :=
+            mul_le_mul_of_nonneg_left hrat
+              (mul_nonneg (mul_nonneg (mul_nonneg (by norm_num) hC) hNpos.le) hx2)
+        _ = 36 * C * (N:ℝ) * x ^ 2 / y := by ring
+    · have h := (tendsto_const_div_atTop_nhds_zero_nat (36 * C * (N:ℝ) * x ^ 2)).comp
+        (Filter.tendsto_add_atTop_nat 1)
+      exact Filter.Tendsto.congr (fun n => by norm_cast) h
+  -- shifted integrals tend to 0 (first at height `n + 1`, then unshifted)
+  have key : Filter.Tendsto (fun n : ℕ => ∫ σ : ℝ in (1/2 + ε)..2,
+        perronIntegrand χ x (σ + ((n:ℝ) + 1) * Complex.I)) Filter.atTop (𝓝 0) ∧
+      Filter.Tendsto (fun n : ℕ => ∫ σ : ℝ in (1/2 + ε)..2,
+        perronIntegrand χ x (σ - ((n:ℝ) + 1) * Complex.I)) Filter.atTop (𝓝 0) := by
+    constructor
+    · apply squeeze_zero_norm _ hg0
+      intro n
+      exact horizontal_integral_bound_offLine χ hC hbound hx hε hε2 (by linarith : (1:ℝ) ≤ (n:ℝ) + 1)
+        (w := fun σ => σ + ((n:ℝ) + 1) * Complex.I) (by
+          intro σ hσ
+          rw [Set.uIcc_of_le (by linarith : (1/2 + ε : ℝ) ≤ 2)] at hσ
+          refine ⟨by simpa using hσ.1, by simpa using hσ.2, ?_⟩
+          have him : (σ + ((n:ℝ) + 1) * Complex.I).im = (n:ℝ) + 1 := by simp
+          rw [him, abs_of_nonneg (by linarith : (0:ℝ) ≤ (n:ℝ) + 1)])
+    · apply squeeze_zero_norm _ hg0
+      intro n
+      exact horizontal_integral_bound_offLine χ hC hbound hx hε hε2 (by linarith : (1:ℝ) ≤ (n:ℝ) + 1)
+        (w := fun σ => σ - ((n:ℝ) + 1) * Complex.I) (by
+          intro σ hσ
+          rw [Set.uIcc_of_le (by linarith : (1/2 + ε : ℝ) ≤ 2)] at hσ
+          refine ⟨by simpa using hσ.1, by simpa using hσ.2, ?_⟩
+          have him : (σ - ((n:ℝ) + 1) * Complex.I).im = -((n:ℝ) + 1) := by simp
+          rw [him, abs_neg, abs_of_nonneg (by linarith : (0:ℝ) ≤ (n:ℝ) + 1)])
+  constructor
+  · rw [← Filter.tendsto_add_atTop_iff_nat 1]
+    exact Filter.Tendsto.congr (fun n => by
+      simp only [Nat.cast_add, Nat.cast_one, Complex.ofReal_add, Complex.ofReal_one,
+        Complex.ofReal_natCast]) key.1
+  · rw [← Filter.tendsto_add_atTop_iff_nat 1]
+    exact Filter.Tendsto.congr (fun n => by
+      simp only [Nat.cast_add, Nat.cast_one, Complex.ofReal_add, Complex.ofReal_one,
+        Complex.ofReal_natCast]) key.2
+
 /-! ## Assembly: the smoothed bound conditional on the strip bound -/
 
 /-- The smoothed explicit bound, χ ≠ 1, conditional on the `(L'/L)` strip
@@ -1691,6 +2338,236 @@ theorem smoothed_explicit_bound_of_logDeriv_bound (χ : DirichletCharacter ℂ N
       _ = max ((2 * CL * Real.exp 1) * (1 + logSqIntegral / (Real.pi * (Real.log 2) ^ 2)))
             (Real.exp 1 / (Real.log 2) ^ 2) * Real.sqrt x * (Real.log ((N:ℝ) * x)) ^ 2 := by ring
 
+/-- The smoothed explicit bound, χ ≠ 1, conditional on the UNIFORM
+off-line `(L'/L)` bound (constant `C₀/ε` on `Re s ≥ 1/2 + ε`).
+Exponent 3: the `1/ε = log x` factor from the off-line constant costs one
+extra `log(Nx)` against the `√x·(log Nx)²` of the strip-bound version.
+Stated for `‖chebPsiSmooth χ x‖` (rather than `‖ψ_smooth − mainTermSmooth‖`)
+because `mainTermSmooth` is defined in `Spec.lean`, which this file must not
+import (cycle); `mainTermSmooth χ x = 0` for χ ≠ 1, so the Spec wiring
+rewrites it to `0` and applies this. The χ = 1 case (ζ pole subtraction)
+is a separate sub-case and is NOT covered here. -/
+theorem smoothed_explicit_bound_of_logDeriv_bound_offLine (χ : DirichletCharacter ℂ N)
+    (hχ : χ ≠ 1) (hGRH : GRHNonvanishing)
+    {C₀ : ℝ} (hC₀ : 0 ≤ C₀)
+    (hL : ∀ ε : ℝ, 0 < ε → ε ≤ 1 → ∀ s : ℂ, 1 / 2 + ε ≤ s.re → s.re ≤ 2 →
+      ‖deriv (DirichletCharacter.LFunction χ) s / DirichletCharacter.LFunction χ s‖
+        ≤ (C₀ / ε) * (Real.log (N * (|s.im| + 2))) ^ 2) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ x : ℝ, 1 ≤ x →
+      ‖chebPsiSmooth χ x‖ ≤
+        C * Real.sqrt x * (Real.log (N * x)) ^ 3 := by
+  have hN2 : 2 ≤ N := by
+    by_contra hlt
+    push Not at hlt
+    interval_cases N
+    · exact (NeZero.ne 0) rfl
+    · exact hχ (Subsingleton.elim χ 1)
+  have hN1 : (1:ℝ) ≤ (N:ℝ) := by exact_mod_cast (by omega : 1 ≤ N)
+  have hlog2pos : (0:ℝ) < Real.log 2 := Real.log_pos (by norm_num)
+  have hpi : Real.pi ≠ 0 := ne_of_gt Real.pi_pos
+  refine ⟨max ((2 * C₀ * Real.exp 1) * (1 + logSqIntegral / (Real.pi * (Real.log 2) ^ 2)))
+    (Real.exp 1 / (Real.log 2) ^ 3),
+    le_trans (by positivity : (0:ℝ) ≤ Real.exp 1 / (Real.log 2) ^ 3) (le_max_right _ _), ?_⟩
+  intro x hx
+  have hlogNx : Real.log 2 ≤ Real.log ((N:ℝ) * x) := by
+    have h1 : (2:ℝ) ≤ (N:ℝ) * x := by
+      calc (2:ℝ) = 2 * 1 := by norm_num
+        _ ≤ (N:ℝ) * x := mul_le_mul (by exact_mod_cast hN2) hx (by norm_num) (by linarith)
+    exact Real.log_le_log (by norm_num) h1
+  have hlogN : (0:ℝ) ≤ Real.log N := Real.log_nonneg hN1
+  have hlogNle : Real.log N ≤ Real.log ((N:ℝ) * x) :=
+    Real.log_le_log (by positivity) (by
+      calc (N:ℝ) = (N:ℝ) * 1 := by ring
+        _ ≤ (N:ℝ) * x := mul_le_mul_of_nonneg_left hx (by positivity))
+  have hsqN : (Real.log N) ^ 2 ≤ (Real.log ((N:ℝ) * x)) ^ 2 :=
+    pow_le_pow_left₀ hlogN hlogNle 2
+  have hK0le : logSqIntegral / Real.pi
+      ≤ (logSqIntegral / (Real.pi * (Real.log 2) ^ 2)) * (Real.log ((N:ℝ) * x)) ^ 2 := by
+    have h1 : (Real.log 2) ^ 2 ≤ (Real.log ((N:ℝ) * x)) ^ 2 :=
+      pow_le_pow_left₀ hlog2pos.le hlogNx 2
+    calc logSqIntegral / Real.pi
+        = (logSqIntegral / (Real.pi * (Real.log 2) ^ 2)) * (Real.log 2) ^ 2 := by
+          field_simp
+      _ ≤ (logSqIntegral / (Real.pi * (Real.log 2) ^ 2)) * (Real.log ((N:ℝ) * x)) ^ 2 :=
+          mul_le_mul_of_nonneg_left h1
+            (div_nonneg logSqIntegral_nonneg (by positivity))
+  by_cases hxsmall : x ≤ Real.exp 1
+  · -- small x: `‖ψ‖ ≤ x log x ≤ e`, and `√x·(log Nx)² ≥ (log 2)²`
+    have hcheb := chebPsiSmooth_norm_le χ hx
+    have h1 : x * Real.log x ≤ Real.exp 1 := by
+      have hlogx : Real.log x ≤ 1 := by
+        have h : Real.log x ≤ Real.log (Real.exp 1) :=
+          Real.log_le_log (by linarith : (0:ℝ) < x) hxsmall
+        rwa [Real.log_exp] at h
+      calc x * Real.log x ≤ Real.exp 1 * 1 := by
+            apply mul_le_mul hxsmall hlogx (Real.log_nonneg hx) (by positivity)
+        _ = Real.exp 1 := by ring
+    have h2 : (Real.log 2) ^ 3 ≤ Real.sqrt x * (Real.log ((N:ℝ) * x)) ^ 3 := by
+      have hsqrt : (1:ℝ) ≤ Real.sqrt x := Real.one_le_sqrt.mpr hx
+      have hlog : (Real.log 2) ^ 3 ≤ (Real.log ((N:ℝ) * x)) ^ 3 :=
+        pow_le_pow_left₀ hlog2pos.le hlogNx 3
+      calc (Real.log 2) ^ 3 = 1 * (Real.log 2) ^ 3 := by ring
+        _ ≤ Real.sqrt x * (Real.log ((N:ℝ) * x)) ^ 3 :=
+            mul_le_mul hsqrt hlog
+              (pow_nonneg (Real.log_nonneg (by norm_num : (1:ℝ) ≤ 2)) 3)
+              (Real.sqrt_nonneg _)
+    calc ‖chebPsiSmooth χ x‖
+        ≤ Real.exp 1 := le_trans hcheb h1
+      _ = (Real.exp 1 / (Real.log 2) ^ 3) * (Real.log 2) ^ 3 := by
+          rw [div_mul_cancel₀ _ (pow_ne_zero 3 (ne_of_gt hlog2pos))]
+      _ ≤ (Real.exp 1 / (Real.log 2) ^ 3) * (Real.sqrt x * (Real.log ((N:ℝ) * x)) ^ 3) :=
+          mul_le_mul_of_nonneg_left h2 (by positivity)
+      _ ≤ max ((2 * C₀ * Real.exp 1) * (1 + logSqIntegral / (Real.pi * (Real.log 2) ^ 2)))
+            (Real.exp 1 / (Real.log 2) ^ 3) * (Real.sqrt x * (Real.log ((N:ℝ) * x)) ^ 3) := by
+          apply mul_le_mul_of_nonneg_right (le_max_right _ _)
+            (mul_nonneg (Real.sqrt_nonneg _)
+              (pow_nonneg (le_trans hlog2pos.le hlogNx) 3))
+      _ = max ((2 * C₀ * Real.exp 1) * (1 + logSqIntegral / (Real.pi * (Real.log 2) ^ 2)))
+            (Real.exp 1 / (Real.log 2) ^ 3) * Real.sqrt x * (Real.log ((N:ℝ) * x)) ^ 3 := by ring
+  · -- large x: `e < x`, contour shift with `ε = 1 / log x`
+    push Not at hxsmall
+    have hlogx : (1:ℝ) < Real.log x := by
+      have h1 : Real.log (Real.exp 1) < Real.log x :=
+        Real.log_lt_log (by positivity) hxsmall
+      rwa [Real.log_exp] at h1
+    set ε : ℝ := 1 / Real.log x with hεdef
+    have hε : 0 < ε := by
+      rw [hεdef]
+      exact one_div_pos.mpr (by linarith : (0:ℝ) < Real.log x)
+    have hε2 : ε ≤ 1 := by
+      rw [hεdef, div_le_one (by linarith : (0:ℝ) < Real.log x)]
+      linarith
+    have hbound := hL ε hε hε2
+    have hCL : (0:ℝ) ≤ C₀ / ε := div_nonneg hC₀ hε.le
+    have _hεne : ε ≠ 0 := ne_of_gt hε
+    have hrect : ∀ n : ℕ, 1 ≤ n →
+        (∫ σ : ℝ in (1/2 + ε)..2, perronIntegrand χ x (σ - (n:ℝ) * Complex.I))
+          - (∫ σ : ℝ in (1/2 + ε)..2, perronIntegrand χ x (σ + (n:ℝ) * Complex.I))
+          + Complex.I • (∫ t : ℝ in (-(n:ℝ))..(n:ℝ), perronIntegrand χ x (2 + t * Complex.I))
+          - Complex.I • (∫ t : ℝ in (-(n:ℝ))..(n:ℝ), perronIntegrand χ x ((1/2 + ε) + t * Complex.I))
+          = 0 := fun n hn => contourShift_rect_smooth χ hχ hGRH hx hε hε2 (by exact_mod_cast hn)
+    have hA : Filter.Tendsto (fun n : ℕ => Complex.I • ∫ t : ℝ in (-(n:ℝ))..(n:ℝ),
+        perronIntegrand χ x (2 + t * Complex.I)) Filter.atTop
+        (𝓝 (Complex.I • ∫ t : ℝ, perronIntegrand χ x (2 + t * Complex.I))) :=
+      (intervalIntegral_trunc_tendsto_of_integrable
+        (perronIntegrand_integrable_re_two χ hχ hx)).const_smul Complex.I
+    have hB : Filter.Tendsto (fun n : ℕ => Complex.I • ∫ t : ℝ in (-(n:ℝ))..(n:ℝ),
+        perronIntegrand χ x ((1/2 + ε) + t * Complex.I)) Filter.atTop
+        (𝓝 (Complex.I • ∫ t : ℝ, perronIntegrand χ x ((1/2 + ε) + t * Complex.I))) :=
+      (intervalIntegral_trunc_tendsto_of_integrable
+        (perronIntegrand_integrable_re_half_eps_offLine χ hχ hGRH hCL hbound hx hε hε2
+          (by omega : 1 ≤ N))).const_smul Complex.I
+    have hH : Filter.Tendsto (fun n : ℕ =>
+        (∫ σ : ℝ in (1/2 + ε)..2, perronIntegrand χ x (σ + (n:ℝ) * Complex.I))
+          - (∫ σ : ℝ in (1/2 + ε)..2, perronIntegrand χ x (σ - (n:ℝ) * Complex.I)))
+        Filter.atTop (𝓝 0) := by
+      have htop := (horizontal_integral_tendsto_zero_offLine χ hCL hbound hx hε hε2
+        (by omega : 1 ≤ N)).1
+      have hbot := (horizontal_integral_tendsto_zero_offLine χ hCL hbound hx hε hε2
+        (by omega : 1 ≤ N)).2
+      simpa using htop.sub hbot
+    have hEqInt : (∫ t : ℝ, perronIntegrand χ x (2 + t * Complex.I))
+        = (∫ t : ℝ, perronIntegrand χ x ((1/2 + ε) + t * Complex.I)) := by
+      have hlim : Filter.Tendsto (fun n : ℕ => Complex.I • ∫ t : ℝ in (-(n:ℝ))..(n:ℝ),
+          perronIntegrand χ x (2 + t * Complex.I)) Filter.atTop
+          (𝓝 (Complex.I • ∫ t : ℝ, perronIntegrand χ x ((1/2 + ε) + t * Complex.I))) := by
+        have hEq : (fun n : ℕ => (Complex.I • ∫ t : ℝ in (-(n:ℝ))..(n:ℝ),
+            perronIntegrand χ x ((1/2 + ε) + t * Complex.I))
+            + ((∫ σ : ℝ in (1/2 + ε)..2, perronIntegrand χ x (σ + (n:ℝ) * Complex.I))
+              - (∫ σ : ℝ in (1/2 + ε)..2, perronIntegrand χ x (σ - (n:ℝ) * Complex.I))))
+            =ᶠ[Filter.atTop] (fun n : ℕ => Complex.I • ∫ t : ℝ in (-(n:ℝ))..(n:ℝ),
+            perronIntegrand χ x (2 + t * Complex.I)) := by
+          filter_upwards [Filter.eventually_ge_atTop 1] with n hn
+          have hr := hrect n hn
+          linear_combination -hr
+        have hlim' := (hB.add hH).congr' hEq
+        simpa using hlim'
+      have huniq := tendsto_nhds_unique hA hlim
+      have hI : Complex.I * (∫ t : ℝ, perronIntegrand χ x (2 + t * Complex.I))
+          = Complex.I * (∫ t : ℝ, perronIntegrand χ x ((1/2 + ε) + t * Complex.I)) := by
+        simpa [smul_eq_mul] using huniq
+      exact mul_left_cancel₀ Complex.I_ne_zero hI
+    have hperron : (∫ t : ℝ, perronIntegrand χ x (2 + t * Complex.I))
+        = ∫ t : ℝ, (-(deriv (DirichletCharacter.LFunction χ) (2 + t * Complex.I)
+          / DirichletCharacter.LFunction χ (2 + t * Complex.I)))
+          * (x : ℂ) ^ (2 + t * Complex.I) / ((2 + t * Complex.I) * (3 + t * Complex.I)) := by
+      congr 1
+      ext t
+      unfold perronIntegrand
+      congr 1
+      ring
+    have hpsi : chebPsiSmooth χ x
+        = (1 / (2 * Real.pi)) * ∫ t : ℝ, perronIntegrand χ x (2 + t * Complex.I) := by
+      rw [smoothedPerron χ hx, hperron]
+    have hboundInt := perron_integral_bound_re_half_eps_offLine χ hχ hGRH hCL hbound hx hε hε2 hN2
+    have hxeps : x ^ (1/2 + ε) = Real.sqrt x * Real.exp 1 := by
+      rw [Real.rpow_add (by linarith : (0:ℝ) < x) (1/2) ε, ← Real.sqrt_eq_rpow]
+      congr 1
+      rw [Real.rpow_def_of_pos (by linarith : (0:ℝ) < x) ε]
+      congr 1
+      rw [hεdef, mul_one_div, div_self (ne_of_gt (by linarith : (0:ℝ) < Real.log x))]
+    calc ‖chebPsiSmooth χ x‖
+        = ‖(1 / (2 * Real.pi)) * ∫ t : ℝ, perronIntegrand χ x ((1/2 + ε) + t * Complex.I)‖ := by
+          rw [hpsi, hEqInt]
+      _ = (1 / (2 * Real.pi)) * ‖∫ t : ℝ, perronIntegrand χ x ((1/2 + ε) + t * Complex.I)‖ := by
+          have hnn : (0:ℝ) < 1 / (2 * Real.pi) := by positivity
+          rw [norm_mul]
+          congr 1
+          rw [show (1 / (2 * (Real.pi : ℂ))) = ((1 / (2 * Real.pi) : ℝ) : ℂ) by norm_cast]
+          exact (RCLike.norm_ofReal (1 / (2 * Real.pi))).trans (abs_of_pos hnn)
+      _ ≤ (1 / (2 * Real.pi)) * (((C₀ / ε) * x ^ (1/2 + ε) * 2)
+            * (2 * Real.pi * (Real.log N) ^ 2 + 2 * logSqIntegral)) :=
+          mul_le_mul_of_nonneg_left hboundInt (by positivity)
+      _ = (2 * (C₀ / ε) * Real.exp 1) * Real.sqrt x * ((Real.log N) ^ 2 + logSqIntegral / Real.pi) := by
+          rw [hxeps]
+          field_simp
+      _ = (2 * C₀ * Real.exp 1) * Real.sqrt x * Real.log x
+            * ((Real.log N) ^ 2 + logSqIntegral / Real.pi) := by
+          have hεinv : (1:ℝ) / ε = Real.log x := by rw [hεdef, one_div_one_div]
+          rw [show (2 * (C₀ / ε) * Real.exp 1) = (2 * C₀ * Real.exp 1) * (1 / ε) by ring, hεinv]
+          ring
+      _ ≤ (2 * C₀ * Real.exp 1) * Real.sqrt x * Real.log ((N:ℝ) * x)
+            * ((1 + logSqIntegral / (Real.pi * (Real.log 2) ^ 2)) * (Real.log ((N:ℝ) * x)) ^ 2) := by
+          have hlogxle : Real.log x ≤ Real.log ((N:ℝ) * x) :=
+            Real.log_le_log (by linarith : (0:ℝ) < x) (by
+              calc x = 1 * x := (one_mul x).symm
+                _ ≤ (N:ℝ) * x := mul_le_mul_of_nonneg_right hN1 (by linarith))
+          have hK : (Real.log N) ^ 2 + logSqIntegral / Real.pi
+              ≤ (1 + logSqIntegral / (Real.pi * (Real.log 2) ^ 2)) * (Real.log ((N:ℝ) * x)) ^ 2 := by
+            calc (Real.log N) ^ 2 + logSqIntegral / Real.pi
+                ≤ (Real.log ((N:ℝ) * x)) ^ 2
+                  + (logSqIntegral / (Real.pi * (Real.log 2) ^ 2)) * (Real.log ((N:ℝ) * x)) ^ 2 :=
+                  add_le_add hsqN hK0le
+              _ = (1 + logSqIntegral / (Real.pi * (Real.log 2) ^ 2)) * (Real.log ((N:ℝ) * x)) ^ 2 := by ring
+          have hinner : Real.sqrt x * Real.log x * ((Real.log N) ^ 2 + logSqIntegral / Real.pi)
+              ≤ Real.sqrt x * Real.log ((N:ℝ) * x)
+                * ((1 + logSqIntegral / (Real.pi * (Real.log 2) ^ 2)) * (Real.log ((N:ℝ) * x)) ^ 2) := by
+            calc Real.sqrt x * Real.log x * ((Real.log N) ^ 2 + logSqIntegral / Real.pi)
+                ≤ Real.sqrt x * Real.log ((N:ℝ) * x) * ((Real.log N) ^ 2 + logSqIntegral / Real.pi) := by
+                  apply mul_le_mul_of_nonneg_right _ _
+                  · exact mul_le_mul_of_nonneg_left hlogxle (Real.sqrt_nonneg _)
+                  · exact add_nonneg (sq_nonneg _)
+                      (div_nonneg logSqIntegral_nonneg Real.pi_pos.le)
+              _ ≤ Real.sqrt x * Real.log ((N:ℝ) * x)
+                    * ((1 + logSqIntegral / (Real.pi * (Real.log 2) ^ 2)) * (Real.log ((N:ℝ) * x)) ^ 2) :=
+                  mul_le_mul_of_nonneg_left hK
+                    (mul_nonneg (Real.sqrt_nonneg _)
+                      (le_trans hlog2pos.le hlogNx))
+          calc (2 * C₀ * Real.exp 1) * Real.sqrt x * Real.log x * ((Real.log N) ^ 2 + logSqIntegral / Real.pi)
+              = (2 * C₀ * Real.exp 1) * (Real.sqrt x * Real.log x * ((Real.log N) ^ 2 + logSqIntegral / Real.pi)) := by ring
+            _ ≤ (2 * C₀ * Real.exp 1) * (Real.sqrt x * Real.log ((N:ℝ) * x) * ((1 + logSqIntegral / (Real.pi * (Real.log 2) ^ 2)) * (Real.log ((N:ℝ) * x)) ^ 2)) :=
+                mul_le_mul_of_nonneg_left hinner (by positivity)
+            _ = (2 * C₀ * Real.exp 1) * Real.sqrt x * Real.log ((N:ℝ) * x) * ((1 + logSqIntegral / (Real.pi * (Real.log 2) ^ 2)) * (Real.log ((N:ℝ) * x)) ^ 2) := by ring
+      _ = ((2 * C₀ * Real.exp 1) * (1 + logSqIntegral / (Real.pi * (Real.log 2) ^ 2)))
+            * (Real.sqrt x * (Real.log ((N:ℝ) * x)) ^ 3) := by ring
+      _ ≤ max ((2 * C₀ * Real.exp 1) * (1 + logSqIntegral / (Real.pi * (Real.log 2) ^ 2)))
+            (Real.exp 1 / (Real.log 2) ^ 3) * (Real.sqrt x * (Real.log ((N:ℝ) * x)) ^ 3) := by
+          apply mul_le_mul_of_nonneg_right (le_max_left _ _)
+            (mul_nonneg (Real.sqrt_nonneg _)
+              (pow_nonneg (le_trans hlog2pos.le hlogNx) 3))
+      _ = max ((2 * C₀ * Real.exp 1) * (1 + logSqIntegral / (Real.pi * (Real.log 2) ^ 2)))
+            (Real.exp 1 / (Real.log 2) ^ 3) * Real.sqrt x * (Real.log ((N:ℝ) * x)) ^ 3 := by ring
+
 end ExplicitFormulaCore
 
 #print axioms ExplicitFormulaCore.boundary_rect_inv_sub_eq_two_pi_I
@@ -1710,3 +2587,12 @@ end ExplicitFormulaCore
 #print axioms ExplicitFormulaCore.logDeriv_bound_of_three_half_le_re
 #print axioms ExplicitFormulaCore.logDerivBoundThreeHalf_nonneg
 #print axioms ExplicitFormulaCore.logDerivStripBoundOffLine_of_logDerivStripBound
+#print axioms ExplicitFormulaCore.logDeriv_lower_bound_near_zero
+#print axioms ExplicitFormulaCore.not_logDerivLineBound_of_zero
+#print axioms ExplicitFormulaCore.perronIntegrand_norm_le_of_re_half_eps_offLine
+#print axioms ExplicitFormulaCore.perronIntegrand_integrable_re_half_eps_offLine
+#print axioms ExplicitFormulaCore.perron_integral_bound_re_half_eps_offLine
+#print axioms ExplicitFormulaCore.perronIntegrand_norm_le_horizontal_of_offLine
+#print axioms ExplicitFormulaCore.horizontal_integral_bound_offLine
+#print axioms ExplicitFormulaCore.horizontal_integral_tendsto_zero_offLine
+#print axioms ExplicitFormulaCore.smoothed_explicit_bound_of_logDeriv_bound_offLine

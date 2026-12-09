@@ -66,9 +66,15 @@ status:
     logDerivStripBound — CORRECTION Dec 9: that bound is FALSE as
     stated (conditional negation proved in Lean: any zero rho with
     Re rho >= 1/2 kills it; chi = 1 already false at the pole
-    s = 1). Re-scoped targets are the off-line bound
-    logDerivStripBoundOffLine and the sharp line bound
-    logDerivLineBound, both stated, not proved). Pending (sorry-marked in
+    s = 1). The sharp line bound logDerivLineBound is ALSO FALSE
+    as stated (conditional negation proved Dec 9; the 1/eps pole
+    beats log(1/eps)). Re-scoped to the off-line bound
+    logDerivStripBoundOffLine (stated, not proved; needs
+    differentiated Poisson-Jensen + a digamma bound), with an
+    exponent-3 conditional assembly already proved. The (log Nx)^2
+    exponent via the line-bound route is dead; recovering it needs
+    a residue-sum route or a Spec weakening to (log Nx)^3 (decision
+    open). Pending (sorry-marked in
     Spec.lean, the work list, not a dependency): the truncated and
     smoothed explicit formulas, and Bach Lemma 1 parts (3) and (4).
   sorry_count: 4
@@ -302,7 +308,32 @@ alignment:
       lean: "ExplicitFormulaCore.logDerivLineBound"
       module: "ExplicitFormulaCore"
       status: "pending"
-      note: "Stated as a Prop def in ExplicitFormula.lean; not proved. What the vertical integral needs to keep the assembly's (log Nx)^2; needs short-interval zero counting for the sharp log(2 + 1/eps) factor."
+      note: "FALSE as stated: not_logDerivLineBound_of_zero proves the conditional negation (any zero rho with Re rho >= 1/2 kills it; the 1/eps pole beats log(1/eps)). The classical sharp bound only holds for eps >= c/log(qT) or with log(2+1/eps) replaced by ~1/eps."
+    - source: "Negation of the sharp line bound, given a zero with Re >= 1/2 (ExplicitFormula.lean)"
+      lean: "ExplicitFormulaCore.not_logDerivLineBound_of_zero"
+      module: "ExplicitFormulaCore"
+      status: "proved"
+      note: "Proved Dec 9, sorry-free. Conditional negation, via logDeriv_lower_bound_near_zero."
+    - source: "Lower bound for (L'/L) near a zero (ExplicitFormula.lean)"
+      lean: "ExplicitFormulaCore.logDeriv_lower_bound_near_zero"
+      module: "ExplicitFormulaCore"
+      status: "proved"
+      note: "Proved Dec 9, sorry-free. Core lemma behind both falsity proofs."
+    - source: "Smoothed explicit bound from the uniform off-line hypothesis, exponent 3 (E, conditional) (ExplicitFormula.lean)"
+      lean: "ExplicitFormulaCore.smoothed_explicit_bound_of_logDeriv_bound_offLine"
+      module: "ExplicitFormulaCore"
+      status: "proved"
+      note: "Proved Dec 9, sorry-free, CONDITIONAL on the uniform off-line hypothesis (C <= C0/eps for all eps in (0,1]). Exponent (log Nx)^3, not (log Nx)^2. The per-eps def alone does not imply this assembly; the uniformity is part of what the off-line proof must deliver."
+    - source: "Digamma bound (E blocker A) (not yet in the repo)"
+      lean: "ExplicitFormulaCore.digamma_bound"
+      module: "ExplicitFormulaCore"
+      status: "pending"
+      note: "Exact blocker proposition (E-TRACE.md section 9.3): exists C, forall w with 1 <= Re w, ||digamma w|| <= C * log(2 + ||w||). Needed for differentiated Poisson-Jensen."
+    - source: "Off-line (L'/L) bound from the circle bound, given GRH + digamma bound (E blocker B) (not yet in the repo)"
+      lean: "ExplicitFormulaCore.logDeriv_offLine_of_circle_bound"
+      module: "ExplicitFormulaCore"
+      status: "pending"
+      note: "Exact blocker proposition (E-TRACE.md section 9.3): GRH + digamma bound + circle_bound imply the uniform off-line bound with C <= C0/eps. Each blocker is a substantial formalisation (Blaschke product + holomorphic log on a disc + Cauchy estimates + small-disc zero counting)."
     - source: "Truncated explicit formula (E) (Spec.lean, target)"
       lean: "ExplicitFormulaCore.explicitFormula_truncated"
       module: "ExplicitFormulaCore"

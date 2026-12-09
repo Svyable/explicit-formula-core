@@ -545,3 +545,217 @@ is the missing piece, not Borel–Carathéodory itself:
   were NOT changed. The stretch goal (Spec wiring) is blocked by the
   falsity itself, not by a missing lemma: it needs the replacement
   targets of §8.3 proved first (route in §8.4).
+
+## 9. Replacement targets: line bound FALSE, exponent-3 assembly PROVED (3CORE-2, Dec 9, 2026)
+
+Targets: `logDerivStripBoundOffLine χ ε` (off-line bound) and
+`logDerivLineBound χ` (sharp line bound) in `ExplicitFormula.lean`.
+Neither target def nor the existing assembly statement was changed.
+
+### 9.1 Verdicts
+
+1. **`logDerivLineBound` is FALSE as stated — PROVED.**
+   `not_logDerivLineBound_of_zero` (in `ExplicitFormula.lean`, after the
+   `logDerivLineBound` def): for `χ ≠ 1`, any `ρ ∈ LZeros χ` with
+   `1/2 ≤ ρ.re` refutes the bound. Same obstruction as §8, one dimension
+   lower: along `s = ρ + t`, `(L'/L)(s) = (k+1)/t + O(1)` while the
+   claimed RHS is `O(log(1/ε))` with `ε = ρ.re - 1/2 + t ≥ t`, and
+   `1/t ≫ log(1/t)`. The def's author erred: the classical sharp bound
+   only holds for `ε ≥ c/log(qT)` or with the `log(2+1/ε)` factor
+   replaced by something like `1/ε`. `#print axioms` = standard only.
+   Conditional on a zero existing (no existence lemma in the repo;
+   coordinator's discharge, or a later burner via FE pairing /
+   zero-counting main term).
+2. **`logDerivStripBoundOffLine` is TRUE under GRH but NOT provable
+   this session — scoped, not attempted in full.** Route is
+   differentiated Poisson–Jensen from the proved `circle_bound`
+   (K = 30) + FE reflection. Blockers are exactly the lemmas in §9.3.
+3. **Exponent-3 conditional assembly PROVED** (fallback deliverable):
+   `smoothed_explicit_bound_of_logDeriv_bound_offLine` — the smoothed
+   explicit bound with `(log Nx)³`, conditional on the UNIFORM off-line
+   hypothesis `∀ ε ∈ (0,1], ∀ s, 1/2+ε ≤ s.re → s.re ≤ 2 →
+   ‖(L'/L)(s)‖ ≤ (C₀/ε)·(log(N(|s.im|+2)))²`. Plus six off-line copies
+   of the vertical/horizontal helpers. All exit 0, standard axioms
+   only. No `Spec` statement was weakened; `Spec.smoothed_explicit_bound`
+   keeps its sorry until the `²` version lands.
+
+### 9.2 Line-bound falsity: method
+
+Common core extracted from the §8 proof into
+`logDeriv_lower_bound_near_zero`: for `χ ≠ 1`, `ρ ∈ LZeros χ`,
+`∃ k B δ, 0 < δ ∧ ∀ t ∈ (0,δ), (k+1)/t - B ≤ ‖(L'/L)(ρ+t)‖`,
+via the local factorisation `L z = (z-ρ)^(k+1) * g z` with `g ρ ≠ 0`
+(`AnalyticAt.analyticOrderAt_eq_natCast`, finite order by the identity
+principle since `L(χ,2) ≠ 0`). Then `not_logDerivLineBound_of_zero`
+chooses `t = min (δ/2) (min (1/2) (((k+1)/(2*E))^2))` with
+`E := 3*A + |B| + 2*A + 1`, `A := C * Real.log (N * (|ρ.im| + 2))`,
+`ε := ρ.re - 1/2 + t`, using helper
+`log_two_add_inv_le : 0 < ε → ε ≤ 1 → Real.log (2 + 1/ε) ≤ 3 + 2*(1/Real.sqrt ε)`
+(from `Real.log x ≤ 2√x`, i.e. repo lemma `log_le_two_mul_sqrt`
+in `Perron.lean:759` — NOT a Mathlib lemma; `Real.log_le_two_mul_sqrt`
+does not exist). The point `ρ + t` equals
+`(1/2:ℂ) + ↑ε + ↑ρ.im * Complex.I` (via `Complex.ext_iff` + `simp`;
+note the def's point elaborates as `(1/2:ℂ) + ↑ε + ↑t * I`, NOT
+`↑(1/2+ε) + ↑t * I`).
+
+Errors fixed during the falsity proof (for reference):
+- `𝓝[≠]` needs `open scoped Topology` (module opens at
+  `ExplicitFormula.lean:66-67`).
+- `linarith` fails on `2/√ε` vs `2*(1/√ε)` atom mismatch — use
+  `2 * (1/Real.sqrt ε)` consistently and calc steps instead of
+  `linarith` for those.
+- `mul_le_mul_of_nonneg_right` with a metavariable first argument
+  elaborates before the expected type propagates — give the `≤` fact
+  as a standalone `have` first.
+- `rw [hEdef]` closes a goal when the result is `rfl` (drop a
+  trailing `ring` in that case).
+- `field_simp` needs `ε ≠ 0` as an explicit hypothesis in context.
+
+### 9.3 Off-line bound: why it blocks (exact sub-lemmas)
+
+Verified firsthand in the Mathlib checkout (rev 0653561):
+- `Complex.borelCaratheodory` exists
+  (`Mathlib/Analysis/Complex/BorelCaratheodory.lean`): needs
+  `DifferentiableOn` on a ball + `MapsTo f (ball 0 R) {z | z.re ≤ M}`,
+  gives `‖f z‖ ≤ 2*M*‖z‖/(R-‖z‖) + ‖f 0‖*(R+‖z‖)/(R-‖z‖)`. It
+  controls a function, NOT its log-derivative. Applied to `log(ξ/B)`
+  the `‖f 0‖` term is `~ (π/4)T` (since `ξ(2+it)` is exponentially
+  small from the gamma factor), so plain Borel–Carathéodory gives an
+  `O(T)` bound, useless. The route must be differentiated
+  Poisson–Jensen (kernel has mean zero, so the `-(π/4)T` cancels).
+- Jensen's formula EXISTS:
+  `AnalyticOnNhd.circleAverage_log_norm` and
+  `MeromorphicOn.circleAverage_log_norm` and
+  `AnalyticOnNhd.sum_divisor_le` in
+  `Mathlib/Analysis/Complex/JensenFormula.lean` (lines 375, 307, 389).
+- The Poisson kernel for `log ‖· - ρ‖` EXISTS:
+  `circleAverage_re_herglotzRieszKernel_mul_log`
+  (`JensenFormula.lean:207`) — Poisson integral formula for the
+  circle average of `log ‖· - ρ‖` against the Herglotz–Riesz kernel.
+- Cauchy estimate EXISTS:
+  `Complex.norm_deriv_le_of_forall_mem_sphere_norm_le`
+  (`Mathlib/Analysis/Complex/Liouville.lean:76`):
+  `‖deriv f c‖ ≤ C / R` given `DiffContOnCl ℂ f (ball c R)` and
+  `∀ z ∈ sphere c R, ‖f z‖ ≤ C`.
+- MISSING: no differentiated Poisson–Jensen anywhere; no Hadamard
+  product (`Mathlib/Analysis/Complex/Hadamard.lean` is interpolation,
+  not the product); no digamma bounds — `Complex.digamma = logDeriv Gamma`
+  has only recurrence (`digamma_apply_add_one`,
+  `digamma_apply_add_nat`) and reflection (`digamma_one_sub`), NO
+  bounds, NO series, NO Weierstrass product for Γ (no `tprod` in
+  `Gamma/Basic.lean`); no Stirling for complex `log Γ`
+  (`Stirling.lean` is factorials only). The gamma factor cannot be
+  avoided: applying Borel–Carathéodory to `L` directly fails because
+  `sup log|L|` on the circle `|z-(2+it)| = R` is `~ +(π/4)T` (FE makes
+  `|L|` huge on the left half of the circle).
+
+Exact blocker, stated as Lean propositions (the two lemmas whose
+proofs would unblock the off-line bound; everything else in the route
+— Jensen, Cauchy estimate, FE reflection — is available):
+
+```lean
+-- (A) Digamma bound for Re w ≥ 1 (controls gamma-factor variation
+--     around the Poisson–Jensen circle; Mathlib has no digamma bound).
+theorem digamma_bound : ∃ C : ℝ, ∀ w : ℂ, 1 ≤ w.re →
+    ‖Complex.digamma w‖ ≤ C * Real.log (2 + ‖w‖)
+
+-- (B) Differentiated Poisson–Jensen: from the proved `circle_bound`
+--     (log|L| ≤ 30·log(N(T+2)) on the circle) + GRH + (A), the
+--     off-line bound with the 1/ε uniformity the assembly needs.
+theorem logDeriv_offLine_of_circle_bound {χ : DirichletCharacter ℂ N}
+    (hχ : χ ≠ 1) (hGRH : GRHZerosOnLine χ) :
+    ∃ C₀ : ℝ, 0 ≤ C₀ ∧ ∀ ε : ℝ, 0 < ε → ε ≤ 1 → ∀ s : ℂ,
+      1 / 2 + ε ≤ s.re → s.re ≤ 2 →
+      ‖deriv (DirichletCharacter.LFunction χ) s
+        / DirichletCharacter.LFunction χ s‖
+        ≤ (C₀ / ε) * (Real.log (N * (|s.im| + 2))) ^ 2
+```
+
+Each of (A) and (B) is a substantial formalisation (Blaschke product
++ holomorphic log on a disc + Cauchy estimates + small-disc zero
+counting via Jensen + FE); total is a multi-session project, not a
+single burner session. The small-disc zero count itself needs (A)/(B)
+machinery plus the functional equation.
+
+Note on the hypothesis shape: the per-ε def
+`logDerivStripBoundOffLine χ ε` alone does NOT imply the exponent-3
+assembly — the assembly needs the `1/ε` uniformity (the off-line
+bound proof must deliver `C ≤ C₀/ε`). The reworked assembly therefore
+takes the uniform hypothesis inline (see §9.4), rather than consuming
+the def.
+
+### 9.4 Exponent-3 assembly: method
+
+`build_offcheck.py` (scratch generator, deleted after transplant)
+extracted the vertical/horizontal helpers + assembly from the module
+by doc-comment markers and applied mechanical replacements:
+`{C: ℝ}` → `{C ε: ℝ}`; hbound domain `1/2 ≤ s.re` →
+`1/2 + ε ≤ s.re`; `{x ε: ℝ}` → `{x: ℝ}` (vertical helpers),
+`{x ε T: ℝ}` → `{x T: ℝ}` (horizontal bound); call-site updates
+(`perronIntegrand_norm_le_horizontal_of... (by linarith) h2 h3` →
+off-line version with `h1` directly). Continuity helper
+`continuous_perronIntegrand_re_half_eps` needed NO off-line copy
+(takes no hbound). The assembly takes
+`{C₀: ℝ} (hC₀: 0 ≤ C₀) (hL: ∀ ε, 0 < ε → ε ≤ 1 → ∀ s,
+1/2+ε ≤ s.re → s.re ≤ 2 → ‖(L'/L)(s)‖ ≤ (C₀/ε) * (log(N(|s.im|+2)))^2)`
+and concludes
+`∃ C, 0 ≤ C ∧ ∀ x ≥ 1, ‖chebPsiSmooth χ x‖ ≤ C * √x * (log(N*x))^3`.
+Structure: copy of the original assembly with `ε = 1/log x`,
+`hbound := hL ε hε hε2`, `hCL : 0 ≤ C₀/ε`, final constant
+`max ((2*C₀*e)*(1 + logSqIntegral/(π*(log 2)^2))) (e/(log 2)^3)`,
+small-x case redone at `^3`, large-x final calc gains the
+`1/ε = log x` step (`hεinv: 1/ε = Real.log x` via
+`rw [hεdef, one_div_one_div]`) and an `hinner` inequality factoring
+`√x * log x * ((log N)^2 + K₀/π) ≤ √x * log(Nx) * ((1 + K₀/(π(log 2)^2)) * (log Nx)^2)`.
+
+Errors fixed in the scratch assembly (3, all in `offcheck.lean`):
+1. H4 extraction overshot and included the already-declared
+   `intervalIntegral_bound_of_pointwise` (duplicate declaration).
+   Fix: marker-based extraction (doc-comment starts, not line
+   numbers — line numbers had shifted after the falsity transplant;
+   also the `Re s = 2` integrability doc is a prefix-collision for
+   the `Re s = 1/2 + ε` one, so markers must be full doc starts).
+2. `positivity` cannot prove `0 ≤ √x * (log Nx)^3` (odd power; needs
+   `Nx ≥ 1`). Fix (two places, small-x max step and large-x max
+   step): explicit
+   `mul_nonneg (Real.sqrt_nonneg _) (pow_nonneg (le_trans hlog2pos.le hlogNx) 3)`.
+   (The `0 ≤ e/(log 2)^3` goals DID go through `positivity` — the
+   log extension proves `0 < log 2`.)
+3. Same H4 overshoot also broke the build script's line-number
+   ranges; resolved by the marker-based rewrite.
+
+Transplant: six off-line helpers in a new section
+`## Off-line versions of the vertical/horizontal helpers` before the
+`## Assembly` section; off-line assembly after the original assembly,
+before `end ExplicitFormulaCore`; 7 `#print axioms` lines appended.
+
+Transplant-ordering bug (caught by the full-file check, exit 1):
+the falsity theorems were first inserted after line 683, i.e. BEFORE
+the `logDerivLineBound` def (line 1124 pre-move), so Lean reported
+`logDerivLineBound` unknown and `not_logDerivLineBound_of_zero`
+showed `sorryAx`. Fix: moved the whole falsity block
+(`logDeriv_lower_bound_near_zero`, `log_two_add_inv_le`,
+`not_logDerivLineBound_of_zero`) to immediately AFTER the
+`logDerivLineBound` def. Lesson: transplanted theorems must come
+after every def they reference — scratch files hide this because they
+re-declare the defs up front.
+
+### 9.5 Final Lean status (Dec 9)
+
+* `lake env lean ExplicitFormulaCore/ExplicitFormula.lean` → **exit 0**
+  (2599 lines). Only output: the benign manifest warning. No errors,
+  no warnings. All 26 `#print axioms` lines = standard axioms only
+  (`[propext, Classical.choice, Quot.sound]`), including the three
+  falsity theorems and all seven off-line theorems (verbatim in
+  `/tmp/ef-final2.log`).
+* `lake env lean ExplicitFormulaCore/Spec.lean` → **exit 0**,
+  untouched, still exactly 4 sorries (lines 167, 179, 189, 199).
+* Zero `sorry`/`admit`/`axiom` in `ExplicitFormula.lean` (the one
+  `sorry` grep hit is the word in a pre-existing comment at line 20).
+* `git status`: only `ExplicitFormulaCore/ExplicitFormula.lean`
+  modified, uncommitted, plus this trace. Scratch files
+  `linecheck.lean`, `offcheck.lean`, `build_offcheck.py` deleted after
+  transplant verification; logs in `/tmp/ef-final2.log`,
+  `/tmp/spec-final.log`, `/tmp/offcheck3.log` (ephemeral).
+* The two target defs and the existing assembly statement were NOT
+  changed. Everything left UNCOMMITTED for the coordinator.
