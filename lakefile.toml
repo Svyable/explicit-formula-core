@@ -1,14 +1,35 @@
+# ExplicitFormulaCore — Lean 4 library: the explicit formula for psi(x, chi)
+# under GRH plus zero counting N(T, chi), with Perron/Mellin pieces.
+# Shared analytic foundation for Erdos 770, 985, 695, 820 and Goldbach
+# short intervals. Burner 3CORE, Dec 8-9 2026.
+#
+# Toolchain: leanprover/lean4:v4.35.0-rc2 (see lean-toolchain).
+# Mathlib is pinned to the exact commit rev verified firsthand in
+# research/CORE-INVENTORY.md (065356127b1dc0016f66b7283ce0ce2c4055aa55),
+# NOT to the v4.35.0-rc2 tag: the tag moves, the commit does not.
+#
+# lake-manifest.json: already present in this directory. It is a copy of
+# ~/workspace/erdos-cook/erdos-517/lake-manifest.json (verified byte-identical
+# by diff before the one-field fix below), which pins the same Mathlib rev
+# under the same toolchain — the same documented copy as the 985/820
+# manifests. Its "name" field was corrected from "Erdos517" to
+# "ExplicitFormulaCore" (the only change). Do NOT run `lake update` on this
+# cell: the git wrapper refuses Lake materialization. If the manifest ever
+# needs regenerating, do it where Lake works, or copy again from a sibling
+# with the same requirements and re-verify the Mathlib rev by diff.
+
 name = "ExplicitFormulaCore"
 version = "0.1.0"
 defaultTargets = ["ExplicitFormulaCore"]
 
 [leanOptions]
+autoImplicit = false
 relaxedAutoImplicit = false
 
 [[require]]
 name = "mathlib"
 git = "https://github.com/leanprover-community/mathlib4.git"
-rev = "v4.35.0-rc2"
+rev = "065356127b1dc0016f66b7283ce0ce2c4055aa55"
 
 [[lean_lib]]
 name = "ExplicitFormulaCore"

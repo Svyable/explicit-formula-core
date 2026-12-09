@@ -36,12 +36,177 @@ sources:
       - "Tim Trudgian"
 
 # Toolchain: Lean v4.35.0-rc2, Mathlib rev 065356127b1dc0016f66b7283ce0ce2c4055aa55.
-# lake-manifest.json is committed; regenerate with `lake update` where Lake
-# materialization works.
+# lake-manifest.json is committed (copy of erdos-517's manifest, same rev and
+# toolchain; see the comment in lakefile.toml). Regenerate with `lake update`
+# where Lake materialization works.
 #
 # sorry_count counts tactic `sorry` lines (grep -E '^\s*sorry\s*$'):
 # 0 in Basic/Chebyshev/Continuity (proved files), 8 in Spec.lean by design.
 # When a Spec theorem is proved, move it to a proved file and update this
 # count AND the workflow gate together.
-sorry_count: 8
-sorry_in_definitions: 0
+status:
+  scope: >-
+    Proved, Lean green (exit 0, Dec 8, 2026), sorry-free: the definitions
+    chebPsi / chebPsiSmooth, (C1) |x^rho| = sqrt x, the -L'/L = LSeries(Lambda
+    chi) identity, the Chebyshev bound ||psi(x, chi)|| <= x * log x (and the
+    smoothed form), and continuity of the smoothed sum. Pending (sorry-marked
+    in Spec.lean, the work list, not a dependency): smoothed Perron, zero
+    counting N(T, chi) << T log (qT), the zero-sum bound, the truncated and
+    smoothed explicit formulas, and Bach Lemma 1 parts (3) and (4).
+  sorry_count: 8
+  sorry_in_definitions: 0
+  axioms: ["propext", "Classical.choice", "Quot.sound"]
+
+automation:
+  methods:
+    - method: "agent"
+      models: ["Claude Opus 5.5 (Anthropic)", "ChatGPT"]
+      framework: "Muse (agent) + ChatGPT lemma batches"
+      tool_setup: >-
+        Muse (Claude-based agent, directed by the maintainer) set up the
+        repo layout, wrote the Lean files against Mathlib rev 0653561,
+        compiled them and wrote the metadata. ChatGPT cooks lemma batches
+        (statements + proof sketches, never Lean proofs); each batch is
+        tracked in research/CHATGPT-BATCHES.md and is NOT treated as proved
+        until Lean certifies it (exit 0, standard axioms only).
+      cost:
+        wall_time: "unknown"
+        spend_usd: "subscription-based"
+        hardware: "cloud container"
+      prompting_notes: "n/a"
+  spend_usd: "subscription-based"
+  notes: >-
+    AI assistance disclosure (Sven, Nov 30, 2026): AI assistance from Claude
+    and ChatGPT. The proved Lean files were written by Muse and checked by
+    the Lean kernel (exit 0, standard axioms only). ChatGPT's contribution is
+    lemma batches (Batch 1: smoothed Perron, P1 + P3 + assembly) recorded in
+    research/CHATGPT-BATCHES.md; no ChatGPT sketch counts as proved until
+    Lean certifies it. No novelty is claimed for the proved pieces; the
+    explicit-formula assembly, once proved, is a formalization of classical
+    analytic number theory.
+
+fidelity:
+  divergences: >-
+    GRH enters only as explicit Prop hypotheses (GRHNonvanishing,
+    GRHZerosOnLine in Spec.lean), restated in Mathlib terms from
+    grh-compact's Statements.lean. No core theorem is claimed
+    ZFC-unconditional where it uses GRH. The smoothed Perron piece and zero
+    counting are unconditional.
+
+review:
+  status: "self-assessed"
+  notes: >-
+    The proved files are checked by the Lean kernel; the Dec 8 burn reports
+    exit 0 with standard axioms only. No human has reviewed the Lean proofs
+    for this library. The axiom list above is as reported by the Dec 8 burn
+    and has not been re-audited by the layout-only pass that wrote this file
+    (no Lean run in that pass); CI is expected to confirm it.
+
+alignment:
+  namespace: "ExplicitFormulaCore"
+  statements:
+    - source: "Definitions + (C1) |x^rho| = sqrt x + -L'/L identity (Basic.lean)"
+      lean: "ExplicitFormulaCore.zero_abs_pow"
+      module: "ExplicitFormulaCore"
+      status: "proved"
+      note: "Proved Dec 8, sorry-free."
+    - source: "Definitions + -L'/L = LSeries(Lambda chi) (Basic.lean)"
+      lean: "ExplicitFormulaCore.neg_logDeriv_LFunction_eq"
+      module: "ExplicitFormulaCore"
+      status: "proved"
+      note: "Proved Dec 8, sorry-free."
+    - source: "Vanishing of psi and smoothed psi for x < 1 (Basic.lean)"
+      lean: "ExplicitFormulaCore.chebPsi_eq_zero_of_lt_one"
+      module: "ExplicitFormulaCore"
+      status: "proved"
+      note: "Proved Dec 8, sorry-free."
+    - source: "Vanishing of psi and smoothed psi for x < 1 (Basic.lean)"
+      lean: "ExplicitFormulaCore.chebPsiSmooth_eq_zero_of_lt_one"
+      module: "ExplicitFormulaCore"
+      status: "proved"
+      note: "Proved Dec 8, sorry-free."
+    - source: "Chebyshev bound (P2, Mellin-convergence input)"
+      lean: "ExplicitFormulaCore.chebPsi_norm_le"
+      module: "ExplicitFormulaCore"
+      status: "proved"
+      note: "Proved Dec 8, sorry-free."
+    - source: "Chebyshev bound, smoothed form (P2)"
+      lean: "ExplicitFormulaCore.chebPsiSmooth_norm_le"
+      module: "ExplicitFormulaCore"
+      status: "proved"
+      note: "Proved Dec 8, sorry-free."
+    - source: "Helper bound |chi(n) * Lambda(n)| <= log n (Chebyshev.lean)"
+      lean: "ExplicitFormulaCore.norm_chi_mul_vonMangoldt_le_log"
+      module: "ExplicitFormulaCore"
+      status: "proved"
+      note: "Proved Dec 8, sorry-free."
+    - source: "Helper bound |1 - n/x| <= 1 (Chebyshev.lean)"
+      lean: "ExplicitFormulaCore.norm_one_sub_div_le_one"
+      module: "ExplicitFormulaCore"
+      status: "proved"
+      note: "Proved Dec 8, sorry-free."
+    - source: "Continuity of the smoothed sum (P4, Mellin-inversion input)"
+      lean: "ExplicitFormulaCore.continuous_chebPsiSmooth"
+      module: "ExplicitFormulaCore"
+      status: "proved"
+      note: "Proved Dec 8, sorry-free."
+    - source: "Smoothed sum as a sum of smoothTerm (Continuity.lean)"
+      lean: "ExplicitFormulaCore.chebPsiSmooth_eq_sum_smoothTerm"
+      module: "ExplicitFormulaCore"
+      status: "proved"
+      note: "Proved Dec 8, sorry-free."
+    - source: "Continuity of each smoothTerm summand (Continuity.lean)"
+      lean: "ExplicitFormulaCore.continuous_smoothTerm"
+      module: "ExplicitFormulaCore"
+      status: "proved"
+      note: "Proved Dec 8, sorry-free."
+    - source: "von Mangoldt at 0 (Continuity.lean)"
+      lean: "ExplicitFormulaCore.vonMangoldt_zero"
+      module: "ExplicitFormulaCore"
+      status: "proved"
+      note: "Proved Dec 8, sorry-free."
+    - source: "Finiteness of L-zeros in a compact set (Spec.lean, target)"
+      lean: "ExplicitFormulaCore.zeros_finite_of_isCompact"
+      module: "ExplicitFormulaCore"
+      status: "pending"
+      note: "Sorry-marked target in Spec.lean; not proved, not certified."
+    - source: "Smoothed Perron formula (P) (Spec.lean, target; ChatGPT Batch 1)"
+      lean: "ExplicitFormulaCore.smoothedPerron"
+      module: "ExplicitFormulaCore"
+      status: "pending"
+      note: "Sorry-marked target in Spec.lean; not proved, not certified."
+    - source: "Zero counting N(T, chi) << T log (qT) (N) (Spec.lean, target)"
+      lean: "ExplicitFormulaCore.zeroCount_bound"
+      module: "ExplicitFormulaCore"
+      status: "pending"
+      note: "Sorry-marked target in Spec.lean; not proved, not certified."
+    - source: "Zero-sum estimate, Bach (4) (Z) (Spec.lean, target)"
+      lean: "ExplicitFormulaCore.zeroSum_tsum_bound"
+      module: "ExplicitFormulaCore"
+      status: "pending"
+      note: "Sorry-marked target in Spec.lean; not proved, not certified."
+    - source: "Truncated explicit formula (E) (Spec.lean, target)"
+      lean: "ExplicitFormulaCore.explicitFormula_truncated"
+      module: "ExplicitFormulaCore"
+      status: "pending"
+      note: "Sorry-marked target in Spec.lean; not proved, not certified."
+    - source: "Smoothed explicit bound (E-smooth) (Spec.lean, target)"
+      lean: "ExplicitFormulaCore.smoothed_explicit_bound"
+      module: "ExplicitFormulaCore"
+      status: "pending"
+      note: "Sorry-marked target in Spec.lean; not proved, not certified."
+    - source: "Bach Lemma 1 part (3), principal character (Spec.lean, target)"
+      lean: "ExplicitFormulaCore.bach_lemma1_part3"
+      module: "ExplicitFormulaCore"
+      status: "pending"
+      note: "Sorry-marked target in Spec.lean; not proved, not certified."
+    - source: "Bach Lemma 1 part (4), non-principal character (Spec.lean, target)"
+      lean: "ExplicitFormulaCore.bach_lemma1_part4"
+      module: "ExplicitFormulaCore"
+      status: "pending"
+      note: "Sorry-marked target in Spec.lean; not proved, not certified."
+
+acknowledgements: >-
+  Mathlib; the Erdős problems site and its contributors; the Formal
+  Conjectures authors; Alpöge's GRH Lean archive (grh-compact) for the GRH
+  statements the core takes as hypotheses.

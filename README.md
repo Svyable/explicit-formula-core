@@ -29,6 +29,20 @@ lines is nothing; we have done millions.
   inputs. See `research/` for the decompositions.
 - **No Palomar submission, no formal-conjectures PRs from this repo.**
   It is a library: downstream lanes import the proved files.
+- **Repo layout (Dec 9, 2026, burner 3CORE-2):** `lakefile.toml`
+  (Mathlib pinned to rev `0653561`, toolchain `v4.35.0-rc2`),
+  `lean-toolchain`, `lake-manifest.json` (copy of erdos-517's manifest,
+  same rev + toolchain; see the comment in `lakefile.toml`),
+  `formalization.yaml`, `comparator.json`,
+  `.github/workflows/verify.yml` (build + sorry gate: 0 sorries in the
+  proved files, 8 by-design sorries in `Spec.lean`), and
+  `.github/ISSUE_TEMPLATE/batch.md`. Files prepared, manifest pending
+  regeneration where Lake works; no Lean build has been run from this
+  layout yet.
+- **ChatGPT intake:** tracked in `research/CHATGPT-BATCHES.md`. Batch 1
+  (smoothed Perron, P1 + P3 + assembly) is AWAITING — no batch has
+  arrived yet. A ChatGPT sketch is never treated as proved until Lean
+  certifies it.
 
 ## Layout
 
