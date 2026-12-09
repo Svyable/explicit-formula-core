@@ -116,8 +116,17 @@ status:
     analytic inputs rectangleResidueIdentity (R) + logDerivLeftHalfPlaneBound
     (G), both stated as Prop defs in Residue.lean and NOT yet proved;
     the assembly (far-left + horizontal vanishing, archimedean
-    O(log Nx) bound, finite-zero-sum limit) is fully proved. The
-    chi = 1
+    O(log Nx) bound, finite-zero-sum limit) is fully proved.
+    CORRECTION Dec 9: (G) as stated is FALSE (mathematical
+    falsity, trace research/E-TRACE-LHP.md §1: the FE gamma sum
+    is ~ log(M+|t|), so no M-independent C exists; numerics
+    (zeta'/zeta)(-(M+1/2)) ~ -log M; Lean negation not
+    attempted). The corrected form with M inside the log is
+    proved Dec 9 in LeftHalfPlane.lean for primitive chi != 1,
+    unconditional (vertical bound + nonvanishing), and the
+    corrected full def follows from the single remaining input
+    logDerivHorizontalBound; the Residue.lean assembly consumes
+    the uncorrected def and needs rework. The chi = 1
     gap is half-reduced Dec 9 in ZetaBound.lean:
     zetaLogDerivOffLineBound follows from GRH + the new def
     zetaXiLogDerivOffLineBound (reduction proved), whose analytic
@@ -592,12 +601,37 @@ alignment:
       lean: "ExplicitFormulaCore.logDerivLeftHalfPlaneBound"
       module: "ExplicitFormulaCore"
       status: "pending"
-      note: "Stated as a Prop def in Residue.lean; not proved. The (L'/L) bound O(log^2(N(|t|+2))) on Re s = -(M+1/2), nonvanishing of L there, a zero-avoiding sequence T_n -> inf, and the horizontal bound. Route: functional equation + proved digamma bound (C = 10) + proved (L'/L) bound at Re s >= 2."
+      note: "Stated as a Prop def in Residue.lean; not proved. The (L'/L) bound O(log^2(N(|t|+2))) on Re s = -(M+1/2), nonvanishing of L there, a zero-avoiding sequence T_n -> inf, and the horizontal bound. CORRECTION Dec 9: the def as stated is FALSE (mathematical falsity, trace research/E-TRACE-LHP.md §1: via the FE, (L'/L)(s) = -(L'/L)(1-s, chi-bar) - log N - [(gamma'/gamma)(s)+(gamma'/gamma)(1-s)], and the gamma-factor sum is ~ log(M+|t|), so no M-independent C exists; numerics (zeta'/zeta)(-(M+1/2)) grows like -log M; the Lean negation was not attempted). The corrected form with M inside the log is logDerivLeftHalfPlaneBoundCorrected in LeftHalfPlane.lean: the vertical bound + nonvanishing are PROVED Dec 9 for primitive chi != 1 (logDerivLeftHalfPlaneVerticalBound_of_primitive, unconditional, no GRH); the corrected full def follows from the single remaining input logDerivHorizontalBound (also a Prop def in LeftHalfPlane.lean). The Residue.lean assembly consumes the uncorrected def and needs rework (far-left majorant needs the 1/M from ||s|| ||s+1|| >= (M+1/2)^2 to pay for the extra log M; the horizontal clause must take its T_n from logDerivHorizontalBound)."
     - source: "Finite-rectangle residue identity (Residue.lean)"
       lean: "ExplicitFormulaCore.rectangleResidueIdentity"
       module: "ExplicitFormulaCore"
       status: "pending"
-      note: "Stated as a Prop def in Residue.lean; not proved. Finite-rectangle residue identity (archimedeanResidue - finite zero sum). Route: principal-part subtraction + rectangle Cauchy theorem (Complex.integral_boundary_rect_eq_zero_of_differentibleOn, exists) + proved boundary_rect_inv_sub_eq_two_pi_I. This Mathlib rev has no general residue theorem and no trivial-zero classification for Dirichlet L-functions."
+      note: "Stated as a Prop def in Residue.lean; not proved. Finite-rectangle residue identity (archimedeanResidue - finite zero sum). Route: principal-part subtraction + rectangle Cauchy theorem (Complex.integral_boundary_rect_eq_zero_of_differentibleOn, exists) + proved boundary_rect_inv_sub_eq_two_pi_I. This Mathlib rev has no general residue theorem and no trivial-zero classification for Dirichlet L-functions. NOTE Dec 9: the companion input (G) turned out FALSE as stated (see its entry) and was corrected in LeftHalfPlane.lean; the (R) statement itself is unaffected."
+    - source: "Corrected left-half-plane vertical bound + nonvanishing, primitive chi != 1 (LeftHalfPlane.lean)"
+      lean: "ExplicitFormulaCore.logDerivLeftHalfPlaneVerticalBound_of_primitive"
+      module: "ExplicitFormulaCore"
+      status: "proved"
+      note: "Proved Dec 9, sorry-free, standard axioms. Unconditional (no GRH). ||(L'/L)(-(M+1/2)+it)|| <= C*(log (N*(M+|t|+2)))^2 + L != 0 on the lines, for primitive chi != 1. Route: FE log-derivative (logDeriv_FE) + Dirichlet-series bound at Re >= 3/2 (||(L'/L)(v)|| <= sum' Lambda(n)/n^(3/2), fixed finite constant) + gamma bound (gammaFactor_logDeriv_bound_of_line, K=(1+Cq+pi)/2, reflection with ||cot||=1 for the negative-Re digamma points), absorbing everything via 1 <= L <= L^2."
+    - source: "Zero-avoiding sequence T_n -> inf (LeftHalfPlane.lean)"
+      lean: "ExplicitFormulaCore.zeroAvoidingSequence"
+      module: "ExplicitFormulaCore"
+      status: "proved"
+      note: "Proved Dec 9, sorry-free, standard axioms. For every chi: exists T_n -> inf, T_n >= n, |Im rho| != T_n for all zeros (via zerosUpToN / zetaZerosUpTo + LZeros_one_eq)."
+    - source: "Corrected left-half-plane bound from the horizontal bound (LeftHalfPlane.lean)"
+      lean: "ExplicitFormulaCore.logDerivLeftHalfPlaneBoundCorrected_of_horizontal"
+      module: "ExplicitFormulaCore"
+      status: "proved"
+      note: "Proved Dec 9, sorry-free, standard axioms. The corrected full def (vertical part from logDerivLeftHalfPlaneVerticalBound_of_primitive + horizontal part logDerivHorizontalBound as hypothesis, constant = max of the two). Supporting machinery in the same file: digamma reflection (digamma_reflection), norm_cot_pi_eq_one, GammaR/gamma-factor log-derivatives without positivity (hasDerivAt_GammaR_of_ne, logDeriv_transfer), rootNumber_ne_zero_of_primitive (double FE + xi(2) != 0 gives W(chi)*W(chi^-1)=1), completedLFunction_logDeriv_FE, LFunction_ne_zero_of_line, gammaFactor_inv (gamma_{chi^-1} = gamma_chi) — all proved Dec 9, sorry-free, standard axioms."
+    - source: "Horizontal (L'/L) bound on the T_n segments (LeftHalfPlane.lean)"
+      lean: "ExplicitFormulaCore.logDerivHorizontalBound"
+      module: "ExplicitFormulaCore"
+      status: "pending"
+      note: "Stated as a Prop def in LeftHalfPlane.lean; not proved. The single remaining analytic input for the corrected left-half-plane bound. Needs partial-fraction/Hadamard machinery: a T_n avoiding ordinates *quantitatively* (mere != does not suffice). Once proved, the corrected def is unconditional for primitive chi != 1."
+    - source: "Corrected left-half-plane bound (LeftHalfPlane.lean)"
+      lean: "ExplicitFormulaCore.logDerivLeftHalfPlaneBoundCorrected"
+      module: "ExplicitFormulaCore"
+      status: "pending"
+      note: "Stated as a Prop def in LeftHalfPlane.lean; not proved as a whole. The vertical part is proved (logDerivLeftHalfPlaneVerticalBound_of_primitive, primitive chi != 1, unconditional); the full def follows from logDerivHorizontalBound via logDerivLeftHalfPlaneBoundCorrected_of_horizontal. Primitivity note: the corrected vertical bound is proved for primitive chi only; imprimitive chi differs by finitely many rational Euler-factor terms (bounded), so extension is expected to be routine."
     - source: "Exponent-2 Spec statement for chi != 1 from the corrected residue gap + sum bound (Multiplicity.lean)"
       lean: "ExplicitFormulaCore.smoothed_explicit_bound_exp2_of_corrected_gaps"
       module: "ExplicitFormulaCore"

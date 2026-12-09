@@ -78,17 +78,19 @@ lines is nothing; we have done millions.
   proved for χ ≠ 1 + GRH via Poisson–Jensen on the big disc
   (the previous full-ε burner died mid-flight; a repair burner
   fixed its 13 localized errors, no statements changed).
-  Next: the two residue inputs (R) rectangleResidueIdentity +
-  (G) logDerivLeftHalfPlaneBound (the corrected residue identity
-  is CONDITIONALLY proved Dec 9 in `Residue.lean` from (R) + (G)
-  + GRH — the assembly is fully proved, only the two inputs
-  remain), then the zeta gaps (χ = 1 — Dec 9: the pole-subtracted
-  off-line bound is REDUCED to the zetaXi bound in
-  `ZetaBound.lean` (reduction proved); the sharp interval count
-  `zetaIntervalZeroCountBound` is PROVED in `ZetaInterval.lean`;
-  and the differentiated Poisson–Jensen assembly is PROVED in
-  `ZetaAssembly.lean` — **zeta gap part 1 CLOSED Dec 9**; the s = 1
-  pole term (residue x/2) is proved as
+  Next: the horizontal bound `logDerivHorizontalBound` (the
+  single remaining input for the corrected (G); the vertical
+  bound is PROVED Dec 9 in `LeftHalfPlane.lean` for primitive
+  χ ≠ 1, unconditional — the original (G) is FALSE as stated,
+  M-independent C cannot exist, see the trace) + the
+  `Residue.lean` rework to consume the corrected def + (R)
+  `rectangleResidueIdentity`, then the zeta gaps (χ = 1 — Dec 9:
+  the pole-subtracted off-line bound is REDUCED to the zetaXi
+  bound in `ZetaBound.lean` (reduction proved); the sharp
+  interval count `zetaIntervalZeroCountBound` is PROVED in
+  `ZetaInterval.lean`; and the differentiated Poisson–Jensen
+  assembly is PROVED in `ZetaAssembly.lean` — **zeta gap part 1
+  CLOSED Dec 9**; the s = 1 pole term (residue x/2) is proved as
   `perronIntegrand_residue_one`, first step of part 2),
   then Bach (3)/(4). CORRECTION Dec 9: the zeta assembly gap
   `zetaSmoothedAssemblyGap` is FALSE as stated (Lean-proved in
