@@ -9,8 +9,13 @@ project:
     for Erdos 770, 985, 695, 820 and Goldbach short intervals. LIBRARY, not a
     single-theorem Palomar submission: downstream lanes import the proved
     files. GRH enters only as explicit hypotheses; Perron at Re s = 2 and zero
-    counting are unconditional. sorry_count 8, all in Spec.lean by design (the
-    work list); the proved files Basic/Chebyshev/Continuity are sorry-free.
+    counting are unconditional. sorry_count 4, all in Spec.lean by design (the
+    work list); the proved files Basic/Chebyshev/Continuity/Perron/
+    CompletedGrowth/ZeroCounting/ZetaZeroCounting/ZeroSum/ExplicitFormula/
+    Digamma/LogDeriv/SmoothedBound/Multiplicity/ZetaBound/ZetaInterval/
+    ZetaAssembly/Residue/ZetaRectangle/ZetaZeroSum/LeftHalfPlane/ZetaResidue/
+    HorizontalBound/Rectangle/RectanglePoles/GoodHeight/TrivialZeros/
+    ResidueCorrected/PoleData/Exp2Assembly are sorry-free.
   authors:
     - "Sven Hardy Benson"
   license: "Apache-2.0"
@@ -36,12 +41,776 @@ sources:
       - "Tim Trudgian"
 
 # Toolchain: Lean v4.35.0-rc2, Mathlib rev 065356127b1dc0016f66b7283ce0ce2c4055aa55.
-# lake-manifest.json is committed; regenerate with `lake update` where Lake
-# materialization works.
+# lake-manifest.json is committed (copy of erdos-517's manifest, same rev and
+# toolchain; see the comment in lakefile.toml). Regenerate with `lake update`
+# where Lake materialization works.
 #
 # sorry_count counts tactic `sorry` lines (grep -E '^\s*sorry\s*$'):
-# 0 in Basic/Chebyshev/Continuity (proved files), 8 in Spec.lean by design.
-# When a Spec theorem is proved, move it to a proved file and update this
-# count AND the workflow gate together.
-sorry_count: 8
-sorry_in_definitions: 0
+# 0 in Basic/Chebyshev/Continuity/Perron/CompletedGrowth/ZeroCounting/
+# ZetaZeroCounting/ZeroSum/ExplicitFormula/Digamma/LogDeriv/SmoothedBound/
+# Multiplicity/ZetaBound/ZetaInterval/ZetaAssembly/Residue/ZetaRectangle/
+# ZetaZeroSum/LeftHalfPlane/ZetaResidue/HorizontalBound/Rectangle/
+# RectanglePoles/GoodHeight/TrivialZeros/ResidueCorrected/PoleData/
+# Exp2Assembly (proved
+# files), 4 in Spec.lean by design. When a Spec theorem is proved, move
+# it to a proved file and update this count AND the workflow gate together.
+status:
+  scope: >-
+    Proved, Lean green (exit 0, Dec 8–9, 2026), sorry-free: the definitions
+    chebPsi / chebPsiSmooth, (C1) |x^rho| = sqrt x, the -L'/L = LSeries(Lambda
+    chi) identity, the Chebyshev bound ||psi(x, chi)|| <= x * log x (and the
+    smoothed form), continuity of the smoothed sum, and the smoothed Perron
+    formula (Perron.lean, Dec 9: P1' Mellin identity at Re s < -1, P3'
+    vertical integrability at sigma = -2, P2' Mellin convergence at
+    sigma = -2, assembly by Mellin inversion), and zero counting
+    N(T, chi) << T log (qT) for all characters (Spec.lean, Dec 9:
+    primitive non-principal case via Jensen + circle bound, zeta case
+    in ZetaZeroCounting.lean, imprimitive reduction, bridge to
+    Spec.zeroCount), and the zero-sum bound (ZeroSum.lean, Dec 9:
+    dyadic-block estimate from (N) + |x^rho| = sqrt x under GRH),
+    and the (E) reduction (ExplicitFormula.lean, Dec 9: the smoothed
+    bound for chi != 1 follows from the (L'/L) strip bound
+    logDerivStripBound — CORRECTION Dec 9: that bound is FALSE as
+    stated (conditional negation proved in Lean: any zero rho with
+    Re rho >= 1/2 kills it; chi = 1 already false at the pole
+    s = 1). The sharp line bound logDerivLineBound is ALSO FALSE
+    as stated (conditional negation proved Dec 9; the 1/eps pole
+    beats log(1/eps)). Re-scoped to the off-line bound
+    logDerivStripBoundOffLine (stated, not proved; needs
+    differentiated Poisson-Jensen (blocker (B)) — the digamma bound
+    (blocker (A)) is proved Dec 9 with C = 10; (B) is reduced
+    Dec 9 (LogDeriv.lean: gamma-factor log-derivative bound (C1),
+    (L'/L) = (xi'/xi) - (gamma'/gamma) (C2), Jensen disc count
+    (C3), |L| >= 1/4 at Re = 2 (C4), and the conditional theorem
+    (B)-for-L-from-xi-bound proved; (B2) convexity bound PROVED
+    Dec 9 for chi != 1 (C = 8 * prod_{p|N}(1+p), A = 7/2, via the
+    reflection formula + three-lines, NOT the digamma-series
+    split-sum) and proved FALSE for chi = 1 (pole at s = 1);
+    (D1) short-interval zero count is now unconditional for
+    chi != 1; (B1) differentiated Poisson-Jensen PROVED Dec 9
+    (differentiatedPoissonJensen_proof, def statement unchanged);
+    (B) DONE Dec 9: full logDerivOffLineBound chi proved
+    (logDeriv_offLine_of_circle_bound, chi != 1 + GRH, no
+    primitivity) via Poisson-Jensen on the big disc — zero sum
+    vanishes (only the boundary zero 1/2+it contributes,
+    Blaschke factor 1), kernel <= 3/eps; the full-eps
+    integral-term bound proved the same way (previous full-eps
+    burner died mid-flight leaving fcheck.lean with 13 localized
+    errors; a repair burner fixed them all, no statements
+    changed). Exponent-3 smoothed bound PROVED Dec 9 for chi != 1
+    (smoothed_explicit_bound_exp3_of_ne_one, one-line application
+    of (B) to the assembly; mainTermSmooth = 0 for chi != 1, x/2
+    for chi = 1). Spec.smoothed_explicit_bound NOT closed: needs
+    exponent 2 + chi = 1. CORRECTION Dec 9 (2-gap, half done):
+    the multiplicity-weighted zero sum is PROVED
+    (zeroSumMultiplicityBoundGap_of_GRH in Multiplicity.lean, chi
+    != 1 under GRH, via zeroMultiplicity_bound m_rho <<
+    log (N(|gamma|+2)) + dyadic blocks replayed at general level),
+    and the residue gap smoothedExplicitResidueGap is FALSE as
+    stated for even chi != 1 (mathematical falsity, trace
+    research/E-TRACE-2MUL.md: trivial zero at s = 0 gives a double
+    pole with residue log x - 1 + a_0, so ||psi_smooth + sum_rho||
+    = log x + O(1), unbounded; NOT a Lean refutation). The
+    corrected form with error O(log Nx) is stated exactly as
+    smoothedExplicitResidueGapCorrected in Multiplicity.lean, with
+    smoothed_explicit_bound_exp2_of_corrected_gaps proved
+    sufficient for the exponent-2 Spec statement for chi != 1.
+    Exponent 2 for chi != 1 now needs ONLY the corrected residue
+    identity (contour shift to Re s -> -inf). CONDITIONAL
+    REDUCTION proved Dec 9 in Residue.lean
+    (smoothedExplicitResidueGapCorrected_of_identities, GRH +
+    chi != 1): the corrected gap follows from the two exact
+    analytic inputs rectangleResidueIdentity (R) + logDerivLeftHalfPlaneBound
+    (G), both stated as Prop defs in Residue.lean and NOT yet proved;
+    the assembly (far-left + horizontal vanishing, archimedean
+    O(log Nx) bound, finite-zero-sum limit) is fully proved.
+    CORRECTION Dec 9: (G) as stated is FALSE (mathematical
+    falsity, trace research/E-TRACE-LHP.md §1: the FE gamma sum
+    is ~ log(M+|t|), so no M-independent C exists; numerics
+    (zeta'/zeta)(-(M+1/2)) ~ -log M; Lean negation not
+    attempted). The corrected form with M inside the log is
+    proved Dec 9 in LeftHalfPlane.lean for primitive chi != 1,
+    unconditional (vertical bound + nonvanishing), and the
+    corrected full def follows from the single remaining input
+    logDerivHorizontalBound; the Residue.lean assembly consumes
+    the uncorrected def and needs rework. The chi = 1
+    gap is half-reduced Dec 9 in ZetaBound.lean:
+    zetaLogDerivOffLineBound follows from GRH + the new def
+    zetaXiLogDerivOffLineBound (reduction proved), whose analytic
+    input, the sharp interval count zetaIntervalZeroCountBound, is
+    PROVED Dec 9 in ZetaInterval.lean, and the differentiated
+    Poisson-Jensen assembly is PROVED Dec 9 in ZetaAssembly.lean
+    (zetaXiLogDerivOffLineBound_of_GRH + zetaLogDerivOffLineBound_of_GRH,
+    GRH, mirrored for the pole-removed g since the direct mirror
+    for zetaXi is mathematically blocked) — **zeta gap part 1
+    CLOSED Dec 9**; and perronIntegrand_residue_one proves the s = 1
+    pole term (residue x/2), the first step of the zeta assembly
+    (part 2), which otherwise needs a rectangle identity + the
+    residue/zero-sum route (the chi != 1 contour-shift route loses
+    a log). Next: the two residue inputs (R) + (G), then the zeta
+    assembly rectangle identity. CORRECTION Dec 9: the zeta
+    assembly gap zetaSmoothedAssemblyGap is FALSE as stated
+    (Lean-proved in ZetaRectangle.lean: at x = 1, LHS = 1/2,
+    RHS = 0), and so is the level-1 instance of
+    Spec.smoothed_explicit_bound at chi = 1 — Spec needs a
+    statement correction at chi = 1 ((log x + 1)^2, log (2x),
+    x >= 2, or an additive constant) before the corrected
+    assembly can be wired back in. The corrected assembly
+    (zetaSmoothedAssemblyGapCorrected, (log x + 1)^2) is reduced
+    to two gaps in ZetaRectangle.lean, with the pole-subtracted
+    vertical/horizontal estimates proved; the zero-sum gap is
+    PROVED Dec 9 in ZetaZeroSum.lean, so the corrected assembly
+    now needs only zetaResidueGapCorrected. NOTE (Dec 9):
+    SmoothedBound.lean imports Spec.lean
+    (the one exception to lanes-never-import-Spec) since its purpose
+    is Spec wiring; if Spec later imports SmoothedBound to discharge
+    its sorry that is a cycle — the wiring must instead move
+    mainTermSmooth into Basic (as was done for GRHNonvanishing) or
+    rewire SmoothedBound to not import Spec once the gaps land.
+    The (log Nx)^2 exponent via the line-bound route is dead; recovering it needs
+    a residue-sum route or a Spec weakening to (log Nx)^3 (decision
+    open). Pending (sorry-marked in
+    Spec.lean, the work list, not a dependency): the truncated and
+    smoothed explicit formulas, and Bach Lemma 1 parts (3) and (4).
+  sorry_count: 4
+  sorry_in_definitions: 0
+  axioms: ["propext", "Classical.choice", "Quot.sound"]
+
+automation:
+  methods:
+    - method: "agent"
+      models: ["Claude Opus 5.5 (Anthropic)", "ChatGPT"]
+      framework: "Muse (agent) + ChatGPT lemma batches"
+      tool_setup: >-
+        Muse (Claude-based agent, directed by the maintainer) set up the
+        repo layout, wrote the Lean files against Mathlib rev 0653561,
+        compiled them and wrote the metadata. ChatGPT cooks lemma batches
+        (statements + proof sketches, never Lean proofs); each batch is
+        tracked in research/CHATGPT-BATCHES.md and is NOT treated as proved
+        until Lean certifies it (exit 0, standard axioms only).
+      cost:
+        wall_time: "unknown"
+        spend_usd: "subscription-based"
+        hardware: "cloud container"
+      prompting_notes: "n/a"
+  spend_usd: "subscription-based"
+  notes: >-
+    AI assistance disclosure (Sven, Nov 30, 2026): AI assistance from Claude
+    and ChatGPT. The proved Lean files were written by Muse and checked by
+    the Lean kernel (exit 0, standard axioms only). ChatGPT's contribution is
+    lemma batches (Batch 1: smoothed Perron, P1 + P3 + assembly) recorded in
+    research/CHATGPT-BATCHES.md; no ChatGPT sketch counts as proved until
+    Lean certifies it. No novelty is claimed for the proved pieces; the
+    explicit-formula assembly, once proved, is a formalization of classical
+    analytic number theory.
+
+fidelity:
+  divergences: >-
+    GRH enters only as explicit Prop hypotheses (GRHNonvanishing,
+    GRHZerosOnLine in Spec.lean), restated in Mathlib terms from
+    grh-compact's Statements.lean. No core theorem is claimed
+    ZFC-unconditional where it uses GRH. The smoothed Perron piece and zero
+    counting are unconditional.
+
+review:
+  status: "self-assessed"
+  notes: >-
+    The proved files are checked by the Lean kernel; the Dec 8 burn reports
+    exit 0 with standard axioms only. No human has reviewed the Lean proofs
+    for this library. The axiom list above is as reported by the Dec 8 burn
+    and has not been re-audited by the layout-only pass that wrote this file
+    (no Lean run in that pass); CI is expected to confirm it.
+
+alignment:
+  namespace: "ExplicitFormulaCore"
+  statements:
+    - source: "Definitions + (C1) |x^rho| = sqrt x + -L'/L identity (Basic.lean)"
+      lean: "ExplicitFormulaCore.zero_abs_pow"
+      module: "ExplicitFormulaCore"
+      status: "proved"
+      note: "Proved Dec 8, sorry-free."
+    - source: "Definitions + -L'/L = LSeries(Lambda chi) (Basic.lean)"
+      lean: "ExplicitFormulaCore.neg_logDeriv_LFunction_eq"
+      module: "ExplicitFormulaCore"
+      status: "proved"
+      note: "Proved Dec 8, sorry-free."
+    - source: "Vanishing of psi and smoothed psi for x < 1 (Basic.lean)"
+      lean: "ExplicitFormulaCore.chebPsi_eq_zero_of_lt_one"
+      module: "ExplicitFormulaCore"
+      status: "proved"
+      note: "Proved Dec 8, sorry-free."
+    - source: "Vanishing of psi and smoothed psi for x < 1 (Basic.lean)"
+      lean: "ExplicitFormulaCore.chebPsiSmooth_eq_zero_of_lt_one"
+      module: "ExplicitFormulaCore"
+      status: "proved"
+      note: "Proved Dec 8, sorry-free."
+    - source: "Chebyshev bound (P2, Mellin-convergence input)"
+      lean: "ExplicitFormulaCore.chebPsi_norm_le"
+      module: "ExplicitFormulaCore"
+      status: "proved"
+      note: "Proved Dec 8, sorry-free."
+    - source: "Chebyshev bound, smoothed form (P2)"
+      lean: "ExplicitFormulaCore.chebPsiSmooth_norm_le"
+      module: "ExplicitFormulaCore"
+      status: "proved"
+      note: "Proved Dec 8, sorry-free."
+    - source: "Helper bound |chi(n) * Lambda(n)| <= log n (Chebyshev.lean)"
+      lean: "ExplicitFormulaCore.norm_chi_mul_vonMangoldt_le_log"
+      module: "ExplicitFormulaCore"
+      status: "proved"
+      note: "Proved Dec 8, sorry-free."
+    - source: "Helper bound |1 - n/x| <= 1 (Chebyshev.lean)"
+      lean: "ExplicitFormulaCore.norm_one_sub_div_le_one"
+      module: "ExplicitFormulaCore"
+      status: "proved"
+      note: "Proved Dec 8, sorry-free."
+    - source: "Continuity of the smoothed sum (P4, Mellin-inversion input)"
+      lean: "ExplicitFormulaCore.continuous_chebPsiSmooth"
+      module: "ExplicitFormulaCore"
+      status: "proved"
+      note: "Proved Dec 8, sorry-free."
+    - source: "Smoothed sum as a sum of smoothTerm (Continuity.lean)"
+      lean: "ExplicitFormulaCore.chebPsiSmooth_eq_sum_smoothTerm"
+      module: "ExplicitFormulaCore"
+      status: "proved"
+      note: "Proved Dec 8, sorry-free."
+    - source: "Continuity of each smoothTerm summand (Continuity.lean)"
+      lean: "ExplicitFormulaCore.continuous_smoothTerm"
+      module: "ExplicitFormulaCore"
+      status: "proved"
+      note: "Proved Dec 8, sorry-free."
+    - source: "von Mangoldt at 0 (Continuity.lean)"
+      lean: "ExplicitFormulaCore.vonMangoldt_zero"
+      module: "ExplicitFormulaCore"
+      status: "proved"
+      note: "Proved Dec 8, sorry-free."
+    - source: "Finiteness of L-zeros in a compact set (Spec.lean, target)"
+      lean: "ExplicitFormulaCore.zeros_finite_of_isCompact"
+      module: "ExplicitFormulaCore"
+      status: "proved"
+      note: "Proved Dec 9, sorry-free (cases: chi != 1 via ZeroCounting.lean, chi = 1 via ZetaZeroCounting.lean)."
+    - source: "Smoothed Perron formula (P) (Perron.lean; was Spec.lean target)"
+      lean: "ExplicitFormulaCore.smoothedPerron"
+      module: "ExplicitFormulaCore"
+      status: "proved"
+      note: "Proved Dec 9, sorry-free (Perron.lean: P1' + P3' + P2' + assembly)."
+    - source: "Mellin transform of the smoothed sum at Re s < -1 (P1') (Perron.lean)"
+      lean: "ExplicitFormulaCore.mellin_chebPsiSmooth_of_re_lt_neg_one"
+      module: "ExplicitFormulaCore"
+      status: "proved"
+      note: "Proved Dec 9, sorry-free."
+    - source: "Vertical integrability of the Mellin transform at sigma = -2 (P3') (Perron.lean)"
+      lean: "ExplicitFormulaCore.verticalIntegrable_mellin_chebPsiSmooth_neg_two"
+      module: "ExplicitFormulaCore"
+      status: "proved"
+      note: "Proved Dec 9, sorry-free."
+    - source: "Mellin convergence of the smoothed sum at sigma = -2 (P2') (Perron.lean)"
+      lean: "ExplicitFormulaCore.mellinConvergent_chebPsiSmooth_neg_two"
+      module: "ExplicitFormulaCore"
+      status: "proved"
+      note: "Proved Dec 9, sorry-free."
+    - source: "Constant bound for the completed L-function on the strip -1 <= Re s <= 2 (N5, growth-bound input for circle_bound) (CompletedGrowth.lean)"
+      lean: "ExplicitFormulaCore.completedLFunction_norm_le_of_mem_strip"
+      module: "ExplicitFormulaCore"
+      status: "proved"
+      note: "Proved Dec 9, sorry-free (stronger than the polynomial form asked for: a constant bound)."
+    - source: "IsBigO form of the strip growth bound, Phragmen-Lindelof-consumable (N5) (CompletedGrowth.lean)"
+      lean: "ExplicitFormulaCore.completedLFunction_isBigO_strip"
+      module: "ExplicitFormulaCore"
+      status: "proved"
+      note: "Proved Dec 9, sorry-free."
+    - source: "Finiteness of L-zeros in a compact set, non-principal case (N0) (ZeroCounting.lean)"
+      lean: "ExplicitFormulaCore.LZeros_finite_of_isCompact"
+      module: "ExplicitFormulaCore"
+      status: "proved"
+      note: "Proved Dec 9, sorry-free (chi != 1 only; the chi = 1 case of Spec.zeros_finite_of_isCompact is still open)."
+    - source: "Jensen circle bound on log|completedLFunction| (N3, circle_bound) (ZeroCounting.lean)"
+      lean: "ExplicitFormulaCore.circle_bound"
+      module: "ExplicitFormulaCore"
+      status: "proved"
+      note: "Proved Dec 9, sorry-free (K = 30; the K = 3 numerology did not cover the Re z > 2 part; K is existentially quantified)."
+    - source: "Strip bound for the completed L-function via Phragmen-Lindelof (N3) (ZeroCounting.lean)"
+      lean: "ExplicitFormulaCore.completedLFunction_norm_le_strip"
+      module: "ExplicitFormulaCore"
+      status: "proved"
+      note: "Proved Dec 9, sorry-free."
+    - source: "Zero counting from the circle bound, assembly (N4) (ZeroCounting.lean)"
+      lean: "ExplicitFormulaCore.zeroCount_bound_of_circleBound"
+      module: "ExplicitFormulaCore"
+      status: "proved"
+      note: "Proved Dec 9, sorry-free."
+    - source: "Zero counting N(T, chi) << T log (qT), primitive non-principal case (N) (ZeroCounting.lean)"
+      lean: "ExplicitFormulaCore.zeroCount_bound_nonprincipal"
+      module: "ExplicitFormulaCore"
+      status: "proved"
+      note: "Proved Dec 9, sorry-free. Spec.zeroCount_bound (all characters) is still pending: principal/zeta case, imprimitive reduction, and the zeroCountN = zeroCount bridge are missing."
+    - source: "Zero counting N(T, chi) << T log (qT) (N) (Spec.lean, target)"
+      lean: "ExplicitFormulaCore.zeroCount_bound"
+      module: "ExplicitFormulaCore"
+      status: "proved"
+      note: "Proved Dec 9, sorry-free (all characters: chi = 1 via zeroCount_bound_zeta, chi != 1 via primitive reduction + zeroCount_bound_nonprincipal)."
+    - source: "Zero counting for zeta, N(T, zeta) << T log T (ZetaZeroCounting.lean)"
+      lean: "ExplicitFormulaCore.zeroCount_bound_zeta"
+      module: "ExplicitFormulaCore"
+      status: "proved"
+      note: "Proved Dec 9, sorry-free (Jensen on the entire zetaXi function)."
+    - source: "Finiteness of zeta-zeros in a compact set (ZetaZeroCounting.lean)"
+      lean: "ExplicitFormulaCore.LZeros_finite_of_isCompact_one"
+      module: "ExplicitFormulaCore"
+      status: "proved"
+      note: "Proved Dec 9, sorry-free (via Mathlib's riemannZeta zero finiteness)."
+    - source: "Zeros of L(s, chi) in the strip agree with those of its primitive character (ZetaZeroCounting.lean)"
+      lean: "ExplicitFormulaCore.LZeros_eq_primitiveCharacter"
+      module: "ExplicitFormulaCore"
+      status: "proved"
+      note: "Proved Dec 9, sorry-free (Euler factors nonvanishing in the strip)."
+    - source: "Zero-sum estimate, Bach (4) (Z) (Spec.lean, target)"
+      lean: "ExplicitFormulaCore.zeroSum_tsum_bound"
+      module: "ExplicitFormulaCore"
+      status: "proved"
+      note: "Proved Dec 9, sorry-free (dyadic blocks from (N); aux lemma zeroSum_tsum_bound_aux in ZeroSum.lean)."
+    - source: "Zero-sum estimate, dyadic-block assembly (Z) (ZeroSum.lean)"
+      lean: "ExplicitFormulaCore.zeroSum_tsum_bound_aux"
+      module: "ExplicitFormulaCore"
+      status: "proved"
+      note: "Proved Dec 9, sorry-free."
+    - source: "Smoothed explicit bound from the (L'/L) strip bound (E, conditional) (ExplicitFormula.lean)"
+      lean: "ExplicitFormulaCore.smoothed_explicit_bound_of_logDeriv_bound"
+      module: "ExplicitFormulaCore"
+      status: "proved"
+      note: "Proved Dec 9, sorry-free, CONDITIONAL on logDerivStripBound — CORRECTION Dec 9: that hypothesis is FALSE as stated (see next entry), so this assembly can never be applied as written; rework to consume the off-line/line bounds is pending. For chi != 1; chi = 1 needs the pole subtraction."
+    - source: "The (L'/L) strip bound (E blocker) (ExplicitFormula.lean, hypothesis)"
+      lean: "ExplicitFormulaCore.logDerivStripBound"
+      module: "ExplicitFormulaCore"
+      status: "pending"
+      note: "FALSE as stated: not_logDerivStripBound_of_zero proves ¬logDerivStripBound chi given a zero rho with Re rho >= 1/2 (and chi != 1); chi = 1 already false at the pole s = 1. Unconditional falsity needs a zero-existence lemma (not yet in the repo). Replacement targets logDerivStripBoundOffLine / logDerivLineBound stated, not proved."
+    - source: "Negation of the (L'/L) strip bound, given a zero with Re >= 1/2 (ExplicitFormula.lean)"
+      lean: "ExplicitFormulaCore.not_logDerivStripBound_of_zero"
+      module: "ExplicitFormulaCore"
+      status: "proved"
+      note: "Proved Dec 9, sorry-free. Conditional negation: any zero rho of L(chi, .) with Re rho >= 1/2 kills the strip bound, since (L'/L)(s) -> infinity as s -> rho while the claimed RHS stays bounded."
+    - source: "(L'/L) bound for Re s >= 3/2, from absolute convergence (ExplicitFormula.lean)"
+      lean: "ExplicitFormulaCore.logDeriv_bound_of_three_half_le_re"
+      module: "ExplicitFormulaCore"
+      status: "proved"
+      note: "Proved Dec 9, sorry-free. The obstruction is exactly the region near Re s = 1/2."
+    - source: "Off-line (L'/L) bound, Re s >= 1/2 + eps (E replacement target) (ExplicitFormula.lean)"
+      lean: "ExplicitFormulaCore.logDerivStripBoundOffLine"
+      module: "ExplicitFormulaCore"
+      status: "pending"
+      note: "Stated as a Prop def in ExplicitFormula.lean; not proved. What the horizontal estimates need; should hold with C << 1/eps under GRH. Crude form alone would only give (log Nx)^3, not (log Nx)^2."
+    - source: "Sharp line bound for (L'/L) on Re s = 1/2 + eps (E replacement target) (ExplicitFormula.lean)"
+      lean: "ExplicitFormulaCore.logDerivLineBound"
+      module: "ExplicitFormulaCore"
+      status: "pending"
+      note: "FALSE as stated: not_logDerivLineBound_of_zero proves the conditional negation (any zero rho with Re rho >= 1/2 kills it; the 1/eps pole beats log(1/eps)). The classical sharp bound only holds for eps >= c/log(qT) or with log(2+1/eps) replaced by ~1/eps."
+    - source: "Negation of the sharp line bound, given a zero with Re >= 1/2 (ExplicitFormula.lean)"
+      lean: "ExplicitFormulaCore.not_logDerivLineBound_of_zero"
+      module: "ExplicitFormulaCore"
+      status: "proved"
+      note: "Proved Dec 9, sorry-free. Conditional negation, via logDeriv_lower_bound_near_zero."
+    - source: "Lower bound for (L'/L) near a zero (ExplicitFormula.lean)"
+      lean: "ExplicitFormulaCore.logDeriv_lower_bound_near_zero"
+      module: "ExplicitFormulaCore"
+      status: "proved"
+      note: "Proved Dec 9, sorry-free. Core lemma behind both falsity proofs."
+    - source: "Smoothed explicit bound from the uniform off-line hypothesis, exponent 3 (E, conditional) (ExplicitFormula.lean)"
+      lean: "ExplicitFormulaCore.smoothed_explicit_bound_of_logDeriv_bound_offLine"
+      module: "ExplicitFormulaCore"
+      status: "proved"
+      note: "Proved Dec 9, sorry-free, CONDITIONAL on the uniform off-line hypothesis (C <= C0/eps for all eps in (0,1]). Exponent (log Nx)^3, not (log Nx)^2. The per-eps def alone does not imply this assembly; the uniformity is part of what the off-line proof must deliver."
+    - source: "Digamma bound (E blocker A) (Digamma.lean)"
+      lean: "ExplicitFormulaCore.digamma_bound"
+      module: "ExplicitFormulaCore"
+      status: "proved"
+      note: "Proved Dec 9, sorry-free, with C = 10 (digamma series via Bohr-Mollerup + identity theorem; head/tail split at N = floor(||z||) + 1)."
+    - source: "Off-line (L'/L) bound, fixed eps in [1/2,1] (LogDeriv.lean)"
+      lean: "ExplicitFormulaCore.logDeriv_offLine_fixed_eps"
+      module: "ExplicitFormulaCore"
+      status: "proved"
+      note: "Proved Dec 9, sorry-free, standard axioms. (B1) applied to L directly on the disc centre 2+it, R = 3/2; integral term via integral_abs_log_LFunction_le, zero sum via zero_sum_bound + interval_zero_count_three_half, kernel bound diffPoissonKernel_norm_le (3/eps^2 absorbed as 6/eps via eps >= 1/2). C0 = 6*(2*Csup+log 4) + 2*Kcount. Only chi != 1 + GRH needed; primitivity not needed."
+    - source: "Full-eps integral-term bound, the remaining (B) blocker (LogDeriv.lean)"
+      lean: "ExplicitFormulaCore.logDerivOffLineBound_full_eps_blocker"
+      module: "ExplicitFormulaCore"
+      status: "proved"
+      note: "PROVED Dec 9 (logDerivOffLineBound_full_eps_blocker_proof), sorry-free, standard axioms. Poisson-Jensen on the big disc: zero sum vanishes (only the boundary zero 1/2+it contributes, Blaschke factor 1), kernel <= 3/eps. The previous full-eps burner died mid-flight leaving fcheck.lean with 13 localized errors; a repair burner fixed them all, no statements changed."
+    - source: "Proof of the full-eps integral-term bound (LogDeriv.lean)"
+      lean: "ExplicitFormulaCore.logDerivOffLineBound_full_eps_blocker_proof"
+      module: "ExplicitFormulaCore"
+      status: "proved"
+      note: "Proved Dec 9, sorry-free, standard axioms. Via log_LFunction_ge_of_poisson, interval_zero_count_two_explicit, LFunction_log_le_of_convexity_small, integral_abs_log_LFunction_small, logDeriv_offLine_small_disc, logDeriv_eq_big_integral."
+    - source: "Lower bound for log||L|| via Poisson-Jensen on the big disc (LogDeriv.lean)"
+      lean: "ExplicitFormulaCore.log_LFunction_ge_of_poisson"
+      module: "ExplicitFormulaCore"
+      status: "proved"
+      note: "Proved Dec 9, sorry-free, standard axioms."
+    - source: "Explicit zero count in the radius-2 disc (LogDeriv.lean)"
+      lean: "ExplicitFormulaCore.interval_zero_count_two_explicit"
+      module: "ExplicitFormulaCore"
+      status: "proved"
+      note: "Proved Dec 9, sorry-free, standard axioms."
+    - source: "Sup bound for log||L|| on the small circle via convexity (LogDeriv.lean)"
+      lean: "ExplicitFormulaCore.LFunction_log_le_of_convexity_small"
+      module: "ExplicitFormulaCore"
+      status: "proved"
+      note: "Proved Dec 9, sorry-free, standard axioms (repair: linarith needed a separate hNpos via exact_mod_cast)."
+    - source: "Integral bound for |log||L||| on the small circle (LogDeriv.lean)"
+      lean: "ExplicitFormulaCore.integral_abs_log_LFunction_small"
+      module: "ExplicitFormulaCore"
+      status: "proved"
+      note: "Proved Dec 9, sorry-free, standard axioms (repair: closedBall centre rewrite direction, mul_nonneg nesting, hB restated)."
+    - source: "GRH trichotomy for zeros in the small disc (LogDeriv.lean)"
+      lean: "ExplicitFormulaCore.LFunction_zero_re_half_of_mem_ball_small"
+      module: "ExplicitFormulaCore"
+      status: "proved"
+      note: "Proved Dec 9, sorry-free, standard axioms."
+    - source: "Divisor-sum bound on the small disc (LogDeriv.lean)"
+      lean: "ExplicitFormulaCore.divisor_sum_le_small"
+      module: "ExplicitFormulaCore"
+      status: "proved"
+      note: "Proved Dec 9, sorry-free, standard axioms (repair: Function.Finite does not exist in this Mathlib rev; restructured via finsum_le_finsum + exact_mod_cast; hidden simp failure fixed with split_ifs)."
+    - source: "Off-line bound on the small disc (LogDeriv.lean)"
+      lean: "ExplicitFormulaCore.logDeriv_offLine_small_disc"
+      module: "ExplicitFormulaCore"
+      status: "proved"
+      note: "Proved Dec 9, sorry-free, standard axioms (repair: dropped trailing rw step, explicit 2 <= 2/eps via le_div_iff₀, split_ifs for closedBall membership, final calc step as <le> via le_of_eq)."
+    - source: "(B1) identity on the big disc (LogDeriv.lean)"
+      lean: "ExplicitFormulaCore.logDeriv_eq_big_integral"
+      module: "ExplicitFormulaCore"
+      status: "proved"
+      note: "Proved Dec 9, sorry-free, standard axioms."
+    - source: "Off-line (L'/L) bound from the circle bound, given GRH + digamma bound (E blocker B) (LogDeriv.lean)"
+      lean: "ExplicitFormulaCore.logDeriv_offLine_of_circle_bound"
+      module: "ExplicitFormulaCore"
+      status: "proved"
+      note: "Proved Dec 9, sorry-free, standard axioms. Full (B): logDerivOffLineBound chi for chi != 1 + GRH, no primitivity. Via the full-eps blocker proof; log upgraded to log^2 via log >= 1."
+    - source: "Off-line (L'/L) bound for L from the same bound for the completed function (LogDeriv.lean)"
+      lean: "ExplicitFormulaCore.logDeriv_offLine_of_completed_bound"
+      module: "ExplicitFormulaCore"
+      status: "proved"
+      note: "Proved Dec 9, sorry-free, CONDITIONAL on the uniform xi-bound. With (C1) + (C2), C0 = Cxi + Cgamma."
+    - source: "Gamma-factor log-derivative bound O(log(N(|t|+2))) (LogDeriv.lean)"
+      lean: "ExplicitFormulaCore.gammaFactor_logDeriv_bound"
+      module: "ExplicitFormulaCore"
+      status: "proved"
+      note: "Proved Dec 9, sorry-free, from digamma_bound shifted to Re w >= 1/4."
+    - source: "Jensen disc zero count from a sup bound on the outer circle (LogDeriv.lean)"
+      lean: "ExplicitFormulaCore.divisor_sum_le_of_sup_bound"
+      module: "ExplicitFormulaCore"
+      status: "proved"
+      note: "Proved Dec 9, sorry-free. The exact multiplicity-weighted count the differentiated Poisson-Jensen zero sum needs."
+    - source: "Short-interval zero count, conditional on the convexity bound (LogDeriv.lean)"
+      lean: "ExplicitFormulaCore.interval_zero_count_of_convexity"
+      module: "ExplicitFormulaCore"
+      status: "proved"
+      note: "Proved Dec 9, sorry-free, CONDITIONAL on (B2) LFunctionConvexityBound as stated; the unconditional chi != 1 form is interval_zero_count_of_ne_one (proved Dec 9, see next entry)."
+    - source: "Differentiated Poisson-Jensen formula (E sub-blocker B1) (LogDeriv.lean)"
+      lean: "ExplicitFormulaCore.differentiatedPoissonJensen"
+      module: "ExplicitFormulaCore"
+      status: "proved"
+      note: "PROVED Dec 9 (differentiatedPoissonJensen_proof), sorry-free, standard axioms. Def statement unchanged. Parenthesization trap (recorded in the def's doc comment and E-TRACE §13.2): the divisor sum sits INSIDE the circle integral as elaborated — the sum is constant in theta, so (1/2pi)∫(A+S) = (1/2pi)∫A + S; do NOT 'fix' the parentheses."
+    - source: "Proof of the differentiated Poisson-Jensen formula (LogDeriv.lean)"
+      lean: "ExplicitFormulaCore.differentiatedPoissonJensen_proof"
+      module: "ExplicitFormulaCore"
+      status: "proved"
+      note: "Proved Dec 9, sorry-free, standard axioms. Via kernel identity diffPoissonKernel_eq, holomorphic Poisson integral + differentiation under the integral sign (poissonIntegralHol, hasDerivAt_poissonIntegralHol), Poisson-Jensen value formula (poissonJensen_value), and Frechet-derivative uniqueness evaluated at h = 1 and h = i."
+    - source: "Convexity bound for L in the strip -1 <= Re z <= 2 (E sub-blocker B2) (LogDeriv.lean)"
+      lean: "ExplicitFormulaCore.LFunctionConvexityBound"
+      module: "ExplicitFormulaCore"
+      status: "proved"
+      note: "SETTLED Dec 9, sorry-free: proved for chi != 1 (LFunctionConvexityBound_of_ne_one, C = 8 * prod_{p|N}(1+p), A = 7/2) and proved FALSE for chi = 1 (not_LFunctionConvexityBound_one, pole at s = 1 with nonzero residue). The def as a per-chi Prop is therefore decided in both cases; no further work on (B2). Route: sharp gamma ratio via the reflection formula (not the digamma-series split-sum), three-lines on L*(z+2)^(-3/2), primitive-character reduction."
+    - source: "Convexity bound for L, chi != 1 (LogDeriv.lean)"
+      lean: "ExplicitFormulaCore.LFunctionConvexityBound_of_ne_one"
+      module: "ExplicitFormulaCore"
+      status: "proved"
+      note: "Proved Dec 9, sorry-free, standard axioms. C = 8 * prod_{p|N}(1+p), A = 7/2."
+    - source: "Convexity bound is false for the trivial character (LogDeriv.lean)"
+      lean: "ExplicitFormulaCore.not_LFunctionConvexityBound_one"
+      module: "ExplicitFormulaCore"
+      status: "proved"
+      note: "Proved Dec 9, sorry-free, standard axioms. L(1, .) has a pole at s = 1 with nonzero residue, so no bound of the def's shape can hold near s = 1."
+    - source: "Short-interval zero count, unconditional for chi != 1 (LogDeriv.lean)"
+      lean: "ExplicitFormulaCore.interval_zero_count_of_ne_one"
+      module: "ExplicitFormulaCore"
+      status: "proved"
+      note: "Proved Dec 9, sorry-free, standard axioms. One-line application of interval_zero_count_of_convexity to LFunctionConvexityBound_of_ne_one; the shell count the differentiated Poisson-Jensen zero sum needs."
+    - source: "Truncated explicit formula (E) (Spec.lean, target)"
+      lean: "ExplicitFormulaCore.explicitFormula_truncated"
+      module: "ExplicitFormulaCore"
+      status: "pending"
+      note: "Sorry-marked target in Spec.lean; not proved, not certified."
+    - source: "Smoothed explicit bound (E-smooth) (Spec.lean, target)"
+      lean: "ExplicitFormulaCore.smoothed_explicit_bound"
+      module: "ExplicitFormulaCore"
+      status: "pending"
+      note: "Sorry-marked target in Spec.lean; not proved, not certified. Exponent-3 version proved Dec 9 for chi != 1 (smoothed_explicit_bound_exp3_of_ne_one); the 2-gap is half done Dec 9 — sum bound PROVED (zeroSumMultiplicityBoundGap_of_GRH), residue gap FALSE as stated for even chi (corrected O(log Nx) form smoothedExplicitResidueGapCorrected stated in Multiplicity.lean, combination theorem proved sufficient; conditional reduction from (R)+(G) proved in Residue.lean) — and the chi = 1 gaps: gap part 1 CLOSED Dec 9 (zetaLogDerivOffLineBound_of_GRH), but CORRECTION Dec 9: the level-1 instance of THIS Spec conclusion is FALSE as stated (Lean-proved not_smoothedExplicitBound_one_level_one in ZetaRectangle.lean: at chi = 1, N = 1, x = 1, LHS = 1/2, RHS = 0 since log 1 = 0). Spec needs a statement correction at chi = 1 — (log x + 1)^2, log (2x), x >= 2, or an additive constant — before the corrected assembly can be wired back in. The corrected chi = 1 assembly (zetaSmoothedAssemblyGapCorrected, (log x + 1)^2) is reduced to two gaps in ZetaRectangle.lean."
+    - source: "Main term of the smoothed sum is zero for chi != 1 (SmoothedBound.lean)"
+      lean: "ExplicitFormulaCore.mainTermSmooth_eq_zero_of_ne_one"
+      module: "ExplicitFormulaCore"
+      status: "proved"
+      note: "Proved Dec 9, sorry-free, standard axioms. mainTermSmooth chi x = if chi = 1 then x/2 else 0."
+    - source: "Main term of the smoothed sum for chi = 1 (SmoothedBound.lean)"
+      lean: "ExplicitFormulaCore.mainTermSmooth_eq_of_one"
+      module: "ExplicitFormulaCore"
+      status: "proved"
+      note: "Proved Dec 9, sorry-free, standard axioms. mainTermSmooth 1 x = x/2."
+    - source: "Smoothed explicit bound, exponent 3, chi != 1 (SmoothedBound.lean)"
+      lean: "ExplicitFormulaCore.smoothed_explicit_bound_exp3_of_ne_one"
+      module: "ExplicitFormulaCore"
+      status: "proved"
+      note: "Proved Dec 9, sorry-free, standard axioms. One-line application of proved (B) (logDeriv_offLine_of_circle_bound) to the exponent-3 conditional assembly; hypothesis shapes match character-for-character; no primitivity needed."
+    - source: "Smoothed explicit bound, exponent 3, Spec-shaped, chi != 1 (SmoothedBound.lean)"
+      lean: "ExplicitFormulaCore.smoothed_explicit_bound_exp3_specShape_of_ne_one"
+      module: "ExplicitFormulaCore"
+      status: "proved"
+      note: "Proved Dec 9, sorry-free, standard axioms. Same bound with mainTermSmooth subtracted (zero for chi != 1)."
+    - source: "Smoothed explicit formula with multiplicity-weighted zero sum (2-gap, part 1) (SmoothedBound.lean)"
+      lean: "ExplicitFormulaCore.smoothedExplicitResidueGap"
+      module: "ExplicitFormulaCore"
+      status: "pending"
+      note: "Stated as a Prop def in SmoothedBound.lean; FALSE as stated for even chi != 1 (mathematical falsity, trace research/E-TRACE-2MUL.md: trivial zero at s = 0, double pole residue log x - 1 + a_0, ||psi_smooth + sum_rho|| = log x + O(1); NOT a Lean refutation). Never to be proved as stated. The corrected form with error O(log Nx) is smoothedExplicitResidueGapCorrected in Multiplicity.lean (pending); it is TRUE for odd chi with O(1) and for even chi with O(log x). CONDITIONAL REDUCTION proved Dec 9 (smoothedExplicitResidueGapCorrected_of_identities in Residue.lean, GRH + chi != 1, sorry-free, standard axioms): the corrected gap follows from rectangleResidueIdentity (R) + logDerivLeftHalfPlaneBound (G), both stated exactly as Prop defs in Residue.lean and NOT yet proved."
+    - source: "Multiplicity-weighted zero sum is << sqrt(x)*(log Nx)^2 (2-gap, part 2) (SmoothedBound.lean)"
+      lean: "ExplicitFormulaCore.zeroSumMultiplicityBoundGap"
+      module: "ExplicitFormulaCore"
+      status: "proved"
+      note: "PROVED Dec 9 (zeroSumMultiplicityBoundGap_of_GRH in Multiplicity.lean, chi != 1 under GRH, sorry-free, standard axioms). Via zeroMultiplicity_bound (m_rho << log (N(|gamma|+2)), Jensen disc count + proved convexity bound) plus dyadic summation replayed at general level (ZeroSum blocks are prime-level only); constant C = 56*CN*KM + (2*S_0)/(log 2)^2."
+    - source: "Exponent-2 Spec statement for chi != 1 from the two residue gaps (SmoothedBound.lean)"
+      lean: "ExplicitFormulaCore.smoothed_explicit_bound_exp2_of_gaps"
+      module: "ExplicitFormulaCore"
+      status: "proved"
+      note: "Proved Dec 9, sorry-free, standard axioms. CONDITIONAL on the two gap defs; the O(1) error is absorbed since sqrt(x)*(log Nx)^2 >= (log 2)^2 for x >= 1, N >= 2. SUPERSEDED for even chi: the residue gap it conditions on is FALSE as stated (see its entry); the live combination is smoothed_explicit_bound_exp2_of_corrected_gaps in Multiplicity.lean."
+    - source: "Zero multiplicity bound m_rho << log (N(|gamma|+2)) (Multiplicity.lean)"
+      lean: "ExplicitFormulaCore.zeroMultiplicity_bound"
+      module: "ExplicitFormulaCore"
+      status: "proved"
+      note: "Proved Dec 9, sorry-free, standard axioms. Jensen disc count via divisor_sum_le_of_sup_bound + proved convexity bound; the t-independent K is made explicit by replaying interval_zero_count_of_convexity."
+    - source: "Zero multiplicity is nonnegative (Multiplicity.lean)"
+      lean: "ExplicitFormulaCore.LZeroMultiplicity_nonneg"
+      module: "ExplicitFormulaCore"
+      status: "proved"
+      note: "Proved Dec 9, sorry-free, standard axioms."
+    - source: "Multiplicity-weighted zero term norm bound (Multiplicity.lean)"
+      lean: "ExplicitFormulaCore.zeroMultTerm_norm_le"
+      module: "ExplicitFormulaCore"
+      status: "proved"
+      note: "Proved Dec 9, sorry-free, standard axioms."
+    - source: "Corrected smoothed explicit formula with multiplicity-weighted zero sum, error O(log Nx) (Multiplicity.lean)"
+      lean: "ExplicitFormulaCore.smoothedExplicitResidueGapCorrected"
+      module: "ExplicitFormulaCore"
+      status: "pending"
+      note: "Stated as a Prop def in Multiplicity.lean; not proved. The only remaining piece of the exponent-2 Spec statement for chi != 1. Needs the contour shift to Re s -> -inf (nontrivial-zero residues, the s = 0 double pole, trivial-zero residues, vanishing far-left integral; needs left-half-plane (L'/L) growth bounds from FE + digamma). CONDITIONAL REDUCTION proved Dec 9 (smoothedExplicitResidueGapCorrected_of_identities in Residue.lean, GRH + chi != 1, sorry-free, standard axioms): the corrected gap follows from rectangleResidueIdentity (R) + logDerivLeftHalfPlaneBound (G), both stated exactly as Prop defs in Residue.lean and NOT yet proved. Assembly route: apply (R) at (M, T) = (n, T_n), take n -> inf, identify the two limits of the right vertical integral via tendsto_nhds_unique; summability from the proved zeroSumMultiplicityBoundGap_of_GRH."
+    - source: "Corrected residue gap from the rectangle identity + left-half-plane bound (Residue.lean)"
+      lean: "ExplicitFormulaCore.smoothedExplicitResidueGapCorrected_of_identities"
+      module: "ExplicitFormulaCore"
+      status: "proved"
+      note: "Proved Dec 9, sorry-free, standard axioms. GRH + chi != 1 + (R) + (G) -> smoothedExplicitResidueGapCorrected. Supporting pieces in the same file: kernel/integrand estimates (perronKernel_norm_le, perronIntegrand_norm_le_of_logDeriv_le, perronIntegrand_norm_le_re_neg (+_majorant, +_decay), perronIntegrand_norm_le_horizontal_left, perronIntegrand_norm_le_re_neg), trivial-zero terms (trivialZeroTerm_norm_le/summable, trivialZeroSum_norm_le, sum_range_one_div_sq_le), archimedean residues (archimedeanResidue_bound O(log Nx) uniform in M, archimedeanResidue_tendsto_limit, archimedeanLimit_bound), finite zero sum (finiteZeroSum_tendsto_tsum, zerosInRect_finite/mem), far-left vertical integral (integrability, bound, vanishing: farLeftIntegral_tendsto_zero, farLeftTruncIntegral_tendsto_zero, majorantTailIntegral_tendsto_zero, tendsto_log_sq_div_atTop), horizontal vanishing (horizontalIntegral_bound_left, horizontalIntegral_tendsto_zero_left), and intervalIntegral_trunc_tendsto_of_integrable_real (real-height truncation; the N-indexed Mathlib lemma does not apply) — all proved Dec 9, sorry-free, standard axioms."
+    - source: "Left-half-plane (L'/L) growth bound (Residue.lean)"
+      lean: "ExplicitFormulaCore.logDerivLeftHalfPlaneBound"
+      module: "ExplicitFormulaCore"
+      status: "pending"
+      note: "Stated as a Prop def in Residue.lean; not proved. The (L'/L) bound O(log^2(N(|t|+2))) on Re s = -(M+1/2), nonvanishing of L there, a zero-avoiding sequence T_n -> inf, and the horizontal bound. CORRECTION Dec 9: the def as stated is FALSE (mathematical falsity, trace research/E-TRACE-LHP.md §1: via the FE, (L'/L)(s) = -(L'/L)(1-s, chi-bar) - log N - [(gamma'/gamma)(s)+(gamma'/gamma)(1-s)], and the gamma-factor sum is ~ log(M+|t|), so no M-independent C exists; numerics (zeta'/zeta)(-(M+1/2)) grows like -log M; the Lean negation was not attempted). The corrected form with M inside the log is logDerivLeftHalfPlaneBoundCorrected in LeftHalfPlane.lean: the vertical bound + nonvanishing are PROVED Dec 9 for primitive chi != 1 (logDerivLeftHalfPlaneVerticalBound_of_primitive, unconditional, no GRH); the corrected full def follows from the single remaining input logDerivHorizontalBound (also a Prop def in LeftHalfPlane.lean). The Residue.lean assembly consumes the uncorrected def and needs rework (far-left majorant needs the 1/M from ||s|| ||s+1|| >= (M+1/2)^2 to pay for the extra log M; the horizontal clause must take its T_n from logDerivHorizontalBound)."
+    - source: "Finite-rectangle residue identity (Residue.lean)"
+      lean: "ExplicitFormulaCore.rectangleResidueIdentity"
+      module: "ExplicitFormulaCore"
+      status: "pending"
+      note: "Stated as a Prop def in Residue.lean; not proved. Finite-rectangle residue identity (archimedeanResidue - finite zero sum). Route: principal-part subtraction + rectangle Cauchy theorem (Complex.integral_boundary_rect_eq_zero_of_differentibleOn, exists) + proved boundary_rect_inv_sub_eq_two_pi_I. This Mathlib rev has no general residue theorem and no trivial-zero classification for Dirichlet L-functions. NOTE Dec 9: the companion input (G) turned out FALSE as stated (see its entry) and was corrected in LeftHalfPlane.lean; the (R) statement itself is unaffected."
+    - source: "Corrected left-half-plane vertical bound + nonvanishing, primitive chi != 1 (LeftHalfPlane.lean)"
+      lean: "ExplicitFormulaCore.logDerivLeftHalfPlaneVerticalBound_of_primitive"
+      module: "ExplicitFormulaCore"
+      status: "proved"
+      note: "Proved Dec 9, sorry-free, standard axioms. Unconditional (no GRH). ||(L'/L)(-(M+1/2)+it)|| <= C*(log (N*(M+|t|+2)))^2 + L != 0 on the lines, for primitive chi != 1. Route: FE log-derivative (logDeriv_FE) + Dirichlet-series bound at Re >= 3/2 (||(L'/L)(v)|| <= sum' Lambda(n)/n^(3/2), fixed finite constant) + gamma bound (gammaFactor_logDeriv_bound_of_line, K=(1+Cq+pi)/2, reflection with ||cot||=1 for the negative-Re digamma points), absorbing everything via 1 <= L <= L^2."
+    - source: "Zero-avoiding sequence T_n -> inf (LeftHalfPlane.lean)"
+      lean: "ExplicitFormulaCore.zeroAvoidingSequence"
+      module: "ExplicitFormulaCore"
+      status: "proved"
+      note: "Proved Dec 9, sorry-free, standard axioms. For every chi: exists T_n -> inf, T_n >= n, |Im rho| != T_n for all zeros (via zerosUpToN / zetaZerosUpTo + LZeros_one_eq)."
+    - source: "Corrected left-half-plane bound from the horizontal bound (LeftHalfPlane.lean)"
+      lean: "ExplicitFormulaCore.logDerivLeftHalfPlaneBoundCorrected_of_horizontal"
+      module: "ExplicitFormulaCore"
+      status: "proved"
+      note: "Proved Dec 9, sorry-free, standard axioms. The corrected full def (vertical part from logDerivLeftHalfPlaneVerticalBound_of_primitive + horizontal part logDerivHorizontalBound as hypothesis, constant = max of the two). Supporting machinery in the same file: digamma reflection (digamma_reflection), norm_cot_pi_eq_one, GammaR/gamma-factor log-derivatives without positivity (hasDerivAt_GammaR_of_ne, logDeriv_transfer), rootNumber_ne_zero_of_primitive (double FE + xi(2) != 0 gives W(chi)*W(chi^-1)=1), completedLFunction_logDeriv_FE, LFunction_ne_zero_of_line, gammaFactor_inv (gamma_{chi^-1} = gamma_chi) — all proved Dec 9, sorry-free, standard axioms."
+    - source: "Horizontal (L'/L) bound on the T_n segments (LeftHalfPlane.lean)"
+      lean: "ExplicitFormulaCore.logDerivHorizontalBound"
+      module: "ExplicitFormulaCore"
+      status: "pending"
+      note: "Stated as a Prop def in LeftHalfPlane.lean; not proved. The single remaining analytic input for the corrected left-half-plane bound. Needs partial-fraction/Hadamard machinery: a T_n avoiding ordinates *quantitatively* (mere != does not suffice). Once proved, the corrected def is unconditional for primitive chi != 1."
+    - source: "Corrected left-half-plane bound (LeftHalfPlane.lean)"
+      lean: "ExplicitFormulaCore.logDerivLeftHalfPlaneBoundCorrected"
+      module: "ExplicitFormulaCore"
+      status: "pending"
+      note: "Stated as a Prop def in LeftHalfPlane.lean; not proved as a whole. The vertical part is proved (logDerivLeftHalfPlaneVerticalBound_of_primitive, primitive chi != 1, unconditional); the full def follows from logDerivHorizontalBound via logDerivLeftHalfPlaneBoundCorrected_of_horizontal. Primitivity note: the corrected vertical bound is proved for primitive chi only; imprimitive chi differs by finitely many rational Euler-factor terms (bounded), so extension is expected to be routine."
+    - source: "Exponent-2 Spec statement for chi != 1 from the corrected residue gap + sum bound (Multiplicity.lean)"
+      lean: "ExplicitFormulaCore.smoothed_explicit_bound_exp2_of_corrected_gaps"
+      module: "ExplicitFormulaCore"
+      status: "proved"
+      note: "Proved Dec 9, sorry-free, standard axioms. CONDITIONAL on the corrected residue gap (pending) + the proved sum bound; the O(log Nx) error is absorbed since sqrt(x)*(log Nx)^2 >= log 2 * log Nx for x >= 1, N >= 2."
+    - source: "Pole-subtracted off-line bound for zeta (chi = 1 gap, part 1) (SmoothedBound.lean)"
+      lean: "ExplicitFormulaCore.zetaLogDerivOffLineBound"
+      module: "ExplicitFormulaCore"
+      status: "proved"
+      note: "Stated as a Prop def in SmoothedBound.lean; not proved. The plain off-line bound is FALSE for chi = 1 (pole at s = 1); the bound is for (zeta'/zeta)(s) + 1/(s-1) at level 1. REDUCED Dec 9 (zetaLogDerivOffLineBound_of_zetaXiLogDerivBound in ZetaBound.lean, proved, sorry-free, standard axioms): GRH + zetaXiLogDerivOffLineBound (same-shaped bound for zetaXi'/zetaXi, stated exactly as a Prop def in ZetaBound.lean) implies it, via the transfer identity zetaXi_logDeriv_eq and the gamma bound gammaR_logDeriv_bound. PROVED Dec 9 (zetaLogDerivOffLineBound_of_GRH in ZetaAssembly.lean, GRH, sorry-free, standard axioms): the differentiated Poisson-Jensen assembly for zetaXi, mirrored for the pole-removed g = (s-1)*zeta (the direct mirror for zetaXi is mathematically blocked: log||zetaXi|| ~ -(pi/4)|t| on the small circle) + transfer via (g'/g) = (zeta'/zeta) + 1/(s-1). Zeta gap part 1 CLOSED."
+    - source: "Zeta contour-shift assembly (chi = 1 gap, part 2) (SmoothedBound.lean)"
+      lean: "ExplicitFormulaCore.zetaSmoothedAssemblyGap"
+      module: "ExplicitFormulaCore"
+      status: "pending"
+      note: "Stated as a Prop def in SmoothedBound.lean; FALSE as stated (Lean-proved not_zetaSmoothedAssemblyGap_of_bound in ZetaRectangle.lean, standard axioms: at x = 1, chebPsiSmooth 1 1 = 0 so LHS = 1/2 while RHS = C*sqrt(1)*(log 1)^2 = 0 for every C). Never to be proved as stated. Corrects the ZETA trace §1 claim that both target defs are TRUE as stated (that confused it with Bach part 3, whose + 3 saves x -> 1). The corrected form with (log x + 1)^2 is zetaSmoothedAssemblyGapCorrected in ZetaRectangle.lean (reduced to two gaps, combination proved)."
+    - source: "Chi = 1 Spec statement at level 1 from the two zeta gaps (SmoothedBound.lean)"
+      lean: "ExplicitFormulaCore.smoothed_explicit_bound_one_of_zeta_gaps"
+      module: "ExplicitFormulaCore"
+      status: "proved"
+      note: "Proved Dec 9, sorry-free, standard axioms. CONDITIONAL on the two zeta gap defs. SUPERSEDED: the assembly gap it conditions on is FALSE as stated (see its entry); the live combination is zetaSmoothedAssemblyGapCorrected_of_gaps in ZetaRectangle.lean, from the two corrected gaps."
+    - source: "Zeta assembly gap is false as stated (ZetaRectangle.lean)"
+      lean: "ExplicitFormulaCore.not_zetaSmoothedAssemblyBound"
+      module: "ExplicitFormulaCore"
+      status: "proved"
+      note: "Proved Dec 9, sorry-free, standard axioms. The existential bound the gap would deliver is unconditionally false: at x = 1, LHS = 1/2, RHS = 0 for every C. not_zetaSmoothedAssemblyGap_of_bound (same file) combines it with the proved off-line bound to negate the gap implication; not_smoothedExplicitBound_one_level_one negates the level-1 instance of the Spec conclusion. chebPsiSmooth_one_eq_zero_at_one (chebPsiSmooth 1 1 = 0) is the key lemma."
+    - source: "Zeta assembly gap is false given the off-line bound (ZetaRectangle.lean)"
+      lean: "ExplicitFormulaCore.not_zetaSmoothedAssemblyGap_of_bound"
+      module: "ExplicitFormulaCore"
+      status: "proved"
+      note: "Proved Dec 9, sorry-free, standard axioms. Under zetaLogDerivOffLineBound, zetaSmoothedAssemblyGap is false — in particular the gap is not a corollary of part 1."
+    - source: "Level-1 Spec smoothed bound is false as stated (ZetaRectangle.lean)"
+      lean: "ExplicitFormulaCore.not_smoothedExplicitBound_one_level_one"
+      module: "ExplicitFormulaCore"
+      status: "proved"
+      note: "Proved Dec 9, sorry-free, standard axioms. The level-1 (chi = 1, N = 1) instance of the Spec.smoothed_explicit_bound conclusion is unconditionally false: at x = 1, LHS = 1/2, RHS = 0. Spec needs a statement correction at chi = 1 before the corrected assembly can be wired back in. Decision needed from parent/Sven."
+    - source: "Smoothed zeta sum vanishes at x = 1 (ZetaRectangle.lean)"
+      lean: "ExplicitFormulaCore.chebPsiSmooth_one_eq_zero_at_one"
+      module: "ExplicitFormulaCore"
+      status: "proved"
+      note: "Proved Dec 9, sorry-free, standard axioms. chebPsiSmooth 1 1 = 0 (only summand is n = 1, Lambda 1 = 0, weight 1 - 1/1 = 0). Key lemma for the falsity proofs."
+    - source: "Corrected zeta residue gap, error O(log x + 1) (ZetaRectangle.lean)"
+      lean: "ExplicitFormulaCore.zetaResidueGapCorrected"
+      module: "ExplicitFormulaCore"
+      status: "pending"
+      note: "Stated as a Prop def in ZetaRectangle.lean; not proved. The zeta residue identity: the smoothed sum is x/2 minus the multiplicity-weighted zero sum, up to O(log x + 1). The + 1 is needed at x = 1, where log x vanishes but the left side does not. Needs the zeta rectangle identity with the s = 1 pole term (residue x/2, proved as perronIntegrand_residue_one) + the section-3 estimates. Analogue of the Residue burner's (R)+(G) reduction for chi != 1, without the s = 0 double pole (zeta(0) != 0)."
+    - source: "Corrected zeta multiplicity-weighted zero sum (ZetaRectangle.lean)"
+      lean: "ExplicitFormulaCore.zetaZeroSumMultiplicityBoundGapCorrected"
+      module: "ExplicitFormulaCore"
+      status: "proved"
+      note: "Stated as a Prop def in ZetaRectangle.lean; not proved. The multiplicity-weighted zero sum for zeta is << sqrt(x)*(log x + 1)^2 under GRH. PROVED Dec 9 (zetaZeroSumMultiplicityBoundGapCorrected_of_GRH in ZetaZeroSum.lean, GRH, sorry-free, standard axioms): zeta multiplicity bound m_rho << log(|gamma|+2) from the proved zetaPoleRemoved_interval_zero_count (transfer zetaLZeroMultiplicity_eq_divisor_ball), then the Multiplicity.lean dyadic replay at level 1 with L := log x + 1 in place of log (N*x); the log 2 <= L step (log 2 <= 1 <= L) replaces the N >= 2 step. Constant C = 56*CN*KM + 2*S_0."
+    - source: "Corrected zeta assembly from the two corrected gaps (ZetaRectangle.lean)"
+      lean: "ExplicitFormulaCore.zetaSmoothedAssemblyGapCorrected_of_gaps"
+      module: "ExplicitFormulaCore"
+      status: "proved"
+      note: "Proved Dec 9, sorry-free, standard axioms. The two corrected zeta gaps together imply the corrected assembly ||psi_smooth(1,x) - x/2|| <= C*sqrt(x)*(log x + 1)^2; the O(log x + 1) residue error is absorbed since log x + 1 <= sqrt(x)*(log x + 1)^2 for x >= 1."
+    - source: "Corrected zeta multiplicity-weighted zero sum under GRH (ZetaZeroSum.lean)"
+      lean: "ExplicitFormulaCore.zetaZeroSumMultiplicityBoundGapCorrected_of_GRH"
+      module: "ExplicitFormulaCore"
+      status: "proved"
+      note: "Proved Dec 9, sorry-free, standard axioms. GRH -> zetaZeroSumMultiplicityBoundGapCorrected. The zeta zero-sum gap is closed; the corrected assembly now needs only zetaResidueGapCorrected."
+    - source: "Zeta multiplicity bound m_rho << log(|gamma|+2) (ZetaZeroSum.lean)"
+      lean: "ExplicitFormulaCore.zetaZeroMultiplicity_bound"
+      module: "ExplicitFormulaCore"
+      status: "proved"
+      note: "Proved Dec 9, sorry-free, standard axioms. Via zetaLZeroMultiplicity_eq_divisor_ball (zeta-multiplicity = zetaPoleRemoved-divisor on the disc of radius 2 about 2+i*gamma) + the proved zetaPoleRemoved_interval_zero_count. Supporting lemmas in the same file: meromorphicAt_riemannZeta_one, meromorphicOn_LFunction_one (via the n = 2 witness: (z-1)^2*zeta(z) analytic at 1), zetaLZeroMultiplicity_nonneg, divisor_single_le_finsum_zetaPoleRemoved, zeroMultTerm_norm_zeta, zeroMultTerm_norm_le_zeta — all proved Dec 9, sorry-free, standard axioms."
+    - source: "Pole-subtracted vertical estimate for the zeta Perron integrand (ZetaRectangle.lean)"
+      lean: "ExplicitFormulaCore.perronIntegrand_zeta_norm_le_of_re_half_eps"
+      module: "ExplicitFormulaCore"
+      status: "proved"
+      note: "Proved Dec 9, sorry-free, standard axioms. Vertical estimate on Re s = 1/2 + eps (eps <= 1/4) from the pole-subtracted off-line bound: (zeta'/zeta) = ((zeta'/zeta) + 1/(s-1)) - 1/(s-1), with ||1/(s-1)|| <= 4 on this line."
+    - source: "Pole-subtracted horizontal estimate for the zeta Perron integrand (ZetaRectangle.lean)"
+      lean: "ExplicitFormulaCore.perronIntegrand_zeta_norm_le_horizontal"
+      module: "ExplicitFormulaCore"
+      status: "proved"
+      note: "Proved Dec 9, sorry-free, standard axioms."
+    - source: "Off-line bound for zetaXi'/zetaXi under GRH (ZetaAssembly.lean)"
+      lean: "ExplicitFormulaCore.zetaXiLogDerivOffLineBound_of_GRH"
+      module: "ExplicitFormulaCore"
+      status: "proved"
+      note: "Proved Dec 9, sorry-free, standard axioms. GRH -> zetaXiLogDerivOffLineBound. The differentiated Poisson-Jensen assembly mirrored for g = zetaPoleRemoved (sup bounds for g on big/small circles, Csup = 14; zero location under GRH; Jensen circle average + big-circle integral; Poisson lower bound with zero sum vanishing — every divisor point is 1/2+it, Blaschke factor exactly 1; divisor monotonicity + small-disc/3/2 counts; big-disc zero sum; small-disc log-deriv bound; big-disc identity; blocker; final g bound with log->log^2 upgrade dividing by log 2) + transfer via zetaPoleRemoved_logDeriv_eq and zetaXi_logDeriv_eq. Route decision (trace E-TRACE-ZASM.md §1): the direct mirror for zetaXi is mathematically blocked (log||zetaXi|| ~ -(pi/4)|t| on the small circle, so the Poisson lower bound and circle-integral bound are Theta(|t|), not O(log))."
+    - source: "Pole-subtracted off-line bound for zeta under GRH (ZetaAssembly.lean)"
+      lean: "ExplicitFormulaCore.zetaLogDerivOffLineBound_of_GRH"
+      module: "ExplicitFormulaCore"
+      status: "proved"
+      note: "Proved Dec 9, sorry-free, standard axioms. GRH -> zetaLogDerivOffLineBound, via the proved reduction + zetaXiLogDerivOffLineBound_of_GRH. Zeta gap part 1 CLOSED."
+    - source: "Off-line log-derivative bound for the pole-removed zeta function (ZetaAssembly.lean)"
+      lean: "ExplicitFormulaCore.logDeriv_g_offLine"
+      module: "ExplicitFormulaCore"
+      status: "proved"
+      note: "Proved Dec 9, sorry-free, standard axioms. The (B) assembly mirrored for g. Supporting lemmas in the same file: zetaPoleRemoved_norm_le_of_two_le_re, g_log_le_of_convexity (+_small), zetaPoleRemoved_zero_re_half_of_mem_ball (+_small, under GRH), zetaPoleRemoved_eq_zero_of_divisor_ne_zero, circleAverage_log_g_eq, integral_abs_log_g_le, zetaPoleRemoved_ne_zero_of_off_line, log_g_ge_of_poisson, integral_abs_log_g_small, divisor_finsum_le_of_subset_g, divisor_sum_le_small_g, divisor_sum_le_three_half_g, zero_sum_bound_g, logDeriv_offLine_small_disc_g, logDeriv_eq_big_integral_g, logDeriv_g_blocker, zetaPoleRemoved_logDeriv_eq, plus numeric log lemmas (log_two_gt/lt, log_216_le, log_74_le, log_54_le, log_pi_sq_div_six_le) — all proved Dec 9, sorry-free, standard axioms."
+    - source: "Pole-subtracted off-line bound for zeta, reduced to zetaXi (ZetaBound.lean)"
+      lean: "ExplicitFormulaCore.zetaLogDerivOffLineBound_of_zetaXiLogDerivBound"
+      module: "ExplicitFormulaCore"
+      status: "proved"
+      note: "Proved Dec 9, sorry-free, standard axioms. GRH + zetaXiLogDerivOffLineBound implies zetaLogDerivOffLineBound, via zetaXi_logDeriv_eq + gammaR_logDeriv_bound; s = 1 handled separately (finite constant absorbed into C_0)."
+    - source: "Same-shaped off-line bound for zetaXi'/zetaXi (ZetaBound.lean)"
+      lean: "ExplicitFormulaCore.zetaXiLogDerivOffLineBound"
+      module: "ExplicitFormulaCore"
+      status: "proved"
+      note: "Stated as a Prop def in ZetaBound.lean; not proved. PROVED Dec 9 (zetaXiLogDerivOffLineBound_of_GRH in ZetaAssembly.lean, GRH, sorry-free, standard axioms): the differentiated Poisson-Jensen assembly for zetaXi, mirrored for the pole-removed g = (s-1)*zeta (the direct mirror is mathematically blocked: log||zetaXi|| ~ -(pi/4)|t| on the small circle) + transfer via (g'/g) = (zeta'/zeta) + 1/(s-1) and zetaXi_logDeriv_eq; inputs are the wide sup bound (Z2) + the sharp interval count (zetaIntervalZeroCountBound, proved Dec 9)."
+    - source: "Sharp interval zero count for zetaXi (ZetaBound.lean)"
+      lean: "ExplicitFormulaCore.zetaIntervalZeroCountBound"
+      module: "ExplicitFormulaCore"
+      status: "proved"
+      note: "PROVED Dec 9 (zetaIntervalZeroCountBound_proved in ZetaInterval.lean, sorry-free, standard axioms). Route: the chi != 1 convexity route transferred to the pole-removed zeta function g(s) = (s-1)*zeta(s), g(1) = 1 — the naive Jensen from Z2 loses (pi/4)|t| because ||zetaXi(2+it)|| is exponentially small, and moving the centre right does not fix it. Boundary bounds via FE + gamma_ratio_even (Re = -1) and the Dirichlet series (Re = 2); three-lines on g(z)(z+2)^(-5/2) gives ||g z|| <= 216*(|Im z|+2)^(5/2) on -1 <= Re <= 2; Jensen for g (centre ||g(2+it)|| >= 1/4) + divisor transfer (analyticOrderAt zetaXi = analyticOrderAt g on the disc, factor s*GammaR s analytic/nonzero except at 0 where both are nonzero). Explicit K = (log 11232/log 2 + 3)/log(5/4)."
+    - source: "Pole-removed zeta function g(s) = (s-1)*zeta(s) (ZetaInterval.lean)"
+      lean: "ExplicitFormulaCore.zetaPoleRemoved_norm_le_strip"
+      module: "ExplicitFormulaCore"
+      status: "proved"
+      note: "Proved Dec 9, sorry-free, standard axioms. ||g z|| <= 216*(|Im z|+2)^(5/2) on -1 <= Re z <= 2, via three-lines on g(z)(z+2)^(-5/2). The convexity def zetaPoleRemovedConvexityBound is discharged by zetaPoleRemovedConvexityBound_proved in the same file."
+    - source: "Interval zero count for the pole-removed zeta function (ZetaInterval.lean)"
+      lean: "ExplicitFormulaCore.zetaPoleRemoved_interval_zero_count"
+      module: "ExplicitFormulaCore"
+      status: "proved"
+      note: "Proved Dec 9, sorry-free, standard axioms. Jensen divisor count for g on closedBall (2 + t*i) 2 <= K*log(|t|+2), explicit K = (log 11232/log 2 + 3)/log(5/4); centre ||g(2+it)|| >= 1/4 from the Dirichlet series. Supporting lemmas in the same file: zetaPoleRemoved_eq_of_ne_one, zetaPoleRemoved_one, differentiableAt_zetaPoleRemoved_of_eq_one/ne_one, differentiable_zetaPoleRemoved, zetaPoleRemoved_analyticOnNhd, zetaPoleRemoved_zero (+_ne_zero), riemannZeta_norm_le_on_re_neg_one, zetaPoleRemoved_norm_le_on_re_neg_one/two, zetaPoleRemoved_mul_cpow_norm_le_of_mem_strip (+_isBigO_strip), zetaPoleRemoved_centre_norm_ge_quarter, divisor_sum_zetaPoleRemoved_le_of_sup_bound, zetaXi_zero, gammaR_ne_zero_of_mem_closedBall_two, differentiableAt_gammaR_of_re_gt_neg_one, zetaXi_analyticOrderAt_eq_zetaPoleRemoved, zetaXi_divisor_eq_zetaPoleRemoved_divisor — all proved Dec 9, sorry-free, standard axioms."
+    - source: "Weak interval zero count for zeta, O(T log T) (ZetaBound.lean)"
+      lean: "ExplicitFormulaCore.zeta_interval_zero_count_weak"
+      module: "ExplicitFormulaCore"
+      status: "proved"
+      note: "Proved Dec 9, sorry-free, standard axioms. Direct from zeroCount_bound_zeta; too weak by a factor T for the off-line bound."
+    - source: "Polynomial Gamma bound on 1 <= Re <= 3 (ZetaBound.lean)"
+      lean: "ExplicitFormulaCore.gamma_norm_le_poly_of_re_le_three"
+      module: "ExplicitFormulaCore"
+      status: "proved"
+      note: "Proved Dec 9, sorry-free, standard axioms."
+    - source: "Completed zeta sup bound on 2 <= Re <= 9/2 (ZetaBound.lean)"
+      lean: "ExplicitFormulaCore.completedRiemannZeta₀_norm_le_wide"
+      module: "ExplicitFormulaCore"
+      status: "proved"
+      note: "Proved Dec 9, sorry-free, standard axioms."
+    - source: "zetaXi sup bound <= 200*(|Im|+2)^4 on -1 <= Re <= 9/2 (ZetaBound.lean)"
+      lean: "ExplicitFormulaCore.zetaXi_norm_le_wide"
+      module: "ExplicitFormulaCore"
+      status: "proved"
+      note: "Proved Dec 9, sorry-free, standard axioms."
+    - source: "Conditional Jensen divisor count for zetaXi (ZetaBound.lean)"
+      lean: "ExplicitFormulaCore.divisor_sum_zetaXi_le_of_sup_bound"
+      module: "ExplicitFormulaCore"
+      status: "proved"
+      note: "Proved Dec 9, sorry-free, standard axioms."
+    - source: "Gamma-factor log-derivative bound at level 1 (ZetaBound.lean)"
+      lean: "ExplicitFormulaCore.gammaR_logDeriv_bound"
+      module: "ExplicitFormulaCore"
+      status: "proved"
+      note: "Proved Dec 9, sorry-free, standard axioms. ||(GammaR'/GammaR) s|| <= C*log(|s.im|+2) on 1/2 <= Re s <= 2."
+    - source: "Transfer identity zetaXi'/zetaXi (ZetaBound.lean)"
+      lean: "ExplicitFormulaCore.zetaXi_logDeriv_eq"
+      module: "ExplicitFormulaCore"
+      status: "proved"
+      note: "Proved Dec 9, sorry-free, standard axioms. zetaXi'/zetaXi = 1/s + 1/(s-1) + (GammaR'/GammaR) + zeta'/zeta."
+    - source: "Perron integrand residue x/2 at s = 1 (ZetaBound.lean)"
+      lean: "ExplicitFormulaCore.perronIntegrand_residue_one"
+      module: "ExplicitFormulaCore"
+      status: "proved"
+      note: "Proved Dec 9, sorry-free, standard axioms. (s-1)*perronIntegrand 1 x s -> x/2 as s -> 1, via the regularized zetaReg (analytic near 1)."
+    - source: "Regularized zeta is differentiable / analytic near 1 (ZetaBound.lean)"
+      lean: "ExplicitFormulaCore.differentiableAt_zetaReg"
+      module: "ExplicitFormulaCore"
+      status: "proved"
+      note: "Proved Dec 9, sorry-free, standard axioms. Sub-lemma for the s = 1 residue; zetaReg_analyticOnNhd_ball_one, continuousAt_deriv_zetaReg_one, gammaR_analyticOnNhd_ball_one, continuousAt_deriv_gammaR_one, zetaReg_eq, deriv_riemannZeta_eq_of_ne_one, deriv_one_div_mul_gammaR proved in the same file, same axioms."
+    - source: "Bach Lemma 1 part (3), principal character (Spec.lean, target)"
+      lean: "ExplicitFormulaCore.bach_lemma1_part3"
+      module: "ExplicitFormulaCore"
+      status: "pending"
+      note: "Sorry-marked target in Spec.lean; not proved, not certified."
+    - source: "Bach Lemma 1 part (4), non-principal character (Spec.lean, target)"
+      lean: "ExplicitFormulaCore.bach_lemma1_part4"
+      module: "ExplicitFormulaCore"
+      status: "pending"
+      note: "Sorry-marked target in Spec.lean; not proved, not certified."
+
+acknowledgements: >-
+  Mathlib; the Erdős problems site and its contributors; the Formal
+  Conjectures authors; Alpöge's GRH Lean archive (grh-compact) for the GRH
+  statements the core takes as hypotheses.

@@ -1,0 +1,39 @@
+warning: manifest out of date: git revision of dependency 'mathlib' changed; use `lake update mathlib` to update it
+'ExplicitFormulaCore.LFunction_norm_ge_quarter_of_re_eq_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ExplicitFormulaCore.divisor_sum_le_of_sup_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ExplicitFormulaCore.digamma_norm_le_of_quarter_re' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ExplicitFormulaCore.hasDerivAt_Gammaℝ' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ExplicitFormulaCore.Gammaℝ_logDeriv_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ExplicitFormulaCore.gammaFactor_logDeriv_eq_of_even' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ExplicitFormulaCore.gammaFactor_logDeriv_eq_of_odd' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ExplicitFormulaCore.gammaFactor_logDeriv_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ExplicitFormulaCore.logDeriv_LFunction_eq_logDeriv_completed_sub_gamma' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'ExplicitFormulaCore.one_le_log_N_add_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ExplicitFormulaCore.interval_zero_count_of_convexity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ExplicitFormulaCore.logDeriv_offLine_of_completed_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ExplicitFormulaCore.LFunction_log_le_of_convexity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ExplicitFormulaCore.circleAverage_log_LFunction_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ExplicitFormulaCore.integral_abs_log_LFunction_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ExplicitFormulaCore.LFunction_zero_re_half_of_mem_ball' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ExplicitFormulaCore.LFunction_eq_zero_of_divisor_ne_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ExplicitFormulaCore.interval_zero_count_three_half' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ExplicitFormulaCore.diffPoissonKernel_norm_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ExplicitFormulaCore.zero_sum_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ExplicitFormulaCore.logDeriv_offLine_fixed_eps' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ExplicitFormulaCore.log_LFunction_ge_of_poisson' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ExplicitFormulaCore.interval_zero_count_two_explicit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ExplicitFormulaCore.LFunction_log_le_of_convexity_small' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ExplicitFormulaCore.integral_abs_log_LFunction_small' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ExplicitFormulaCore.LFunction_zero_re_half_of_mem_ball_small' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'ExplicitFormulaCore.divisor_sum_le_small' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ExplicitFormulaCore.logDeriv_offLine_small_disc' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ExplicitFormulaCore.logDeriv_eq_big_integral' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ExplicitFormulaCore.logDerivOffLineBound_full_eps_blocker_proof' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'ExplicitFormulaCore.logDeriv_offLine_of_circle_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+EXIT:0

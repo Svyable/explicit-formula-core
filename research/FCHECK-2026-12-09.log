@@ -1,0 +1,461 @@
+warning: manifest out of date: git revision of dependency 'mathlib' changed; use `lake update mathlib` to update it
+fcheck.lean:421:16: error: linarith failed to find a contradiction
+N : ℕ
+inst✝ : NeZero N
+χ : DirichletCharacter ℂ N
+hχ : χ ≠ 1
+C A : ℝ
+hC : 0 ≤ C
+hA : 0 ≤ A
+hbound : ∀ (z : ℂ), -1 ≤ z.re → z.re ≤ 2 → ‖DirichletCharacter.LFunction χ z‖ ≤ C * (↑N * (|z.im| + 2)) ^ A
+s : ℂ
+hs1 : 1 / 2 ≤ s.re
+hs2 : s.re ≤ 2
+ζ : ℂ
+hζ : ζ ∈ Metric.sphere s (1 / 2)
+hN2 : 2 ≤ N
+hlog1 : 1 ≤ Real.log (↑N * (|s.im| + 2))
+a✝ : ↑N ≤ 0
+⊢ False
+failed
+fcheck.lean:656:43: error: Type mismatch
+  hDs
+has type
+  (MeromorphicOn.divisor (DirichletCharacter.LFunction χ) (Metric.closedBall u (1 / 2))) u = 0
+but is expected to have type
+  (MeromorphicOn.divisor (DirichletCharacter.LFunction χ) (Metric.closedBall s (1 / 2))) u = 0
+fcheck.lean:722:53: error: Application type mismatch: The argument
+  hCsup0
+has type
+  0 ≤ Csup
+but is expected to have type
+  0 ≤ Real.pi
+in the application
+  mul_nonneg ?m.2639 hCsup0
+fcheck.lean:722:65: error: linarith failed to find a contradiction
+N : ℕ
+inst✝ : NeZero N
+χ : DirichletCharacter ℂ N
+hχ : χ ≠ 1
+hGRH : GRHZerosOnLine
+C A : ℝ
+hC : 0 ≤ C
+hA : 0 ≤ A
+hbound : ∀ (z : ℂ), -1 ≤ z.re → z.re ≤ 2 → ‖DirichletCharacter.LFunction χ z‖ ≤ C * (↑N * (|z.im| + 2)) ^ A
+ε t : ℝ
+hε : 0 < ε
+hε1 : ε ≤ 1
+s : ℂ
+hs1 : 1 / 2 + ε ≤ s.re
+hs2 : s.re ≤ 2
+hst : s.im = t
+hN2 : 2 ≤ N
+hlog1 : 1 ≤ Real.log (↑N * (|t| + 2))
+Csup : ℝ := max (Real.log C) 0 + 2 * A + 1
+hCsupdef : Csup = max (Real.log C) 0 + 2 * A + 1
+hCsup0 : 0 ≤ Csup
+hLsne : DirichletCharacter.LFunction χ s ≠ 0
+hAn : AnalyticOnNhd ℂ (DirichletCharacter.LFunction χ) (Metric.closedBall s |1 / 2|)
+hAn2 : AnalyticOnNhd ℂ (DirichletCharacter.LFunction χ) (Metric.closedBall s (1 / 2))
+g : ℝ → ℝ := fun θ => Real.log ‖DirichletCharacter.LFunction χ (circleMap s (1 / 2) θ)‖
+hgdef : g = fun θ => Real.log ‖DirichletCharacter.LFunction χ (circleMap s (1 / 2) θ)‖
+hCirc : CircleIntegrable (fun z => Real.log ‖DirichletCharacter.LFunction χ z‖) s (1 / 2)
+hInt : IntervalIntegrable g MeasureTheory.volume 0 (2 * Real.pi)
+hAbs : IntervalIntegrable (fun θ => |g θ|) MeasureTheory.volume 0 (2 * Real.pi)
+hmax_eq : (fun θ => max (g θ) 0) = fun θ => (g θ + |g θ|) / 2
+hpos : IntervalIntegrable (fun θ => max (g θ) 0) MeasureTheory.volume 0 (2 * Real.pi)
+havg :
+  (2 * Real.pi)⁻¹ • ∫ (θ : ℝ) in 0..2 * Real.pi, Real.log ‖DirichletCharacter.LFunction χ (circleMap s (1 / 2) θ)‖ =
+    ∑ᶠ (u : ℂ),
+        ↑((MeromorphicOn.divisor (DirichletCharacter.LFunction χ) (Metric.closedBall s (1 / 2))) u) *
+          Real.log (1 / 2 * ‖s - u‖⁻¹) +
+      Real.log ‖DirichletCharacter.LFunction χ s‖
+hIntg :
+  ∫ (θ : ℝ) in 0..2 * Real.pi, g θ =
+    2 * Real.pi *
+      (∑ᶠ (u : ℂ),
+          ↑((MeromorphicOn.divisor (DirichletCharacter.LFunction χ) (Metric.closedBall s (1 / 2))) u) *
+            Real.log (1 / 2 * ‖s - u‖⁻¹) +
+        Real.log ‖DirichletCharacter.LFunction χ s‖)
+hsum_nonneg :
+  0 ≤
+    ∑ᶠ (u : ℂ),
+      ↑((MeromorphicOn.divisor (DirichletCharacter.LFunction χ) (Metric.closedBall s (1 / 2))) u) *
+        Real.log (1 / 2 * ‖s - u‖⁻¹)
+hpos_le : ∀ θ ∈ Set.Icc 0 (2 * Real.pi), max (g θ) 0 ≤ Csup * Real.log (↑N * (|t| + 2))
+hIntpos : ∫ (θ : ℝ) in 0..2 * Real.pi, max (g θ) 0 ≤ 2 * Real.pi * (Csup * Real.log (↑N * (|t| + 2)))
+hsplit :
+  ∫ (θ : ℝ) in 0..2 * Real.pi, |g θ| = (2 * ∫ (θ : ℝ) in 0..2 * Real.pi, max (g θ) 0) - ∫ (θ : ℝ) in 0..2 * Real.pi, g θ
+hlow : -Real.log ‖DirichletCharacter.LFunction χ s‖ ≤ 3 / ε * (2 * Csup + Real.log 4) * Real.log (↑N * (|t| + 2))
+step1 :
+  (2 * ∫ (θ : ℝ) in 0..2 * Real.pi, max (g θ) 0) -
+      2 * Real.pi *
+        (∑ᶠ (u : ℂ),
+            ↑((MeromorphicOn.divisor (DirichletCharacter.LFunction χ) (Metric.closedBall s (1 / 2))) u) *
+              Real.log (1 / 2 * ‖s - u‖⁻¹) +
+          Real.log ‖DirichletCharacter.LFunction χ s‖) ≤
+    2 * (2 * Real.pi * (Csup * Real.log (↑N * (|t| + 2)))) - 2 * Real.pi * Real.log ‖DirichletCharacter.LFunction χ s‖
+hεinv : 1 ≤ 1 / ε
+a✝ : Csup * Real.log (↑N * (|t| + 2)) < 0
+⊢ False
+failed
+fcheck.lean:739:24: error: Application type mismatch: The argument
+  hB
+has type
+  -2 * Real.pi * Real.log ‖DirichletCharacter.LFunction χ s‖ ≤
+    1 / ε * (6 * Real.pi * (2 * Csup + Real.log 4) * Real.log (↑N * (|t| + 2)))
+but is expected to have type
+  -(2 * Real.pi * Real.log ‖DirichletCharacter.LFunction χ s‖) ≤
+    1 / ε * (6 * Real.pi * (2 * Csup + Real.log 4) * Real.log (↑N * (|t| + 2)))
+in the application
+  add_le_add hA hB
+fcheck.lean:796:53: error(lean.invalidField): Invalid field `Finite`: The environment does not contain `Function.Finite`, so it is not possible to project the field `Finite` from an expression
+  fun u => ↑((MeromorphicOn.divisor (DirichletCharacter.LFunction χ) (Metric.closedBall s (1 / 2))) u)
+of type `ℂ → ℝ`
+fcheck.lean:867:17: error: Application type mismatch: The argument
+  hmono
+has type
+  ∑ᶠ (u : ℂ), ↑((MeromorphicOn.divisor (DirichletCharacter.LFunction χ) (Metric.closedBall s (1 / 2))) u) ≤
+    ∑ᶠ (u : ℂ), ↑((MeromorphicOn.divisor (DirichletCharacter.LFunction χ) (Metric.closedBall (2 + ↑t * Complex.I) 2)) u)
+but is expected to have type
+  ↑(∑ᶠ (u : ℂ), (MeromorphicOn.divisor (DirichletCharacter.LFunction χ) (Metric.closedBall s (1 / 2))) u) ≤
+    ↑(∑ᶠ (u : ℂ), (MeromorphicOn.divisor (DirichletCharacter.LFunction χ) (Metric.closedBall (2 + ↑t * Complex.I) 2)) u)
+in the application
+  le_trans hmono
+fcheck.lean:937:83: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  circleMap s (1 / 2) θ - s
+in the target expression
+  2 * (↑(1 / 2) * Complex.exp (↑θ * Complex.I)) / (↑(1 / 2) * Complex.exp (↑θ * Complex.I) - (s - s)) ^ 2 =
+    2 * (↑(1 / 2) * Complex.exp (↑θ * Complex.I)) / (↑(1 / 2) * Complex.exp (↑θ * Complex.I)) ^ 2
+
+N : ℕ
+inst✝ : NeZero N
+χ : DirichletCharacter ℂ N
+hχ : χ ≠ 1
+hGRH : GRHZerosOnLine
+C A : ℝ
+hC : 0 ≤ C
+hA : 0 ≤ A
+hbound : ∀ (z : ℂ), -1 ≤ z.re → z.re ≤ 2 → ‖DirichletCharacter.LFunction χ z‖ ≤ C * (↑N * (|z.im| + 2)) ^ A
+ε t : ℝ
+hε : 0 < ε
+hε1 : ε ≤ 1
+s : ℂ
+hs1 : 1 / 2 + ε ≤ s.re
+hs2 : s.re ≤ 2
+hst : s.im = t
+Csup : ℝ := max (Real.log C) 0 + 2 * A + 1
+hCsupdef : Csup = max (Real.log C) 0 + 2 * A + 1
+K2 : ℝ := (Real.log (4 * (2 + C)) + A * Real.log (5 / 2) + A) / Real.log (5 / 4)
+hK2def : K2 = (Real.log (4 * (2 + C)) + A * Real.log (5 / 2) + A) / Real.log (5 / 4)
+hεne : ε ≠ 0
+h2πne : 2 * Real.pi ≠ 0
+hN2 : 2 ≤ N
+hlog1 : 1 ≤ Real.log (↑N * (|t| + 2))
+hLsne : DirichletCharacter.LFunction χ s ≠ 0
+hAnalytic : AnalyticOnNhd ℂ (DirichletCharacter.LFunction χ) (Metric.closedBall s (1 / 2))
+hsball : s ∈ Metric.ball s (1 / 2)
+hPJ :
+  deriv (DirichletCharacter.LFunction χ) s / DirichletCharacter.LFunction χ s =
+    1 / (2 * ↑Real.pi) *
+      ∫ (θ : ℝ) in 0..2 * Real.pi,
+        ↑(Real.log ‖DirichletCharacter.LFunction χ (s + ↑(1 / 2) * Complex.exp (↑θ * Complex.I))‖) *
+            (2 * (↑(1 / 2) ^ 2 - (starRingEnd ℂ) (s - s) * ↑(1 / 2) * Complex.exp (↑θ * Complex.I)) /
+              ((↑(1 / 2) * Complex.exp (↑θ * Complex.I) - (s - s)) ^ 2 *
+                (↑(1 / 2) * Complex.exp (-↑θ * Complex.I) - (starRingEnd ℂ) (s - s)))) +
+          ∑ᶠ (u : ℂ),
+            ↑((MeromorphicOn.divisor (DirichletCharacter.LFunction χ) (Metric.closedBall s (1 / 2))) u) *
+              (1 / (s - u) + (starRingEnd ℂ) (u - s) / (↑(1 / 2) ^ 2 - (starRingEnd ℂ) (u - s) * (s - s)))
+θ : ℝ
+hζ : circleMap s (1 / 2) θ - s = ↑(1 / 2) * Complex.exp (↑θ * Complex.I)
+hζnorm : ‖↑(1 / 2) * Complex.exp (↑θ * Complex.I)‖ = 1 / 2
+hv : ‖s - s‖ < 1 / 2
+hconj : (starRingEnd ℂ) (↑(1 / 2) * Complex.exp (↑θ * Complex.I)) = ↑(1 / 2) * Complex.exp (-↑θ * Complex.I)
+h2 : circleMap s (1 / 2) θ - s = ↑(1 / 2) * Complex.exp (↑θ * Complex.I) - (s - s)
+⊢ 2 * (↑(1 / 2) * Complex.exp (↑θ * Complex.I)) / (↑(1 / 2) * Complex.exp (↑θ * Complex.I) - (s - s)) ^ 2 =
+    2 * (↑(1 / 2) * Complex.exp (↑θ * Complex.I)) / (↑(1 / 2) * Complex.exp (↑θ * Complex.I)) ^ 2
+fcheck.lean:1055:12: error: linarith failed to find a contradiction
+N : ℕ
+inst✝ : NeZero N
+χ : DirichletCharacter ℂ N
+hχ : χ ≠ 1
+hGRH : GRHZerosOnLine
+C A : ℝ
+hC : 0 ≤ C
+hA : 0 ≤ A
+hbound : ∀ (z : ℂ), -1 ≤ z.re → z.re ≤ 2 → ‖DirichletCharacter.LFunction χ z‖ ≤ C * (↑N * (|z.im| + 2)) ^ A
+ε t : ℝ
+hε : 0 < ε
+hε1 : ε ≤ 1
+s : ℂ
+hs1 : 1 / 2 + ε ≤ s.re
+hs2 : s.re ≤ 2
+hst : s.im = t
+Csup : ℝ := max (Real.log C) 0 + 2 * A + 1
+hCsupdef : Csup = max (Real.log C) 0 + 2 * A + 1
+K2 : ℝ := (Real.log (4 * (2 + C)) + A * Real.log (5 / 2) + A) / Real.log (5 / 4)
+hK2def : K2 = (Real.log (4 * (2 + C)) + A * Real.log (5 / 2) + A) / Real.log (5 / 4)
+hεne : ε ≠ 0
+h2πne : 2 * Real.pi ≠ 0
+hN2 : 2 ≤ N
+hlog1 : 1 ≤ Real.log (↑N * (|t| + 2))
+hLsne : DirichletCharacter.LFunction χ s ≠ 0
+hAnalytic : AnalyticOnNhd ℂ (DirichletCharacter.LFunction χ) (Metric.closedBall s (1 / 2))
+hsball : s ∈ Metric.ball s (1 / 2)
+hKern :
+  ∀ (θ : ℝ),
+    2 * (↑(1 / 2) ^ 2 - (starRingEnd ℂ) (s - s) * ↑(1 / 2) * Complex.exp (↑θ * Complex.I)) /
+        ((↑(1 / 2) * Complex.exp (↑θ * Complex.I) - (s - s)) ^ 2 *
+          (↑(1 / 2) * Complex.exp (-↑θ * Complex.I) - (starRingEnd ℂ) (s - s))) =
+      2 * (circleMap s (1 / 2) θ - s) / (circleMap s (1 / 2) θ - s) ^ 2
+hK :
+  ∀ (θ : ℝ),
+    ↑(Real.log ‖DirichletCharacter.LFunction χ (s + ↑(1 / 2) * Complex.exp (↑θ * Complex.I))‖) *
+        (2 * (↑(1 / 2) ^ 2 - (starRingEnd ℂ) (s - s) * ↑(1 / 2) * Complex.exp (↑θ * Complex.I)) /
+          ((↑(1 / 2) * Complex.exp (↑θ * Complex.I) - (s - s)) ^ 2 *
+            (↑(1 / 2) * Complex.exp (-↑θ * Complex.I) - (starRingEnd ℂ) (s - s)))) =
+      ↑(Real.log ‖DirichletCharacter.LFunction χ (circleMap s (1 / 2) θ)‖) *
+        (2 * (circleMap s (1 / 2) θ - s) / (circleMap s (1 / 2) θ - s) ^ 2)
+hAint :
+  IntervalIntegrable
+    (fun θ =>
+      ↑(Real.log ‖DirichletCharacter.LFunction χ (circleMap s (1 / 2) θ)‖) *
+        (2 * (circleMap s (1 / 2) θ - s) / (circleMap s (1 / 2) θ - s) ^ 2))
+    MeasureTheory.volume 0 (2 * Real.pi)
+hIntAbs :
+  ∫ (θ : ℝ) in 0..2 * Real.pi, |Real.log ‖DirichletCharacter.LFunction χ (circleMap s (1 / 2) θ)‖| ≤
+    2 * Real.pi * (8 * (max (Real.log C) 0 + 2 * A + 1) + 3 * Real.log 4) / ε * Real.log (↑N * (|t| + 2))
+D : Function.locallyFinsuppWithin (Metric.closedBall s (1 / 2)) ℤ :=
+  MeromorphicOn.divisor (DirichletCharacter.LFunction χ) (Metric.closedBall s (1 / 2))
+hEqOn :
+  Set.EqOn
+    (fun θ =>
+      ↑(Real.log ‖DirichletCharacter.LFunction χ (s + ↑(1 / 2) * Complex.exp (↑θ * Complex.I))‖) *
+          (2 * (↑(1 / 2) ^ 2 - (starRingEnd ℂ) (s - s) * ↑(1 / 2) * Complex.exp (↑θ * Complex.I)) /
+            ((↑(1 / 2) * Complex.exp (↑θ * Complex.I) - (s - s)) ^ 2 *
+              (↑(1 / 2) * Complex.exp (-↑θ * Complex.I) - (starRingEnd ℂ) (s - s)))) +
+        ∑ᶠ (u : ℂ),
+          ↑(D u) * (1 / (s - u) + (starRingEnd ℂ) (u - s) / (↑(1 / 2) ^ 2 - (starRingEnd ℂ) (u - s) * (s - s))))
+    (fun θ =>
+      ↑(Real.log ‖DirichletCharacter.LFunction χ (circleMap s (1 / 2) θ)‖) *
+          (2 * (circleMap s (1 / 2) θ - s) / (circleMap s (1 / 2) θ - s) ^ 2) +
+        ∑ᶠ (u : ℂ),
+          ↑(D u) * (1 / (s - u) + (starRingEnd ℂ) (u - s) / (↑(1 / 2) ^ 2 - (starRingEnd ℂ) (u - s) * (s - s))))
+    (Set.uIcc 0 (2 * Real.pi))
+hPJ :
+  deriv (DirichletCharacter.LFunction χ) s / DirichletCharacter.LFunction χ s =
+    1 / (2 * ↑Real.pi) *
+      ((∫ (x : ℝ) in 0..2 * Real.pi,
+          ↑(Real.log ‖DirichletCharacter.LFunction χ (circleMap s (1 / 2) x)‖) *
+            (2 * (circleMap s (1 / 2) x - s) / (circleMap s (1 / 2) x - s) ^ 2)) +
+        (2 * Real.pi) •
+          ∑ᶠ (u : ℂ),
+            ↑(D u) * (1 / (s - u) + (starRingEnd ℂ) (u - s) / (↑(1 / 2) ^ 2 - (starRingEnd ℂ) (u - s) * (s - s))))
+hDdef : D = MeromorphicOn.divisor (DirichletCharacter.LFunction χ) (Metric.closedBall s (1 / 2))
+hfin : D.support.Finite
+hsupp :
+  (Function.support fun u =>
+      ↑(D u) * (1 / (s - u) + (starRingEnd ℂ) (u - s) / (↑(1 / 2) ^ 2 - (starRingEnd ℂ) (u - s) * (s - s)))) ⊆
+    ↑hfin.toFinset
+u : ℂ
+hu : u ∈ hfin.toFinset
+huD : D u ≠ 0
+huCB : u ∈ Metric.closedBall s (1 / 2)
+hfu : DirichletCharacter.LFunction χ u = 0
+hre12 : u.re = 1 / 2
+hsu : ε ≤ ‖s - u‖
+hb1 : ‖1 / (s - u)‖ ≤ 1 / ε
+hb2 : ‖(starRingEnd ℂ) (u - s) / (↑(1 / 2) ^ 2 - (starRingEnd ℂ) (u - s) * (s - s))‖ ≤ 2
+h1 : 1 ≤ 1 / ε
+a✝ : 3 / ε < 1 / ε + 2
+⊢ False
+failed
+fcheck.lean:1075:14: error: `simp` made no progress
+fcheck.lean:1093:14: error: `simp` made no progress
+fcheck.lean:1139:83: error: unsolved goals
+case calc.step
+N : ℕ
+inst✝ : NeZero N
+χ : DirichletCharacter ℂ N
+hχ : χ ≠ 1
+hGRH : GRHZerosOnLine
+C A : ℝ
+hC : 0 ≤ C
+hA : 0 ≤ A
+hbound : ∀ (z : ℂ), -1 ≤ z.re → z.re ≤ 2 → ‖DirichletCharacter.LFunction χ z‖ ≤ C * (↑N * (|z.im| + 2)) ^ A
+ε t : ℝ
+hε : 0 < ε
+hε1 : ε ≤ 1
+s : ℂ
+hs1 : 1 / 2 + ε ≤ s.re
+hs2 : s.re ≤ 2
+hst : s.im = t
+Csup : ℝ := max (Real.log C) 0 + 2 * A + 1
+hCsupdef : Csup = max (Real.log C) 0 + 2 * A + 1
+K2 : ℝ := (Real.log (4 * (2 + C)) + A * Real.log (5 / 2) + A) / Real.log (5 / 4)
+hK2def : K2 = (Real.log (4 * (2 + C)) + A * Real.log (5 / 2) + A) / Real.log (5 / 4)
+hεne : ε ≠ 0
+h2πne : 2 * Real.pi ≠ 0
+hN2 : 2 ≤ N
+hlog1 : 1 ≤ Real.log (↑N * (|t| + 2))
+hLsne : DirichletCharacter.LFunction χ s ≠ 0
+hAnalytic : AnalyticOnNhd ℂ (DirichletCharacter.LFunction χ) (Metric.closedBall s (1 / 2))
+hsball : s ∈ Metric.ball s (1 / 2)
+hKern :
+  ∀ (θ : ℝ),
+    2 * (↑(1 / 2) ^ 2 - (starRingEnd ℂ) (s - s) * ↑(1 / 2) * Complex.exp (↑θ * Complex.I)) /
+        ((↑(1 / 2) * Complex.exp (↑θ * Complex.I) - (s - s)) ^ 2 *
+          (↑(1 / 2) * Complex.exp (-↑θ * Complex.I) - (starRingEnd ℂ) (s - s))) =
+      2 * (circleMap s (1 / 2) θ - s) / (circleMap s (1 / 2) θ - s) ^ 2
+hK :
+  ∀ (θ : ℝ),
+    ↑(Real.log ‖DirichletCharacter.LFunction χ (s + ↑(1 / 2) * Complex.exp (↑θ * Complex.I))‖) *
+        (2 * (↑(1 / 2) ^ 2 - (starRingEnd ℂ) (s - s) * ↑(1 / 2) * Complex.exp (↑θ * Complex.I)) /
+          ((↑(1 / 2) * Complex.exp (↑θ * Complex.I) - (s - s)) ^ 2 *
+            (↑(1 / 2) * Complex.exp (-↑θ * Complex.I) - (starRingEnd ℂ) (s - s)))) =
+      ↑(Real.log ‖DirichletCharacter.LFunction χ (circleMap s (1 / 2) θ)‖) *
+        (2 * (circleMap s (1 / 2) θ - s) / (circleMap s (1 / 2) θ - s) ^ 2)
+hEqOn :
+  Set.EqOn
+    (fun θ =>
+      ↑(Real.log ‖DirichletCharacter.LFunction χ (s + ↑(1 / 2) * Complex.exp (↑θ * Complex.I))‖) *
+          (2 * (↑(1 / 2) ^ 2 - (starRingEnd ℂ) (s - s) * ↑(1 / 2) * Complex.exp (↑θ * Complex.I)) /
+            ((↑(1 / 2) * Complex.exp (↑θ * Complex.I) - (s - s)) ^ 2 *
+              (↑(1 / 2) * Complex.exp (-↑θ * Complex.I) - (starRingEnd ℂ) (s - s)))) +
+        ∑ᶠ (u : ℂ),
+          ↑((MeromorphicOn.divisor (DirichletCharacter.LFunction χ) (Metric.closedBall s (1 / 2))) u) *
+            (1 / (s - u) + (starRingEnd ℂ) (u - s) / (↑(1 / 2) ^ 2 - (starRingEnd ℂ) (u - s) * (s - s))))
+    (fun θ =>
+      ↑(Real.log ‖DirichletCharacter.LFunction χ (circleMap s (1 / 2) θ)‖) *
+          (2 * (circleMap s (1 / 2) θ - s) / (circleMap s (1 / 2) θ - s) ^ 2) +
+        ∑ᶠ (u : ℂ),
+          ↑((MeromorphicOn.divisor (DirichletCharacter.LFunction χ) (Metric.closedBall s (1 / 2))) u) *
+            (1 / (s - u) + (starRingEnd ℂ) (u - s) / (↑(1 / 2) ^ 2 - (starRingEnd ℂ) (u - s) * (s - s))))
+    (Set.uIcc 0 (2 * Real.pi))
+hAint :
+  IntervalIntegrable
+    (fun θ =>
+      ↑(Real.log ‖DirichletCharacter.LFunction χ (circleMap s (1 / 2) θ)‖) *
+        (2 * (circleMap s (1 / 2) θ - s) / (circleMap s (1 / 2) θ - s) ^ 2))
+    MeasureTheory.volume 0 (2 * Real.pi)
+hPJ :
+  deriv (DirichletCharacter.LFunction χ) s / DirichletCharacter.LFunction χ s =
+    1 / (2 * ↑Real.pi) *
+      ((∫ (x : ℝ) in 0..2 * Real.pi,
+          ↑(Real.log ‖DirichletCharacter.LFunction χ (circleMap s (1 / 2) x)‖) *
+            (2 * (circleMap s (1 / 2) x - s) / (circleMap s (1 / 2) x - s) ^ 2)) +
+        (2 * Real.pi) •
+          ∑ᶠ (u : ℂ),
+            ↑((MeromorphicOn.divisor (DirichletCharacter.LFunction χ) (Metric.closedBall s (1 / 2))) u) *
+              (1 / (s - u) + (starRingEnd ℂ) (u - s) / (↑(1 / 2) ^ 2 - (starRingEnd ℂ) (u - s) * (s - s))))
+hIntAbs :
+  ∫ (θ : ℝ) in 0..2 * Real.pi, |Real.log ‖DirichletCharacter.LFunction χ (circleMap s (1 / 2) θ)‖| ≤
+    2 * Real.pi * (8 * (max (Real.log C) 0 + 2 * A + 1) + 3 * Real.log 4) / ε * Real.log (↑N * (|t| + 2))
+hZ :
+  ‖∑ᶠ (u : ℂ),
+        ↑((MeromorphicOn.divisor (DirichletCharacter.LFunction χ) (Metric.closedBall s (1 / 2))) u) *
+          (1 / (s - u) + (starRingEnd ℂ) (u - s) / (↑(1 / 2) ^ 2 - (starRingEnd ℂ) (u - s) * (s - s)))‖ ≤
+    3 / ε * (K2 * Real.log (↑N * (|t| + 2)))
+θ : ℝ
+hζnorm : ‖circleMap s (1 / 2) θ - s‖ = 1 / 2
+⊢ 4 * |Real.log ‖DirichletCharacter.LFunction χ (circleMap s (1 / 2) θ)‖| ≤
+    4 * |Real.log ‖DirichletCharacter.LFunction χ (circleMap s (1 / 2) θ)‖|
+fcheck.lean:1464:47: error: unsolved goals
+N : ℕ
+inst✝ : NeZero N
+χ : DirichletCharacter ℂ N
+hχ : χ ≠ 1
+hGRH : GRHZerosOnLine
+C A : ℝ
+hC : 0 ≤ C
+hA : 0 ≤ A
+hbound : ∀ (z : ℂ), -1 ≤ z.re → z.re ≤ 2 → ‖DirichletCharacter.LFunction χ z‖ ≤ C * (↑N * (|z.im| + 2)) ^ A
+Csup : ℝ := max (Real.log C) 0 + 2 * A + 1
+hCsupdef : Csup = max (Real.log C) 0 + 2 * A + 1
+K2 : ℝ := (Real.log (4 * (2 + C)) + A * Real.log (5 / 2) + A) / Real.log (5 / 4)
+hK2def : K2 = (Real.log (4 * (2 + C)) + A * Real.log (5 / 2) + A) / Real.log (5 / 4)
+Kcount : ℝ := (Real.log (4 * (2 + C)) + A * Real.log (5 / 2) + A) / Real.log (5 / 3)
+hKcountdef : Kcount = (Real.log (4 * (2 + C)) + A * Real.log (5 / 2) + A) / Real.log (5 / 3)
+hCsup0 : 0 ≤ Csup
+hK20 : 0 ≤ K2
+hKcount0 : 0 ≤ Kcount
+hlog4 : 0 ≤ Real.log 4
+ε : ℝ
+hε : 0 < ε
+hε1 : ε ≤ 1
+s : ℂ
+hs1 : 1 / 2 + ε ≤ s.re
+hs2 : s.re ≤ 2
+hεne : ε ≠ 0
+hN2 : 2 ≤ N
+hlog1 : 1 ≤ Real.log (↑N * (|s.im| + 2))
+hD :
+  ‖deriv (DirichletCharacter.LFunction χ) s / DirichletCharacter.LFunction χ s‖ ≤
+    (4 * (8 * (max (Real.log C) 0 + 2 * A + 1) + 3 * Real.log 4) +
+          3 * ((Real.log (4 * (2 + C)) + A * Real.log (5 / 2) + A) / Real.log (5 / 4))) /
+        ε *
+      Real.log (↑N * (|s.im| + 2))
+hZ :
+  ‖∑ᶠ (u : ℂ),
+        ↑((MeromorphicOn.divisor (DirichletCharacter.LFunction χ) (Metric.closedBall (2 + ↑s.im * Complex.I) (3 / 2)))
+              u) *
+          (1 / (s - u) +
+            (starRingEnd ℂ) (u - (2 + ↑s.im * Complex.I)) /
+              (↑(3 / 2) ^ 2 - (starRingEnd ℂ) (u - (2 + ↑s.im * Complex.I)) * (s - (2 + ↑s.im * Complex.I))))‖ ≤
+    2 / ε * ((Real.log (4 * (2 + C)) + A * Real.log (5 / 2) + A) / Real.log (5 / 3) * Real.log (↑N * (|s.im| + 2)))
+hhelp :
+  deriv (DirichletCharacter.LFunction χ) s / DirichletCharacter.LFunction χ s =
+    1 / (2 * ↑Real.pi) *
+      ((∫ (θ : ℝ) in 0..2 * Real.pi,
+          ↑(Real.log ‖DirichletCharacter.LFunction χ (circleMap (2 + ↑s.im * Complex.I) (3 / 2) θ)‖) *
+            (2 * (circleMap (2 + ↑s.im * Complex.I) (3 / 2) θ - (2 + ↑s.im * Complex.I)) /
+              (circleMap (2 + ↑s.im * Complex.I) (3 / 2) θ - s) ^ 2)) +
+        (2 * Real.pi) •
+          ∑ᶠ (u : ℂ),
+            ↑((MeromorphicOn.divisor (DirichletCharacter.LFunction χ)
+                    (Metric.closedBall (2 + ↑s.im * Complex.I) (3 / 2)))
+                  u) *
+              (1 / (s - u) +
+                (starRingEnd ℂ) (u - (2 + ↑s.im * Complex.I)) /
+                  (↑(3 / 2) ^ 2 - (starRingEnd ℂ) (u - (2 + ↑s.im * Complex.I)) * (s - (2 + ↑s.im * Complex.I)))))
+hnorm2π : ‖2 * ↑Real.pi‖ = 2 * Real.pi
+hI :
+  ∫ (θ : ℝ) in 0..2 * Real.pi,
+      ↑(Real.log ‖DirichletCharacter.LFunction χ (circleMap (2 + ↑s.im * Complex.I) (3 / 2) θ)‖) *
+        (2 * (circleMap (2 + ↑s.im * Complex.I) (3 / 2) θ - (2 + ↑s.im * Complex.I)) /
+          (circleMap (2 + ↑s.im * Complex.I) (3 / 2) θ - s) ^ 2) =
+    2 * ↑Real.pi * (deriv (DirichletCharacter.LFunction χ) s / DirichletCharacter.LFunction χ s) -
+      (2 * Real.pi) •
+        ∑ᶠ (u : ℂ),
+          ↑((MeromorphicOn.divisor (DirichletCharacter.LFunction χ) (Metric.closedBall (2 + ↑s.im * Complex.I) (3 / 2)))
+                u) *
+            (1 / (s - u) +
+              (starRingEnd ℂ) (u - (2 + ↑s.im * Complex.I)) /
+                (↑(3 / 2) ^ 2 - (starRingEnd ℂ) (u - (2 + ↑s.im * Complex.I)) * (s - (2 + ↑s.im * Complex.I))))
+⊢ 2 * (4 * (8 * Csup + 3 * Real.log 4) + 3 * K2 + 2 * Kcount) =
+    2 * (4 * (8 * Csup + 3 * Real.log 4) + 3 * K2) + 4 * Kcount
+'ExplicitFormulaCore.log_LFunction_ge_of_poisson' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ExplicitFormulaCore.interval_zero_count_two_explicit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ExplicitFormulaCore.LFunction_log_le_of_convexity_small' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]
+'ExplicitFormulaCore.integral_abs_log_LFunction_small' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]
+'ExplicitFormulaCore.LFunction_zero_re_half_of_mem_ball_small' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'ExplicitFormulaCore.divisor_sum_le_small' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'ExplicitFormulaCore.logDeriv_offLine_small_disc' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'ExplicitFormulaCore.logDeriv_eq_big_integral' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ExplicitFormulaCore.logDerivOffLineBound_full_eps_blocker_proof' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]
+'ExplicitFormulaCore.logDeriv_offLine_of_circle_bound' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]
+EXIT:1
