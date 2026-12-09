@@ -12,7 +12,9 @@ project:
     counting are unconditional. sorry_count 4, all in Spec.lean by design (the
     work list); the proved files Basic/Chebyshev/Continuity/Perron/
     CompletedGrowth/ZeroCounting/ZetaZeroCounting/ZeroSum/ExplicitFormula/
-    Digamma/LogDeriv/SmoothedBound are sorry-free.
+    Digamma/LogDeriv/SmoothedBound/Multiplicity/ZetaBound/ZetaInterval/
+    ZetaAssembly/Residue/ZetaRectangle/ZetaZeroSum/LeftHalfPlane/ZetaResidue
+    are sorry-free.
   authors:
     - "Sven Hardy Benson"
   license: "Apache-2.0"
@@ -44,7 +46,9 @@ sources:
 #
 # sorry_count counts tactic `sorry` lines (grep -E '^\s*sorry\s*$'):
 # 0 in Basic/Chebyshev/Continuity/Perron/CompletedGrowth/ZeroCounting/
-# ZetaZeroCounting/ZeroSum/ExplicitFormula/Digamma/LogDeriv (proved
+# ZetaZeroCounting/ZeroSum/ExplicitFormula/Digamma/LogDeriv/SmoothedBound/
+# Multiplicity/ZetaBound/ZetaInterval/ZetaAssembly/Residue/ZetaRectangle/
+# ZetaZeroSum/LeftHalfPlane/ZetaResidue (proved
 # files), 4 in Spec.lean by design. When a Spec theorem is proved, move
 # it to a proved file and update this count AND the workflow gate together.
 status:

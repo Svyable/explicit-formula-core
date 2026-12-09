@@ -102,7 +102,20 @@ lines is nothing; we have done millions.
   `ZetaRectangle.lean`, with pole-subtracted vertical/horizontal
   estimates proved; the zero-sum gap is PROVED Dec 9 in
   `ZetaZeroSum.lean`, so the corrected assembly now needs only
-  `zetaResidueGapCorrected`.
+  `zetaResidueGapCorrected`. CORRECTION Dec 9 (11): the corrected
+  zeta residue gap is CONDITIONALLY proved in `ZetaResidue.lean`
+  (`zetaResidueGapCorrected_of_identities`, GRH + (Rζ) + (Gζ),
+  standard axioms) — the corrected assembly now needs only the
+  two exact defs (Rζ) `zetaRectangleResidueIdentity` and (Gζ)
+  `zetaLogDerivLeftHalfPlaneBound`. Route findings: the
+  [1/2+ε, 2] rectangle cannot give this gap (under GRH it
+  contains no zero), so the shift to Re s → −∞ was used; (Gζ)
+  uses the corrected form with M inside the log. Coordinator
+  verification note: the burner's `lake env lean` exit-0 check
+  missed an unbound `C` (lakefile sets autoImplicit = false;
+  `lake build` is the authoritative check) — fixed with a
+  one-line binder, then `lake build` exit 0, 14/14 standard
+  axioms. Certified theorems 194 → 208.
   with an exponent-3
   conditional assembly already proved — and the unconditional
   exponent-3 theorem for χ ≠ 1 proved Dec 9 in
