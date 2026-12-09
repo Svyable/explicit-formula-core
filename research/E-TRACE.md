@@ -355,3 +355,193 @@ The χ = 1 case, the truncated formula, and the multiplicity decision
   `/tmp/probe1.lean`–`/tmp/probe4.lean`, `/tmp/axcheck5.lean`,
   `/tmp/echeck5.log`, `/tmp/efinal.log`, `/tmp/ebuild.log`,
   `/tmp/espec.log` (in `/tmp`, ephemeral).
+
+## 8. Correction: `logDerivStripBound` is FALSE (3CORE-2 follow-up, Dec 9, 2026)
+
+**Verdict: the primary target of this burner is unprovable as stated —
+the hypothesis is false, not merely unproved.** The assembly
+`smoothed_explicit_bound_of_logDeriv_bound` is unaffected as a
+conditional theorem (it takes the bound as an explicit hypothesis), but
+it can never be applied as written: no `C` exists. Nothing in `Spec.lean`
+was changed, and the stretch goal (Spec wiring for the χ ≠ 1 smoothed
+bound) was NOT attempted — there is no true hypothesis to wire.
+
+### 8.1 Why it is false
+
+A pointwise bound on `(L'/L)(s)` over any two-dimensional region
+containing a zero in its interior is impossible. If `ρ` is a zero of
+`L(χ, ·)` of order `m ≥ 1`, then near `ρ`,
+`(L'/L)(s) = m/(s - ρ) + (g'/g)(s)` with `g` analytic and `g(ρ) ≠ 0`,
+so `|(L'/L)(s)| → ∞` as `s → ρ`, while the claimed right-hand side
+`C · log²(N(|Im s| + 2))` stays bounded along any approach to `ρ`.
+The classical "≪ log²" claim the (E) burner recorded is true only
+off the zeros (e.g. for `Re s ≥ 1/2 + δ` with `δ > 0` fixed, under
+GRH, where every zero lies on `Re s = 1/2` and is at distance `≥ δ`),
+or in integrated/averaged form — never pointwise on the whole strip
+`1/2 ≤ Re s ≤ 2`, which contains zeros in its interior. The same
+argument kills the bound for χ = 1 as well (already false at the pole
+`s = 1`), and it kills it for any `δ`-version whose region contains a
+zero.
+
+Classically the falsity is unconditional: `L(χ, ·)` has zeros in the
+strip (the zero-counting main term `N(T, χ) ~ (T/π)·log(qT/2πe)`),
+and the functional equation pairs a zero `ρ` with `1 - ρ̄`, so some
+zero has `Re ≥ 1/2`. Under GRH every zero has `Re = 1/2`.
+
+### 8.2 What was proved in Lean (all exit 0, standard axioms)
+
+In `ExplicitFormulaCore/ExplicitFormula.lean` (only file changed;
+`lake env lean ExplicitFormulaCore/ExplicitFormula.lean` → **exit 0**,
+~28 s; `lake env lean ExplicitFormulaCore/Spec.lean` → exit 0,
+untouched):
+
+* `not_logDerivStripBound_of_zero` — the conditional negation, proved
+  in full:
+  ```lean
+  theorem not_logDerivStripBound_of_zero {χ : DirichletCharacter ℂ N} (hχ : χ ≠ 1)
+      {ρ : ℂ} (hρ : ρ ∈ LZeros χ) (hρre : 1 / 2 ≤ ρ.re) :
+      ¬ logDerivStripBound χ
+  ```
+  Route: the analytic order of `L` at `ρ` is finite (identity
+  principle, since `L(χ, 2) ≠ 0` — the same argument as in
+  `divisor_ge_one_of_mem_zerosUpToN`), so
+  `L z = (z - ρ)^(k+1) * g z` near `ρ` with `g` analytic,
+  `g ρ ≠ 0` (`AnalyticAt.analyticOrderAt_eq_natCast`); along the
+  horizontal ray `s = ρ + t` (`t > 0` real) the strip bound would give
+  `‖(L'/L)(s)‖ ≤ K` with the `t`-independent
+  `K = C·log²(N(|ρ.im|+2))`, while the factorisation gives
+  `(L'/L)(s) = (k+1)/t + (deriv g s)/(g s)` with the second term
+  bounded (`‖deriv g s / g s‖ ≤ B` from continuity of `g`, `deriv g`
+  at `ρ`, via `AnalyticAt.deriv` and `AnalyticAt.exists_ball_analyticOnNhd`
+  for differentiability of `g` at `s`); choosing
+  `t < (k+1)/(2(K+B+1))` contradicts the bound.
+  `#print axioms`:
+  ```
+  'ExplicitFormulaCore.not_logDerivStripBound_of_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+  ```
+* `logDeriv_bound_of_three_half_le_re` — the proved fragment of the
+  strip bound: for `3/2 ≤ s.re`,
+  `‖(L'/L)(s)‖ ≤ logDerivBoundThreeHalf χ` (a constant, no `log`
+  factor), from absolute convergence of the `χΛ` Dirichlet series
+  (`neg_logDeriv_LFunction_eq` +
+  `LSeries.norm_term_le_of_re_le_re`, mirroring
+  `norm_LSeries_twist_vonMangoldt_le_of_re_eq_two`). The obstruction
+  is exactly the region near `Re s = 1/2`. Standard axioms.
+* `logDerivStripBoundOffLine_of_logDerivStripBound` — for `ε ≥ 0`
+  the off-line bound follows from the (false) full bound; i.e. the
+  off-line bound is strictly weaker. Standard axioms.
+
+### 8.3 The precise replacement targets (defs, NOT proved)
+
+* `logDerivStripBoundOffLine χ ε` — same shape as the false bound
+  but only for `1/2 + ε ≤ Re s ≤ 2`. This is what the horizontal
+  estimates in the assembly actually need (any `ε`-dependent constant
+  works there, since the horizontals only have to vanish as `T → ∞`
+  for fixed `ε`). Under GRH it should hold with `C ≪ 1/ε`.
+* `logDerivLineBound χ` — the sharp line bound the vertical integral
+  actually needs: on `Re s = 1/2 + ε`,
+  `‖(L'/L)(s)‖ ≤ C · log(N(|t|+2)) · log(2 + 1/ε)`. With this, the
+  assembly's `√x·(log Nx)²` survives (`∫ log(N(|t|+2))/(1+t²) dt ≪
+  log N`, and `log(2+1/ε) ≤ log(Nx)` for `ε = 1/log x`). The crude
+  off-line bound alone (constant `≪ 1/ε`) would only give
+  `√x·(log Nx)³`, so `Spec.smoothed_explicit_bound` would need its
+  exponent weakened to 3 if the sharp line bound is not proved.
+  Note the assembly as written must also be reworked to take these
+  two hypotheses instead of `logDerivStripBound` (its vertical-line
+  lemmas currently consume the full-strip `hbound` verbatim).
+
+### 8.4 Route for the replacement proof (next burner)
+
+Differentiated Poisson–Jensen from the already-proved `circle_bound`
+(K = 30), as the (E) burner sketched — but the differentiated formula
+is the missing piece, not Borel–Carathéodory itself:
+
+* Mathlib HAS `Complex.borelCaratheodory` (re-verified firsthand:
+  `Mathlib/Analysis/Complex/BorelCaratheodory.lean`, bounds `‖f z‖`
+  from a bound on `Re f` — it controls a function, not its log
+  derivative, and it needs `f` analytic, i.e. zero-free after dividing
+  out the zeros) and Jensen's formula
+  (`MeromorphicOn.circleAverage_log_norm`,
+  `AnalyticOnNhd.circleAverage_log_norm`,
+  `AnalyticOnNhd.sum_divisor_le` — the last gives zero counts in
+  discs from a circle bound, which is how the nearby-zero sum is
+  controlled).
+* Mathlib does NOT have the differentiated Poisson–Jensen formula
+  `(f'/f)(z) = (integral of log|f| over the circle) + Σ 1/(z - ρ)`
+  (no such statement found; `Mathlib/Analysis/Complex/Poisson.lean`
+  is the Poisson kernel for harmonic functions, and
+  `Mathlib/Analysis/Complex/Hadamard.lean` is three-lines
+  interpolation, not the Hadamard product). That formula must be
+  proved first, by differentiating Jensen's formula / the Poisson
+  representation — the main work item.
+* Digamma: Mathlib HAS `Complex.digamma = logDeriv Gamma`
+  (`Mathlib/Analysis/SpecialFunctions/Gamma/Digamma.lean`) with
+  `digamma_apply_add_one` / `digamma_apply_add_nat` (recurrence) and
+  `digamma_one_sub` (reflection), but NO bounds on `‖digamma‖`. The
+  gamma-factor log-derivative can instead be bounded from the Euler
+  integral / the recurrence `Γ(w+1) = w·Γ(w)` (the shift-down pattern
+  of `gamma_norm_le_of_one_le_re` in `ZeroCounting.lean`), or a
+  digamma bound proved from the integral representation.
+* For the SHARP `log(2 + 1/ε)` factor, the nearby-zero sum needs
+  short-interval zero counting (`N(T+1) - N(T-1) ≪ log qT`, and the
+  shell estimate `Σ_{|γ-t|≤1} 1/|s-ρ| ≪ log qT · log(1/ε)`); the
+  crude `1/ε` version only needs the disc count
+  (`AnalyticOnNhd.sum_divisor_le` with `circle_bound`).
+
+### 8.5 Errors and fixes (negation proof, scratch `negcheck.lean`)
+
+1. `min_le_left/right` chains for `δ = min (min (min ε1 δg) δd) r`:
+   the nesting associates to the left, so `δ ≤ ε1` needs
+   `le_trans (min_le_left _ _) (le_trans (min_le_left _ _) (min_le_left _ _))`,
+   not the two-step chain (and `δ ≤ δd` is `le_trans (min_le_left _ _)
+   (min_le_right _ _)`).
+2. `div_lt_iff₀` vs `lt_div_iff₀`: goal `K + B < (k+1)/t` needs
+   `lt_div_iff₀` (`a < b/c ↔ a*c < b`), not `div_lt_iff₀`.
+3. `RCLike.norm_ofReal`'s coercion is `algebraMap ℝ ℂ`, while the
+   goal's is `Complex.ofReal`: `rw` with that equation fails ("pattern
+   not found"); use `exact` (defeq) for `‖(t:ℂ)‖ = t`, and state the
+   norm facts as standalone `have`s before `rw` (same trap as E-TRACE
+   §5.15).
+4. `div_le_div₀`'s first argument is nonnegativity of the UPPER
+   numerator (`0 ≤ b`), not of the lower one (cf. its use in
+   `perronIntegrand_norm_le_of_re_half_eps`).
+5. `hε1U : ∀ y ∈ ball, ...` takes the point explicitly:
+   `hε1U s hs_ball1`, not `hε1U hs_ball1`.
+6. `Metric.eventually_nhds_iff_ball` does not `rw` an `=ᶠ[𝓝 s]` goal
+   (EventuallyEq is a def, not an eventually): prove the underlying
+   `∀ᶠ z in 𝓝 s, ...` first, then `exact` it (defeq).
+7. `HasDerivAt.pow` is Pi-pow (`(fun z => z-ρ)^(k+1)`), which `simpa`
+   could not match against the lambda form (instance mismatch after
+   simplification): use `hasDerivAt_pow` composed with
+   `(hasDerivAt_id s).sub_const ρ` instead.
+8. `norm_sub_le` is `‖a - b‖ ≤ ‖a‖ + ‖b‖` (two arguments); the triangle
+   bound `‖z - ρ‖ ≤ ‖z - s‖ + ‖s - ρ‖` goes via
+   `‖z - ρ‖ = ‖(z - s) + (s - ρ)‖` (`sub_add_sub_cancel`) +
+   `norm_add_le`.
+9. The off-line implication needs `0 ≤ ε`: for `ε < 0` the off-line
+   region is LARGER than the strip, so the implication is false as
+   stated without it (`linarith` failure exposed this).
+10. `AnalyticAt.deriv` (in `Mathlib/Analysis/Calculus/FDeriv/Analytic.lean`)
+    gives continuity of `deriv g` at `ρ`; `AnalyticAt.exists_ball_analyticOnNhd`
+    gives analyticity (hence differentiability) of `g` at the nearby
+    point `s` — `AnalyticAt` at `ρ` alone does not give `DifferentiableAt g s`.
+
+### 8.6 Final Lean status (Dec 9)
+
+* `lake env lean ExplicitFormulaCore/ExplicitFormula.lean` → **exit 0**.
+  Only output: the benign manifest warning. No errors, no warnings.
+  `#print axioms` on the four new theorems = standard axioms only
+  (verbatim in §8.2 and in the file's own `#print axioms` block).
+  Zero `sorry`/`admit`/`axiom` in the file (the one `sorry` grep hit
+  is the word in a pre-existing comment).
+* `lake env lean ExplicitFormulaCore/Spec.lean` → **exit 0**,
+  untouched, still 4 sorries.
+* `git status`: only `ExplicitFormulaCore/ExplicitFormula.lean`
+  modified (+367/−6), uncommitted. Scratch files `negcheck.lean`,
+  `negcheck_ax.lean`, `negcheck2.lean` deleted after transplant;
+  logs in `/tmp/negcheck*.log`, `/tmp/negax.log`, `/tmp/efinal.log`,
+  `/tmp/espec2.log` (ephemeral).
+* The `logDerivStripBound` def and the assembly theorem statement
+  were NOT changed. The stretch goal (Spec wiring) is blocked by the
+  falsity itself, not by a missing lemma: it needs the replacement
+  targets of §8.3 proved first (route in §8.4).

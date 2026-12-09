@@ -63,7 +63,12 @@ status:
     dyadic-block estimate from (N) + |x^rho| = sqrt x under GRH),
     and the (E) reduction (ExplicitFormula.lean, Dec 9: the smoothed
     bound for chi != 1 follows from the (L'/L) strip bound
-    logDerivStripBound, still open). Pending (sorry-marked in
+    logDerivStripBound — CORRECTION Dec 9: that bound is FALSE as
+    stated (conditional negation proved in Lean: any zero rho with
+    Re rho >= 1/2 kills it; chi = 1 already false at the pole
+    s = 1). Re-scoped targets are the off-line bound
+    logDerivStripBoundOffLine and the sharp line bound
+    logDerivLineBound, both stated, not proved). Pending (sorry-marked in
     Spec.lean, the work list, not a dependency): the truncated and
     smoothed explicit formulas, and Bach Lemma 1 parts (3) and (4).
   sorry_count: 4
@@ -272,12 +277,32 @@ alignment:
       lean: "ExplicitFormulaCore.smoothed_explicit_bound_of_logDeriv_bound"
       module: "ExplicitFormulaCore"
       status: "proved"
-      note: "Proved Dec 9, sorry-free, CONDITIONAL on logDerivStripBound (the (L'/L) strip bound, still open). For chi != 1; chi = 1 needs the pole subtraction."
+      note: "Proved Dec 9, sorry-free, CONDITIONAL on logDerivStripBound — CORRECTION Dec 9: that hypothesis is FALSE as stated (see next entry), so this assembly can never be applied as written; rework to consume the off-line/line bounds is pending. For chi != 1; chi = 1 needs the pole subtraction."
     - source: "The (L'/L) strip bound (E blocker) (ExplicitFormula.lean, hypothesis)"
       lean: "ExplicitFormulaCore.logDerivStripBound"
       module: "ExplicitFormulaCore"
       status: "pending"
-      note: "Stated as a Prop hypothesis in ExplicitFormula.lean; not proved. The only blocker for the smoothed bound (chi != 1)."
+      note: "FALSE as stated: not_logDerivStripBound_of_zero proves ¬logDerivStripBound chi given a zero rho with Re rho >= 1/2 (and chi != 1); chi = 1 already false at the pole s = 1. Unconditional falsity needs a zero-existence lemma (not yet in the repo). Replacement targets logDerivStripBoundOffLine / logDerivLineBound stated, not proved."
+    - source: "Negation of the (L'/L) strip bound, given a zero with Re >= 1/2 (ExplicitFormula.lean)"
+      lean: "ExplicitFormulaCore.not_logDerivStripBound_of_zero"
+      module: "ExplicitFormulaCore"
+      status: "proved"
+      note: "Proved Dec 9, sorry-free. Conditional negation: any zero rho of L(chi, .) with Re rho >= 1/2 kills the strip bound, since (L'/L)(s) -> infinity as s -> rho while the claimed RHS stays bounded."
+    - source: "(L'/L) bound for Re s >= 3/2, from absolute convergence (ExplicitFormula.lean)"
+      lean: "ExplicitFormulaCore.logDeriv_bound_of_three_half_le_re"
+      module: "ExplicitFormulaCore"
+      status: "proved"
+      note: "Proved Dec 9, sorry-free. The obstruction is exactly the region near Re s = 1/2."
+    - source: "Off-line (L'/L) bound, Re s >= 1/2 + eps (E replacement target) (ExplicitFormula.lean)"
+      lean: "ExplicitFormulaCore.logDerivStripBoundOffLine"
+      module: "ExplicitFormulaCore"
+      status: "pending"
+      note: "Stated as a Prop def in ExplicitFormula.lean; not proved. What the horizontal estimates need; should hold with C << 1/eps under GRH. Crude form alone would only give (log Nx)^3, not (log Nx)^2."
+    - source: "Sharp line bound for (L'/L) on Re s = 1/2 + eps (E replacement target) (ExplicitFormula.lean)"
+      lean: "ExplicitFormulaCore.logDerivLineBound"
+      module: "ExplicitFormulaCore"
+      status: "pending"
+      note: "Stated as a Prop def in ExplicitFormula.lean; not proved. What the vertical integral needs to keep the assembly's (log Nx)^2; needs short-interval zero counting for the sharp log(2 + 1/eps) factor."
     - source: "Truncated explicit formula (E) (Spec.lean, target)"
       lean: "ExplicitFormulaCore.explicitFormula_truncated"
       module: "ExplicitFormulaCore"

@@ -1,5 +1,6 @@
 import ExplicitFormulaCore.Basic
 import ExplicitFormulaCore.Perron
+import Mathlib.Analysis.Analytic.Order
 import Mathlib.Analysis.Complex.CauchyIntegral
 import Mathlib.Analysis.SpecialFunctions.Complex.LogDeriv
 import Mathlib.Analysis.SpecialFunctions.Complex.Log
@@ -28,6 +29,17 @@ Perron formula for `ψ` itself. What IS proved here, sorry-free:
 * The contour-shift assembly for the smoothed bound, conditional on the
   `(L'/L)` strip bound stated as an explicit hypothesis
   (`smoothed_explicit_bound_of_logDeriv_bound`, χ ≠ 1 case).
+* **Correction (Dec 9, 2026): `logDerivStripBound` is FALSE as stated**
+  (`not_logDerivStripBound_of_zero` below): if `L(χ, ·)` has a zero `ρ`
+  with `Re ρ ≥ 1/2`, then `(L'/L)(s) ~ m/(s - ρ)` blows up as
+  `s → ρ` from the right, while the claimed right-hand side is constant
+  along that approach. The assembly's hypothesis must be replaced by the
+  off-line bound `logDerivStripBoundOffLine` (for the horizontal
+  estimates) plus the sharp line bound `logDerivLineBound` (for the
+  vertical integral); see the section after the `logDerivStripBound`
+  definition. The `(L'/L)` bound on `Re s ≥ 3/2`
+  (`logDeriv_bound_of_three_half_le_re`) IS proved here, from absolute
+  convergence of the `χΛ` Dirichlet series.
 * `contourShift_rect_smooth` — the unconditional finite-`T` rectangle
   identity for the smoothed Perron integral (χ ≠ 1, GRH): on
   `[1/2+ε, 2] × [-T, T]` the integrand is holomorphic, so the boundary
@@ -399,16 +411,361 @@ theorem contourShift_rect_smooth (χ : DirichletCharacter ℂ N) (hχ : χ ≠ 1
   push_cast at hrect ⊢
   exact hrect
 
-/-- The `(L'/L)` strip bound — BLOCKER (a) for the explicit formula.
-Standard analytic input: on `1/2 ≤ Re s ≤ 2` the logarithmic derivative
-is `≪ log²(N(|t|+2))`. Not proved here; it needs differentiated
-Poisson–Jensen (Blaschke bookkeeping) or the Hadamard product plus
-digamma bounds, none of which is in Mathlib or proved in this repo.
-Everything below is conditional on this hypothesis. -/
+/-- The `(L'/L)` strip bound — BLOCKER (a) for the explicit formula, as
+originally stated. **FALSE as stated** — see
+`not_logDerivStripBound_of_zero` below: any zero `ρ` of `L(χ, ·)` with
+`Re ρ ≥ 1/2` is a counterexample, since `(L'/L)(s) ~ m/(s - ρ)` blows
+up as `s → ρ` from the right while the right-hand side stays constant
+along that approach. (The standard analytic fact is the off-line / line
+version, not this pointwise bound on the whole strip: a pointwise bound
+on any two-dimensional region containing a zero in its interior is
+impossible for the same reason.) The def is kept verbatim — nothing
+below depends on it being true; the assembly theorems take it as an
+explicit hypothesis, and the correct replacement targets are
+`logDerivStripBoundOffLine` and `logDerivLineBound` below. -/
 def logDerivStripBound (χ : DirichletCharacter ℂ N) : Prop :=
   ∃ C : ℝ, 0 ≤ C ∧ ∀ s : ℂ, 1 / 2 ≤ s.re → s.re ≤ 2 →
     ‖deriv (DirichletCharacter.LFunction χ) s / DirichletCharacter.LFunction χ s‖
       ≤ C * (Real.log (N * (|s.im| + 2))) ^ 2
+
+/-! ## Correction: the strip bound is false; the true replacements -/
+
+/-- The strip bound is FALSE whenever `L(χ, ·)` has a zero `ρ` in the
+strip with `Re ρ ≥ 1/2` (in particular under GRH, where every zero has
+`Re ρ = 1/2`). Proof: write `L` near `ρ` as `(z - ρ)^(k+1) * g z`
+with `g` analytic and `g ρ ≠ 0` (the analytic order of `L` at `ρ` is
+the finite number `k + 1`, by the identity principle, since
+`L(χ, 2) ≠ 0`). Along the horizontal ray `s = ρ + t` (`t > 0` real),
+`(L'/L)(s) = (k+1)/t + (deriv g s)/(g s)`, where the second term stays
+bounded as `t → 0⁺` while `(k+1)/t → ∞`; but the claimed bound would
+give `‖(L'/L)(s)‖ ≤ K` with the `t`-independent constant
+`K = C * log²(N(|ρ.im| + 2))`. Contradiction for `t` small.
+
+Classically the hypothesis is satisfied: `L(χ, ·)` has zeros in the
+strip (indeed infinitely many), and the functional equation pairs a
+zero `ρ` with `1 - ρ̄`, so some zero has `Re ≥ 1/2`. Hence
+`logDerivStripBound χ` is false for every nontrivial `χ` (for χ = 1
+it is already false at the pole `s = 1`). -/
+theorem not_logDerivStripBound_of_zero {χ : DirichletCharacter ℂ N} (hχ : χ ≠ 1)
+    {ρ : ℂ} (hρ : ρ ∈ LZeros χ) (hρre : 1 / 2 ≤ ρ.re) :
+    ¬ logDerivStripBound χ := by
+  intro hbound
+  obtain ⟨C, hC, hb⟩ := hbound
+  have hfρ : DirichletCharacter.LFunction χ ρ = 0 := hρ.1
+  have hρre1 : ρ.re < 1 := hρ.2.2
+  have hfA : ∀ z : ℂ, AnalyticAt ℂ (DirichletCharacter.LFunction χ) z :=
+    fun z => (DirichletCharacter.differentiable_LFunction hχ).analyticAt z
+  have hf2 : DirichletCharacter.LFunction χ 2 ≠ 0 :=
+    DirichletCharacter.LFunction_ne_zero_of_one_le_re χ (Or.inl hχ) (by simp)
+  -- The order of vanishing at `ρ` is finite (else `L` vanishes near `ρ`,
+  -- hence identically, contradicting `L(2) ≠ 0`).
+  have htop : analyticOrderAt (DirichletCharacter.LFunction χ) ρ ≠ ⊤ := by
+    intro htop
+    rw [analyticOrderAt_eq_top] at htop
+    have hfreq : ∃ᶠ z in 𝓝[≠] ρ, DirichletCharacter.LFunction χ z = 0 :=
+      (eventually_nhdsWithin_of_eventually_nhds htop).frequently
+    have hA : AnalyticOnNhd ℂ (DirichletCharacter.LFunction χ)
+        (Metric.closedBall (2 : ℂ) (‖ρ - 2‖ + 1)) := fun x _ => hfA x
+    have hρball : ρ ∈ Metric.closedBall (2 : ℂ) (‖ρ - 2‖ + 1) := by
+      rw [Metric.mem_closedBall, dist_eq_norm]
+      linarith [norm_nonneg (ρ - 2)]
+    have hEq : Set.EqOn (DirichletCharacter.LFunction χ) 0
+        (Metric.closedBall (2 : ℂ) (‖ρ - 2‖ + 1)) :=
+      hA.eqOn_zero_of_preconnected_of_frequently_eq_zero
+        (convex_closedBall (2 : ℂ) (‖ρ - 2‖ + 1)).isPreconnected hρball hfreq
+    have h2mem : (2 : ℂ) ∈ Metric.closedBall (2 : ℂ) (‖ρ - 2‖ + 1) :=
+      Metric.mem_closedBall_self (by linarith [norm_nonneg (ρ - 2)])
+    exact hf2 (by simpa using hEq h2mem)
+  -- Write the order as `m`, with `m ≠ 0` since `L ρ = 0`.
+  obtain ⟨m, hm⟩ : ∃ m : ℕ,
+      analyticOrderAt (DirichletCharacter.LFunction χ) ρ = (m : ℕ∞) :=
+    ⟨analyticOrderNatAt (DirichletCharacter.LFunction χ) ρ,
+      (Nat.cast_analyticOrderNatAt htop).symm⟩
+  have hm0 : m ≠ 0 := by
+    intro h0
+    have hord : analyticOrderAt (DirichletCharacter.LFunction χ) ρ = 0 := by
+      rw [hm, h0]; simp
+    exact (hfA ρ).analyticOrderAt_ne_zero.mpr hfρ hord
+  obtain ⟨k, hk⟩ : ∃ k : ℕ, m = k + 1 := ⟨m - 1, by omega⟩
+  subst hk
+  -- Factorisation `L z = (z - ρ)^(k+1) * g z` near `ρ`, with `g ρ ≠ 0`.
+  obtain ⟨g, hgA, hg0, hfg⟩ := (hfA ρ).analyticOrderAt_eq_natCast.mp hm
+  obtain ⟨ε1, hε1, hε1U⟩ := Metric.eventually_nhds_iff_ball.mp hfg
+  obtain ⟨r, hrpos, hrA⟩ := hgA.exists_ball_analyticOnNhd
+  have hgcont : ContinuousAt g ρ := hgA.continuousAt
+  have hdgcont : ContinuousAt (deriv g) ρ := hgA.deriv.continuousAt
+  have hgρpos : (0 : ℝ) < ‖g ρ‖ := norm_pos_iff.mpr hg0
+  obtain ⟨δg, hδg, hδg'⟩ :=
+    Metric.continuousAt_iff.mp hgcont (‖g ρ‖ / 2) (by linarith)
+  obtain ⟨δd, hδd, hδd'⟩ :=
+    Metric.continuousAt_iff.mp hdgcont (1 : ℝ) one_pos
+  -- Constants along the ray `s = ρ + t` (`t > 0` real): the RHS of the
+  -- strip bound is the constant `K`; `‖deriv g / g‖ ≤ B` near `ρ`.
+  set K : ℝ := C * (Real.log ((N : ℝ) * (|ρ.im| + 2))) ^ 2 with hKdef
+  have hK0 : 0 ≤ K := mul_nonneg hC (sq_nonneg _)
+  set B : ℝ := (‖deriv g ρ‖ + 1) / (‖g ρ‖ / 2) with hBdef
+  have hB0 : 0 ≤ B := div_nonneg (by positivity) (by linarith)
+  set δ : ℝ := min (min (min ε1 δg) δd) r with hδdef
+  have hδpos : 0 < δ := by
+    rw [hδdef]
+    exact lt_min (lt_min (lt_min hε1 hδg) hδd) hrpos
+  have hδε1 : δ ≤ ε1 := by
+    rw [hδdef]
+    exact le_trans (min_le_left _ _) (le_trans (min_le_left _ _) (min_le_left _ _))
+  have hδg : δ ≤ δg := by
+    rw [hδdef]
+    exact le_trans (min_le_left _ _) (le_trans (min_le_left _ _) (min_le_right _ _))
+  have hδd : δ ≤ δd := by
+    rw [hδdef]
+    exact le_trans (min_le_left _ _) (min_le_right _ _)
+  have hδr : δ ≤ r := by rw [hδdef]; exact min_le_right _ _
+  -- The approach distance `t`: small enough to stay in every ball, and
+  -- small enough that `(k+1)/t > K + B`.
+  set M : ℝ := K + B + 1 with hMdef
+  have hMpos : 0 < M := by rw [hMdef]; linarith [hK0, hB0]
+  set t : ℝ := min (min (δ / 2) (1 / 2)) ((k + 1 : ℝ) / (2 * M)) with htdef
+  have htpos : 0 < t := by
+    rw [htdef]
+    apply lt_min
+    · apply lt_min
+      · linarith
+      · norm_num
+    · exact div_pos (by exact_mod_cast Nat.succ_pos k) (by linarith)
+  have htδ : t < δ := by
+    rw [htdef]
+    calc min (min (δ / 2) (1 / 2)) ((k + 1 : ℝ) / (2 * M))
+        ≤ min (δ / 2) (1 / 2) := min_le_left _ _
+      _ ≤ δ / 2 := min_le_left _ _
+      _ < δ := by linarith
+  have htε1 : t < ε1 := lt_of_lt_of_le htδ hδε1
+  have ht1 : t ≤ 1 / 2 := by
+    rw [htdef]
+    calc min (min (δ / 2) (1 / 2)) ((k + 1 : ℝ) / (2 * M))
+        ≤ min (δ / 2) (1 / 2) := min_le_left _ _
+      _ ≤ 1 / 2 := min_le_right _ _
+  have htm : (k + 1 : ℝ) / t > K + B := by
+    have htM : t ≤ (k + 1 : ℝ) / (2 * M) := by
+      rw [htdef]; exact min_le_right _ _
+    have h1 : (2 * M) * t ≤ (k + 1 : ℝ) := by
+      rw [le_div_iff₀ (by linarith : (0:ℝ) < 2 * M)] at htM
+      rwa [mul_comm]
+    rw [gt_iff_lt, lt_div_iff₀ htpos]
+    -- goal: (K + B) * t < k + 1
+    have h2 : (K + B) * t < (2 * M) * t := by
+      apply mul_lt_mul_of_pos_right _ htpos
+      rw [hMdef]; linarith [hK0, hB0]
+    linarith [h1, h2]
+  -- The point `s = ρ + t`.
+  set s : ℂ := ρ + (t : ℂ) with hsdef
+  have hs_sub : s - ρ = (t : ℂ) := by rw [hsdef]; ring
+  have hs_re : s.re = ρ.re + t := by simp [hsdef]
+  have hs_im : s.im = ρ.im := by simp [hsdef]
+  have hs_dist : ‖s - ρ‖ = t := by
+    rw [hs_sub]
+    exact (RCLike.norm_ofReal t).trans (abs_of_pos htpos)
+  have hs_re1 : 1 / 2 ≤ s.re := by rw [hs_re]; linarith
+  have hs_re2 : s.re ≤ 2 := by rw [hs_re]; linarith [hρre1, ht1]
+  have hs_ball1 : s ∈ Metric.ball ρ ε1 := by
+    rw [Metric.mem_ball, dist_eq_norm, hs_dist]; exact htε1
+  have hs_ballg : dist s ρ < δg := by
+    rw [dist_eq_norm, hs_dist]; exact lt_of_lt_of_le htδ hδg
+  have hs_balld : dist s ρ < δd := by
+    rw [dist_eq_norm, hs_dist]; exact lt_of_lt_of_le htδ hδd
+  have hs_ballr : s ∈ Metric.ball ρ r := by
+    rw [Metric.mem_ball, dist_eq_norm, hs_dist]
+    exact lt_of_lt_of_le htδ hδr
+  -- `g s ≠ 0` and the bound `‖deriv g s / g s‖ ≤ B`.
+  have hgs_ne : g s ≠ 0 := by
+    have h1 := hδg' hs_ballg
+    rw [dist_eq_norm] at h1
+    have h2 : ‖g ρ‖ ≤ ‖g s‖ + ‖g s - g ρ‖ := by
+      have h := norm_add_le (g ρ - g s) (g s)
+      rw [sub_add_cancel, norm_sub_rev] at h
+      linarith [h]
+    have h3 : (0:ℝ) < ‖g s‖ := by linarith [hgρpos, h1, h2]
+    exact norm_pos_iff.mp h3
+  have hgs_norm : ‖g ρ‖ / 2 ≤ ‖g s‖ := by
+    have h1 := hδg' hs_ballg
+    rw [dist_eq_norm] at h1
+    have h2 : ‖g ρ‖ ≤ ‖g s‖ + ‖g s - g ρ‖ := by
+      have h := norm_add_le (g ρ - g s) (g s)
+      rw [sub_add_cancel, norm_sub_rev] at h
+      linarith [h]
+    linarith [h1, h2]
+  have hdgs_norm : ‖deriv g s‖ ≤ ‖deriv g ρ‖ + 1 := by
+    have h1 := hδd' hs_balld
+    rw [dist_eq_norm] at h1
+    calc ‖deriv g s‖ = ‖(deriv g s - deriv g ρ) + deriv g ρ‖ := by
+          rw [sub_add_cancel]
+      _ ≤ ‖deriv g s - deriv g ρ‖ + ‖deriv g ρ‖ := norm_add_le _ _
+      _ ≤ 1 + ‖deriv g ρ‖ := by linarith [h1]
+      _ = ‖deriv g ρ‖ + 1 := by ring
+  have hBbound : ‖deriv g s / g s‖ ≤ B := by
+    rw [hBdef, norm_div]
+    exact div_le_div₀ (by positivity : (0:ℝ) ≤ ‖deriv g ρ‖ + 1) hdgs_norm
+      (by linarith : (0:ℝ) < ‖g ρ‖ / 2) hgs_norm
+  -- `L s = t^(k+1) * g s` and `deriv L s = (k+1) t^k g s + t^(k+1) deriv g s`.
+  have hfs : DirichletCharacter.LFunction χ s = (t : ℂ) ^ (k + 1) * g s := by
+    have h := hε1U s hs_ball1
+    rw [hs_sub, smul_eq_mul] at h
+    exact h
+  have hEqs : DirichletCharacter.LFunction χ =ᶠ[𝓝 s]
+      (fun z => (z - ρ) ^ (k + 1) * g z) := by
+    have h : ∀ᶠ z in 𝓝 s,
+        DirichletCharacter.LFunction χ z = (z - ρ) ^ (k + 1) * g z := by
+      rw [Metric.eventually_nhds_iff_ball]
+      refine ⟨ε1 - t, by linarith, ?_⟩
+      intro z hz
+      rw [Metric.mem_ball] at hz
+      have hzρ : z ∈ Metric.ball ρ ε1 := by
+        rw [Metric.mem_ball, dist_eq_norm]
+        calc ‖z - ρ‖ = ‖(z - s) + (s - ρ)‖ := by rw [sub_add_sub_cancel]
+          _ ≤ ‖z - s‖ + ‖s - ρ‖ := norm_add_le _ _
+          _ < (ε1 - t) + t := by
+              rw [dist_eq_norm] at hz
+              have hsd : ‖s - ρ‖ = t := hs_dist
+              linarith [hz, hsd]
+          _ = ε1 := by ring
+      have h2 := hε1U z hzρ
+      simpa [smul_eq_mul] using h2
+    exact h
+  have hderiv : deriv (DirichletCharacter.LFunction χ) s
+      = ((k + 1 : ℕ) : ℂ) * (s - ρ) ^ k * g s + (s - ρ) ^ (k + 1) * deriv g s := by
+    have hder := hEqs.deriv_eq
+    rw [hder]
+    have hgA_s : AnalyticAt ℂ g s := hrA s hs_ballr
+    have hpow : HasDerivAt (fun z : ℂ => (z - ρ) ^ (k + 1))
+        (((k + 1 : ℕ) : ℂ) * (s - ρ) ^ k) s := by
+      have h1 : HasDerivAt (fun w : ℂ => w ^ (k + 1))
+          (((k + 1 : ℕ) : ℂ) * (s - ρ) ^ k) (s - ρ) :=
+        hasDerivAt_pow (k + 1) (s - ρ)
+      have h2 : HasDerivAt (fun z : ℂ => z - ρ) (1 : ℂ) s :=
+        (hasDerivAt_id s).sub_const ρ
+      have h3 := h1.comp s h2
+      simpa [Function.comp_def] using h3
+    have hmul := hpow.mul (hgA_s.differentiableAt.hasDerivAt)
+    exact hmul.deriv
+  -- Hence `(L'/L)(s) = (k+1)/t + (deriv g s)/(g s)`.
+  have hdiv : deriv (DirichletCharacter.LFunction χ) s
+      / DirichletCharacter.LFunction χ s
+      = (((k + 1 : ℕ) : ℂ) / (t : ℂ)) + deriv g s / g s := by
+    rw [hderiv, hfs, hs_sub]
+    have htne : (t : ℂ) ≠ 0 := by
+      exact_mod_cast ne_of_gt htpos
+    have htkne : (t : ℂ) ^ k ≠ 0 := pow_ne_zero k htne
+    field_simp
+    ring
+  -- Lower bound: `‖(L'/L)(s)‖ ≥ (k+1)/t - B > K`, contradicting `hb`.
+  have hnorm_ratio : ‖(((k + 1 : ℕ) : ℂ) / (t : ℂ))‖ = (k + 1 : ℝ) / t := by
+    rw [norm_div]
+    have h1 : ‖(((k + 1 : ℕ) : ℂ))‖ = ((k + 1 : ℕ) : ℝ) := Complex.norm_natCast _
+    have h2 : ‖(t : ℂ)‖ = t := (RCLike.norm_ofReal t).trans (abs_of_pos htpos)
+    rw [h1, h2]
+    simp only [Nat.cast_add, Nat.cast_one]
+  have hge : (k + 1 : ℝ) / t - B ≤
+      ‖deriv (DirichletCharacter.LFunction χ) s
+        / DirichletCharacter.LFunction χ s‖ := by
+    rw [hdiv]
+    have h1 : ‖(((k + 1 : ℕ) : ℂ) / (t : ℂ))‖
+        ≤ ‖(((k + 1 : ℕ) : ℂ) / (t : ℂ)) + deriv g s / g s‖ + ‖deriv g s / g s‖ := by
+      calc ‖(((k + 1 : ℕ) : ℂ) / (t : ℂ))‖
+          = ‖((((k + 1 : ℕ) : ℂ) / (t : ℂ)) + deriv g s / g s) - deriv g s / g s‖ := by
+            rw [add_sub_cancel_right]
+        _ ≤ ‖(((k + 1 : ℕ) : ℂ) / (t : ℂ)) + deriv g s / g s‖ + ‖deriv g s / g s‖ :=
+            norm_sub_le _ _
+    rw [hnorm_ratio] at h1
+    linarith [h1, hBbound]
+  have hlt : K < ‖deriv (DirichletCharacter.LFunction χ) s
+      / DirichletCharacter.LFunction χ s‖ := by linarith [hge, htm]
+  have hle := hb s hs_re1 hs_re2
+  rw [hs_im] at hle
+  have hcontra : K < K := lt_of_lt_of_le hlt hle
+  exact (lt_irrefl K) hcontra
+
+/-- The `(L'/L)` bound on `Re s ≥ 3/2` — the part of the strip where the
+`χΛ` Dirichlet series still converges absolutely, so the bound is a
+constant (no `log` factor at all). This is the proved fragment of the
+strip bound: the obstruction is exactly the region `Re s` close to
+`1/2`, where zeros live. In particular the off-line bound
+`logDerivStripBoundOffLine χ ε` holds for `ε ≥ 1` with constant
+`logDerivBoundThreeHalf χ`. -/
+noncomputable def logDerivBoundThreeHalf (χ : DirichletCharacter ℂ N) : ℝ :=
+  ∑' n, ‖LSeries.term ((fun n : ℕ => (χ n : ℂ)) *
+    fun n => (ArithmeticFunction.vonMangoldt n : ℂ)) (3 / 2 : ℂ) n‖
+
+omit [NeZero N] in
+theorem logDerivBoundThreeHalf_nonneg (χ : DirichletCharacter ℂ N) :
+    0 ≤ logDerivBoundThreeHalf χ :=
+  tsum_nonneg fun _ => norm_nonneg _
+
+theorem logDeriv_bound_of_three_half_le_re (χ : DirichletCharacter ℂ N)
+    {s : ℂ} (hs : 3 / 2 ≤ s.re) :
+    ‖deriv (DirichletCharacter.LFunction χ) s / DirichletCharacter.LFunction χ s‖
+      ≤ logDerivBoundThreeHalf χ := by
+  have h1 : (1 : ℝ) < s.re := by linarith
+  have h := neg_logDeriv_LFunction_eq χ h1
+  have h' : -(deriv (DirichletCharacter.LFunction χ) s
+        / DirichletCharacter.LFunction χ s)
+      = LSeries ((fun n : ℕ => (χ n : ℂ))
+          * fun n => (ArithmeticFunction.vonMangoldt n : ℂ)) s := by
+    rw [← neg_div]
+    exact h
+  have hsumm := summable_norm_term_twist_vonMangoldt χ h1
+  have hsumm32 := summable_norm_term_twist_vonMangoldt χ
+    (s := (3 / 2 : ℂ)) (by rw [show ((3 / 2 : ℂ)).re = 3 / 2 by simp]; norm_num)
+  calc ‖deriv (DirichletCharacter.LFunction χ) s / DirichletCharacter.LFunction χ s‖
+      = ‖-(deriv (DirichletCharacter.LFunction χ) s
+          / DirichletCharacter.LFunction χ s)‖ := by rw [norm_neg]
+    _ = ‖LSeries ((fun n : ℕ => (χ n : ℂ))
+          * fun n => (ArithmeticFunction.vonMangoldt n : ℂ)) s‖ := congrArg norm h'
+    _ = ‖∑' n, LSeries.term ((fun n : ℕ => (χ n : ℂ))
+          * fun n => (ArithmeticFunction.vonMangoldt n : ℂ)) s n‖ := rfl
+    _ ≤ ∑' n, ‖LSeries.term ((fun n : ℕ => (χ n : ℂ))
+          * fun n => (ArithmeticFunction.vonMangoldt n : ℂ)) s n‖ :=
+        norm_tsum_le_tsum_norm hsumm
+    _ ≤ ∑' n, ‖LSeries.term ((fun n : ℕ => (χ n : ℂ))
+          * fun n => (ArithmeticFunction.vonMangoldt n : ℂ)) (3 / 2 : ℂ) n‖ := by
+        apply Summable.tsum_le_tsum _ hsumm hsumm32
+        intro n
+        exact LSeries.norm_term_le_of_re_le_re _ (by simpa using hs) n
+    _ = logDerivBoundThreeHalf χ := rfl
+
+/-- The CORRECTED strip bound — the same shape as `logDerivStripBound`
+but only for `Re s ≥ 1/2 + ε` (away from the critical line, hence away
+from the zeros under GRH). This is what the horizontal estimates in
+`smoothed_explicit_bound_of_logDeriv_bound` actually need: there the
+constant may depend on `ε` (it only has to make the horizontal
+integrals vanish as `T → ∞` for fixed `ε`). Under GRH this should hold
+with `C ≪ 1/ε` (partial fractions: `O(log qT)` nearby zeros, each at
+distance `≥ ε`); the proof needs differentiated Poisson–Jensen from
+`circle_bound` plus digamma bounds for the gamma factor, none of which
+is in Mathlib — see `research/E-TRACE.md` §8 for the route. -/
+def logDerivStripBoundOffLine (χ : DirichletCharacter ℂ N) (ε : ℝ) : Prop :=
+  ∃ C : ℝ, 0 ≤ C ∧ ∀ s : ℂ, 1 / 2 + ε ≤ s.re → s.re ≤ 2 →
+    ‖deriv (DirichletCharacter.LFunction χ) s / DirichletCharacter.LFunction χ s‖
+      ≤ C * (Real.log (N * (|s.im| + 2))) ^ 2
+
+/-- The off-line bound is weaker than the (false) full strip bound, for
+`ε ≥ 0`. -/
+theorem logDerivStripBoundOffLine_of_logDerivStripBound (χ : DirichletCharacter ℂ N)
+    (ε : ℝ) (hε : 0 ≤ ε) (h : logDerivStripBound χ) :
+    logDerivStripBoundOffLine χ ε := by
+  obtain ⟨C, hC, hb⟩ := h
+  exact ⟨C, hC, fun s hs1 hs2 => hb s (by linarith) hs2⟩
+
+/-- The SHARP line bound the vertical integral actually needs: on
+`Re s = 1/2 + ε`, `(L'/L)(s) ≪ log(N(|t|+2)) · log(2 + 1/ε)`.
+With this (and the off-line bound for the horizontals), the assembly's
+`√x · (log Nx)²` survives: `∫ log(N(|t|+2))/(1+t²) dt ≪ log N` and
+`log(2 + 1/ε) ≤ log(Nx)` for `ε = 1/log x`. The crude off-line bound
+alone (constant `≪ 1/ε`) would only give `√x · (log Nx)³`. NOT proved
+here — this is the precise replacement target for the false
+`logDerivStripBound`. -/
+def logDerivLineBound (χ : DirichletCharacter ℂ N) : Prop :=
+  ∃ C : ℝ, 0 ≤ C ∧ ∀ ε : ℝ, 0 < ε → ε ≤ 1 → ∀ t : ℝ,
+    ‖deriv (DirichletCharacter.LFunction χ) ((1 / 2 + ε) + t * Complex.I)
+      / DirichletCharacter.LFunction χ ((1 / 2 + ε) + t * Complex.I)‖
+      ≤ C * Real.log (N * (|t| + 2)) * Real.log (2 + 1 / ε)
 
 theorem norm_sq_two_add_mul_I (t : ℝ) :
     ‖(2 : ℂ) + t * Complex.I‖ ^ 2 = 4 + t ^ 2 := by
@@ -1349,3 +1706,7 @@ end ExplicitFormulaCore
 #print axioms ExplicitFormulaCore.perronIntegrand_integrable_re_half_eps
 #print axioms ExplicitFormulaCore.integral_log_sq_N_le
 #print axioms ExplicitFormulaCore.intervalIntegral_bound_of_pointwise
+#print axioms ExplicitFormulaCore.not_logDerivStripBound_of_zero
+#print axioms ExplicitFormulaCore.logDeriv_bound_of_three_half_le_re
+#print axioms ExplicitFormulaCore.logDerivBoundThreeHalf_nonneg
+#print axioms ExplicitFormulaCore.logDerivStripBoundOffLine_of_logDerivStripBound
