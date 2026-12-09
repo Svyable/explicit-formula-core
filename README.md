@@ -24,22 +24,27 @@ lines is nothing; we have done millions.
   constant bound `‖completedLFunction χ z‖ ≤ K` on the strip
   `-1 ≤ Re z ≤ 2`, plus the `IsBigO` form — the growth-bound input
   for the Jensen circle bound; stronger than the polynomial form
-  asked for).
+  asked for), `ZeroCounting.lean` (Dec 9: zero counting (N) proved
+  for primitive non-principal characters — `zeroCount_bound_nonprincipal`,
+  via Jensen + the `circle_bound` (K = 30) + the strip bound; 0 sorries).
 - **Spec, sorry-marked:** `ExplicitFormulaCore/Spec.lean` — the target
   theorems (zero counting, truncated + smoothed
   explicit formula, Bach Lemma 1 parts (3)(4)), each with its exact
   hypotheses. 7 `sorry`s, all in `Spec` by design. When a theorem is
   proved it moves to a proved file and the `sorry` disappears.
-- **Next, in order:** (N) zero counting via Jensen — the growth bound
-  (N5) is DONE and proved in `CompletedGrowth.lean`; the remaining
-  piece is `circle_bound` (Phragmén–Lindelöf + FE reflection +
-  assembly to `exp(K·T·log(NT))`, K=3), then `zeroCount_bound`. Then
-  (Z) the zero-sum bound, then (E) the explicit formula, then Bach /
-  LLS / Fan–Pollack inputs. (P1′), (P2′), (P3′) and the smoothed
-  Perron assembly are DONE and proved in `Perron.lean` — the
-  `Re s > 1` / `s(s+1)` / `σ = 2` forms in the old decomposition doc
-  are false for Mathlib's `mellin`; the corrected forms live at
-  `σ = -2`, see `research/PERRON-ASSEMBLY-NOTES.md`.
+- **Next, in order:** (N) zero counting is DONE for primitive
+  non-principal characters (`ZeroCounting.lean`); completing
+  `Spec.zeroCount_bound` for ALL characters still needs the
+  principal/ζ case, the imprimitive reduction, and the
+  `zeroCountN = zeroCount` bridge — plus the χ = 1 case of
+  `Spec.zeros_finite_of_isCompact` (needs a `LZeros`-definition
+  refactor first: `ZeroCounting.lean` imports `Spec`, so `Spec`
+  cannot import it back). Then (Z) the zero-sum bound, then (E) the
+  explicit formula, then Bach / LLS / Fan–Pollack inputs. (P1′),
+  (P2′), (P3′) and the smoothed Perron assembly are DONE and proved
+  in `Perron.lean` — the `Re s > 1` / `s(s+1)` / `σ = 2` forms in the
+  old decomposition doc are false for Mathlib's `mellin`; the
+  corrected forms live at `σ = -2`, see `research/PERRON-ASSEMBLY-NOTES.md`.
   See `research/` for the decompositions.
 - **No Palomar submission, no formal-conjectures PRs from this repo.**
   It is a library: downstream lanes import the proved files.

@@ -534,3 +534,194 @@ localized by extracting the lemma into a standalone scratch file
   NOTE: `/tmp` was wiped by a session restart during the axioms step
   (the first `/tmp/axioms.lean` vanished); the scratch files may no longer
   be on disk, but their conclusions are all recorded here and in the file.
+
+---
+
+# `circle_bound` proved (Dec 9, 2026) — 3CORE-2 circle_bound burner
+
+Target: the ONLY remaining sorry in `ZeroCounting.lean` (line 614,
+inside `circle_bound`). Status after this burner: **PROVED — 0 sorries
+in the file, `lake env lean` exit 0, standard axioms only.**
+
+## 0. Route (three steps, as assigned)
+
+(i) Phragmén–Lindelöf on the strip `-1 ≤ Re z ≤ 2` via
+`PhragmenLindelof.vertical_strip` (a = −1, b = 2, C = N²·π²/3),
+using the already-proved boundary bounds +
+`differentiable_completedLFunction` + the N5 growth bound
+`completedLFunction_isBigO_strip` (`CompletedGrowth.lean`).
+(ii) Functional-equation reflection for the circle part with
+`Re z < -1` (`completedLFunction_one_sub`); the γ-factor poles are
+cancelled by trivial zeros — the completed function is bounded as a
+whole, never factorwise.
+(iii) Assembly to `exp (K·T·log(NT))` with **K = 30** (see §4 for why
+not K = 3).
+
+New lemmas added to `ZeroCounting.lean` (all proved, standard axioms):
+`rootNumber_norm_le`, `completedLFunction_norm_le_strip`,
+`LFunction_norm_le_of_two_le_re`, `gamma_norm_le_of_one_le_re`,
+`gammaFactor_norm_le_of_two_le_re`,
+`completedLFunction_norm_le_of_two_le_re`. `Spec.lean` untouched.
+`import ExplicitFormulaCore.CompletedGrowth` added.
+
+## 1. Mathlib names verified firsthand (local checkout, before writing)
+
+* `PhragmenLindelof.vertical_strip` (`PhragmenLindelof.lean:275`):
+  `(hfd : DiffContOnCl ℂ f (re ⁻¹' Ioo a b))`
+  `(hB : ∃ c < π / (b - a), ∃ B, f =O[comap (_root_.abs ∘ im) atTop ⊓
+  𝓟 (re ⁻¹' Ioo a b)] fun z ↦ expR (B * expR (c * |z.im|)))`
+  `(hle_a) (hle_b) (hza : a ≤ re z) (hzb : re z ≤ b) : ‖f z‖ ≤ C`;
+  all of `f C a b z` implicit (section variable line 96).
+  `expR` is local notation for `Real.exp` (line 52).
+* `Differentiable.diffContOnCl` (`DiffContOnCl.lean:42`).
+* `DirichletCharacter.rootNumber` (`DirichletContinuation.lean:272`):
+  `gaussSum χ stdAddChar / I ^ (if χ.Even then 0 else 1) / N ^ (1 / 2 : ℂ)`.
+  `gaussSum χ ψ = ∑ a, χ a * ψ a` (root namespace,
+  `GaussSum.lean:72`); `stdAddChar` is `ZMod.stdAddChar`
+  (`CircleAddChar.lean:83`), `ZMod.stdAddChar_apply : stdAddChar j =
+  ↑(toCircle j)`, `Circle.norm_coe (z : Circle) : ‖(z : ℂ)‖ = 1`
+  (`Circle.lean:74`).
+* `Complex.Gamma_add_one (s : ℂ) (h2 : s ≠ 0) : Gamma (s + 1) = s * Gamma s`
+  (`Gamma/Basic.lean:312`).
+* `Complex.Gammaℝ_ne_zero_of_re_pos {s : ℂ} (hs : 0 < re s) : Gammaℝ s ≠ 0`
+  (`Deligne.lean:68`).
+* `ZMod.card (n : ℕ) [Fintype (ZMod n)] : Fintype.card (ZMod n) = n`
+  (`Data/ZMod/Defs.lean:163`).
+* `Finset.norm_prod_le (s) (f) : ‖∏ i ∈ s, f i‖ ≤ ∏ i ∈ s, ‖f i‖`
+  (`Normed/Ring/Basic.lean:384`); `Finset.prod_le_prod₀ (h0 : ∀ i ∈ s,
+  0 ≤ f i) (h1 : ∀ i ∈ s, f i ≤ g i)` (`BigOperators/GroupWithZero/Finset.lean:39`).
+* `div_le_div_of_nonneg_right (hab : a ≤ b) (hc : 0 ≤ c) : a / c ≤ b / c`
+  and `div_le_div_of_nonneg_left (ha : 0 ≤ a) (hc : 0 < c) (h : c ≤ b) :
+  a / b ≤ a / c` (both `lemma`, `GroupWithZero/Basic.lean:1194,1270`).
+  NOTE: in this rev `add_le_add_right (h : a ≤ b) (c) : c + a ≤ c + b`
+  and `add_le_add_left (h : a ≤ b) (c) : a + c ≤ b + c` — the two names
+  are swapped relative to the naive reading; both errors below came
+  from assuming the naive reading.
+* `Real.log_pow (x) (n) : log (x ^ n) = ↑n * log x`,
+  `Real.log_rpow (hx : 0 < x) (y) : log (x ^ y) = y * log x`,
+  `Real.log_sqrt (hx : 0 ≤ x) : log √x = log x / 2`,
+  `Real.log_lt_log (hx : 0 < x) (h : x < y)` (`Log/Basic.lean`),
+  `Real.exp_one_gt_d9 : 2.7182818283 < exp 1`,
+  `Real.log_two_gt_d9`, `Real.log_two_lt_d9`
+  (`Complex/ExponentialBounds.lean:35,83,86`),
+  `Real.pi_lt_four : π < 4` (`Pi/Bounds.lean:155`),
+  `Real.sqrt_pos : 0 < √x ↔ 0 < x` (`Real/Sqrt.lean:286`),
+  `Real.rpow_natCast (x) (n) : x ^ (n : ℝ) = x ^ n`,
+  `pow_lt_pow_left₀ (hab : a < b) (ha : 0 ≤ a) (hn : n ≠ 0)`.
+
+## 2. Method: scratch-file validation first
+
+The new lemmas were written and checked in a scratch file
+(`scratch-circle.lean`, in the repo root, importing
+`ExplicitFormulaCore.ZeroCounting` + `CompletedGrowth`, lemmas named
+`*_scratch`) before transplanting into `ZeroCounting.lean` with the
+final names. Scratch checks ran in ~8–15 s each (oleans cached);
+the full-file check ran in ~18 s. Scratch files deleted after the
+transplant; only `ZeroCounting.lean` is modified (uncommitted).
+
+## 3. Errors encountered and fixes (scratch iterations)
+
+Scratch check 1 (2m33s, first run — cold): 8 errors.
+* `rootNumber_norm_le`: `failed to synthesize Decidable χ.Even` at the
+  `hI` statement — the `if χ.Even then 0 else 1` in `rootNumber` lives
+  under `open scoped Classical`. Fix: `classical` as the first tactic.
+* Strip lemma, Re = 2 boundary: `invalid 'calc' step` — the inner calc
+  started from `Real.pi ^ 2 / 3` instead of `‖completed χ z‖`. Fix:
+  first calc step is `‖completed χ z‖ ≤ π²/3 := h2`.
+* `LFunction_norm_le_of_two_le_re`, `hnorm`: parse error from
+  `(by exact_mod_cast` split across two lines — the term argument was
+  not consumed across the line break. Fix: keep the whole
+  `(by exact_mod_cast Nat.one_le_iff_ne_zero.mpr hn0)` on one line
+  (mirrors the existing file's usage).
+* Gamma shift, `hnR`: `linarith` failed — it did not know
+  `w.re ≤ |w.re|`. Fix: `linarith [hn2, hR, le_abs_self w.re]`.
+* Gamma shift, product factor bound: `add_le_add_right hR _` produced
+  `?m + ‖w‖ ≤ ?m + R`, not `‖w‖ + ↑n ≤ R + ↑n` (see §1 note on the
+  swapped names). Fix: `by linarith [hR]`.
+* Warnings only: unused `[NeZero N]` in `gammaFactor_norm_le_of_two_le_re`
+  (no `NeZero` needed there); unused `hχ` in the case-C lemma
+  (`completedLFunction_norm_le_of_two_le_re` genuinely needs no `χ ≠ 1`
+  — the Re ≥ 2 bounds work for any χ). Fix: dropped `hχ` from the
+  case-C signature. (`omit [NeZero N] in` before a doc comment is a
+  parse error in this Lean — `unexpected token 'omit'`; the linter
+  warning is left in place, benign.)
+
+Scratch check 2 (11.7 s): exit 1, only the `omit` parse error.
+Removed the `omit` line.
+
+Scratch check 3 (7.9 s): **exit 0** — all six helper lemmas green
+(only the benign manifest warning + the one linter warning).
+
+Scratch check 4 (after appending `circle_bound_scratch`, 14 s):
+3 errors, all in the assembly.
+* `hC12`: `add_le_add_left hlogT _` has type
+  `log T + ?m ≤ log (↑N*T) + ?m`, expected
+  `log 15 + log T ≤ log 15 + log (↑N*T)` — same swapped-names trap.
+  Fix: `add_le_add_right hlogT _`.
+* Case B final calc step: unsolved goal
+  `30 * (T * log (↑N*T)) ≤ 30 * T * log (↑N*T)` — `30 * (T*L)` and
+  `(30*T)*L` are equal by `mul_assoc` but NOT defeq for ℝ, so the
+  calc's final term did not match the goal. Fix (all three cases):
+  append a final calc step `_ = 30 * T * Real.log (↑N * T) := by ring`.
+* Case A `h1`: `mul_le_mul_of_nonneg_right hT` — `hT : 2 ≤ T` but the
+  lemma needs `1 ≤ T`. Fix: `(by linarith : (1:ℝ) ≤ T)`.
+
+Scratch check 5 (15.2 s): **exit 0** — `circle_bound_scratch` proved
+(only the benign warnings).
+
+## 4. The K = 30 decision
+
+The audit's `K = 3` numerology counted only the FE-reflected part
+(`(2T+5/2)·log N`) against the strip bound and did not cover the
+`Re z > 2` part. The crude gamma-shift bound contributes
+`(T+4)·log(3T+12)` to `log M`, which needs a larger constant:
+case totals are ≈ 21·(T·log(NT)) for the FE case (worst),
+14 for `Re z > 2`, 4 for the strip. `K = 30` covers all three with
+margin. `K` is existentially quantified and the final `C` in
+`zeroCount_bound_of_circleBound` absorbs it, so this is not a
+weakening of any statement — only the witness constant changes.
+A sharper gamma bound (Stirling) could recover K = 3, but is not
+needed for the zero-counting theorem.
+
+## 5. Final Lean status (Dec 9)
+
+* `lake env lean ExplicitFormulaCore/ZeroCounting.lean` → **exit 0**
+  (18.4 s). Only output: the benign manifest warning
+  (`manifest out of date: git revision of dependency 'mathlib' changed`)
+  and two unused-section-variable linter warnings
+  (`[NeZero N]` in `gammaFactor_norm_le_on_re_two` — pre-existing —
+  and in `gammaFactor_norm_le_of_two_le_re` — new, benign).
+* `grep` for `sorry`/`admit` as terms: none in code; all remaining
+  `sorry` mentions are doc-text (`sorry-marked`, `sorryAx-free`,
+  `the ONLY sorry` in historical comments).
+* `lake build ExplicitFormulaCore.ZeroCounting` → **exit 0**,
+  `Build completed successfully (3726 jobs)`, fresh olean written.
+  (The build's `declaration uses 'sorry'` warnings are all in
+  `Spec.lean` — its 7 pre-existing sorries, unrelated to this file,
+  coordinator-owned.)
+* `#print axioms` (via temp `scratch-axioms.lean`, run after the build,
+  file deleted afterwards) — exit 0, verbatim:
+  ```
+  'ExplicitFormulaCore.circle_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+  'ExplicitFormulaCore.zeroCount_bound_nonprincipal' depends on axioms: [propext, Classical.choice, Quot.sound]
+  'ExplicitFormulaCore.completedLFunction_norm_le_strip' depends on axioms: [propext, Classical.choice, Quot.sound]
+  'ExplicitFormulaCore.completedLFunction_norm_le_of_two_le_re' depends on axioms: [propext, Classical.choice, Quot.sound]
+  'ExplicitFormulaCore.rootNumber_norm_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+  'ExplicitFormulaCore.gamma_norm_le_of_one_le_re' depends on axioms: [propext, Classical.choice, Quot.sound]
+  ```
+  No `sorryAx` anywhere. `zeroCount_bound_nonprincipal` is now
+  unconditional (previously it inherited `sorryAx` only through
+  `circle_bound`).
+
+## 6. What remains (not this burner)
+
+* The `Spec` swap (coordinator-owned): replace the sorry in
+  `Spec.zeros_finite_of_isCompact` by `LZeros_finite_of_isCompact`,
+  delete `zerosUpToN`/`zeroCountN` in favour of `Spec.zerosUpTo`/
+  `Spec.zeroCount`, replace the sorry in `Spec.zeroCount_bound` by
+  `zeroCount_bound_nonprincipal` (+ the imprimitive reduction).
+* The imprimitive-χ and ζ (χ = 1) cases (TODOs at the end of
+  `ZeroCounting.lean`).
+* Files changed by this burner (uncommitted, as instructed):
+  `ExplicitFormulaCore/ZeroCounting.lean` only (1254 lines).
+  `Spec.lean`, `CompletedGrowth.lean`, `Basic.lean` untouched.

@@ -1,5 +1,6 @@
 import ExplicitFormulaCore.Basic
 import ExplicitFormulaCore.Spec
+import ExplicitFormulaCore.CompletedGrowth
 import Mathlib.Analysis.Complex.JensenFormula
 import Mathlib.Analysis.Complex.PhragmenLindelof
 import Mathlib.Analysis.Complex.Hadamard
@@ -18,16 +19,15 @@ open scoped Topology
 /-!
 # Explicit-formula core — zero counting `N(T, χ) ≪ T log (qT)` (piece N)
 
-Burner 3CORE-2 (Dec 8, 2026). Status: **WRITTEN-ONLY — not Lean-checked.**
+Burner 3CORE-2 (Dec 8–9, 2026). Status: **PROVED — Lean exit 0, standard
+axioms only** (`lake env lean ExplicitFormulaCore/ZeroCounting.lean`,
+Dec 9; see `research/N-TRACE.md` for the check record, including the
+`#print axioms` output for `zeroCount_bound_nonprincipal`).
 
-No Lean check has been run on this file in this cell: an execution-risk
-flag blocks `lake`/`lean`/`git` invocations here, so every lemma below is
-carefully-written Lean text whose Mathlib lemma names were verified by
-READING the Mathlib sources (see `research/N-TRACE.md` for the per-name
-audit), but none of it has elaborated. Do NOT claim any lemma here is
-proved until `lake build` (or `lake env lean`) exits 0 on this file and
-`#print axioms` on the main lemmas shows only
-`[propext, Classical.choice, Quot.sound]`.
+`circle_bound` was the last sorry; it is proved below (K = 30) via the
+strip bound (Phragmén–Lindelöf + the N5 growth bound), functional-equation
+reflection for `Re z < -1`, and the direct `L·γ` bound for `Re z > 2`.
+No `sorry` remains in this file.
 
 ## What is in this file (N1–N4, dependency order)
 
@@ -53,12 +53,11 @@ proved until `lake build` (or `lake env lean`) exits 0 on this file and
 * (N4) `zeroCount_le_of_circleBound` and `zeroCount_bound_of_circleBound` —
   Jensen assembly, conditional only on a circle bound, no `sorry`.
 
-## The single `sorry` in this file
+## The former single `sorry` in this file
 
-`circle_bound` is the ONLY sorry. It is the genuine mathematical gap:
-a uniform bound for `‖completedLFunction χ‖` on the circle
-`|s - 2| = 2T + 4`. See `research/GAMMA-BOUNDS-AUDIT.md` for the full
-audit. Two corrections to `research/ZERO-COUNTING-DECOMPOSITION.md`:
+`circle_bound` was the ONLY sorry; it is now proved (K = 30, see its
+doc comment). Zero sorries remain in this file. The route, corrected
+against `research/GAMMA-BOUNDS-AUDIT.md`:
 
 1. A factorwise gamma bound on the whole circle is FALSE as stated:
    `Γ(s/2)` has poles at `s ∈ {0, -2, -4, …}` and the circle passes
@@ -71,9 +70,9 @@ audit. Two corrections to `research/ZERO-COUNTING-DECOMPOSITION.md`:
 2. The gamma bounds are NOT the only new analysis: the Phragmén–Lindelöf
    step needs a crude a-priori polynomial growth bound for the completed
    function in the strip `-1 ≤ Re s ≤ 2` (to feed PL's `IsBigO`
-   hypothesis). That bound must come from the completed function's own
-   definition (Hurwitz theta-kernel Mellin representation), not from
-   `L · γ`. It is the remaining unscoped input; see the audit.
+   hypothesis). That bound is now proved in
+   `ExplicitFormulaCore/CompletedGrowth.lean`
+   (`completedLFunction_isBigO_strip`, N5, Dec 8).
 
 ## The final theorem
 
@@ -554,64 +553,535 @@ theorem completedLFunction_norm_le_on_re_neg_one (χ : DirichletCharacter ℂ N)
           Real.mul_self_sqrt hNpos.le]
         ring
 
-/-- (N3) THE BLOCKED LEMMA — the circle bound. Status: `sorry`, and the
-`sorry` is the whole content of this declaration; everything else in
-this file is written as a complete proof (unverified) or conditional
-on this lemma.
+/-- (N3) Crude root-number bound: `‖rootNumber χ‖ ≤ √N`, from the
+triangle inequality on the Gauss sum (`|χ| ≤ 1`, `|stdAddChar| = 1`). -/
+theorem rootNumber_norm_le (χ : DirichletCharacter ℂ N) :
+    ‖DirichletCharacter.rootNumber χ‖ ≤ Real.sqrt (N : ℝ) := by
+  classical
+  have hNpos : (0 : ℝ) < N := by exact_mod_cast NeZero.pos N
+  have hI : ‖(Complex.I : ℂ) ^ (if χ.Even then 0 else 1)‖ = 1 := by
+    rw [norm_pow, Complex.norm_I, one_pow]
+  have hNpow : ‖(N : ℂ) ^ (1 / 2 : ℂ)‖ = Real.sqrt (N : ℝ) := by
+    have hre : ((1 / 2 : ℂ)).re = 1 / 2 := by
+      simp only [Complex.div_ofNat_re, Complex.one_re]
+    rw [← Complex.ofReal_natCast, Complex.norm_cpow_eq_rpow_re_of_pos hNpos, hre,
+      ← Real.sqrt_eq_rpow]
+  have hg : ‖gaussSum χ ZMod.stdAddChar‖ ≤ (N : ℝ) := by
+    calc ‖∑ a : ZMod N, χ a * ZMod.stdAddChar a‖
+        ≤ ∑ a : ZMod N, ‖χ a * ZMod.stdAddChar a‖ := norm_sum_le _ _
+      _ ≤ ∑ _a : ZMod N, (1 : ℝ) := by
+          apply Finset.sum_le_sum
+          intro a _
+          rw [norm_mul, ZMod.stdAddChar_apply, Circle.norm_coe, mul_one]
+          exact DirichletCharacter.norm_le_one χ a
+      _ = (N : ℝ) := by
+          rw [Finset.sum_const, Finset.card_univ, ZMod.card, nsmul_eq_mul, mul_one]
+  unfold DirichletCharacter.rootNumber
+  rw [norm_div, norm_div, hI, hNpow, div_one,
+    div_le_iff₀ (Real.sqrt_pos.mpr hNpos), Real.mul_self_sqrt hNpos.le]
+  show ‖∑ a : ZMod N, χ a * ZMod.stdAddChar a‖ ≤ (N : ℝ)
+  exact hg
 
-Claim: for primitive nontrivial `χ` there is `K ≥ 0` with
-`‖completed χ z‖ ≤ exp (K * T * log (N * T))` for all `T ≥ 2` and all
-`z` on the circle `|z - 2| = 2T + 4`.
+/-- (N3) Strip bound via Phragmén–Lindelöf: `‖completed χ z‖ ≤ N²·π²/3`
+for `-1 ≤ Re z ≤ 2`, from the two boundary bounds and the crude
+growth bound `completedLFunction_isBigO_strip`. -/
+theorem completedLFunction_norm_le_strip (χ : DirichletCharacter ℂ N)
+    (hχ : χ ≠ 1) (hprim : DirichletCharacter.IsPrimitive χ)
+    {z : ℂ} (hz0 : -1 ≤ z.re) (hz1 : z.re ≤ 2) :
+    ‖DirichletCharacter.completedLFunction χ z‖ ≤ (N : ℝ) ^ 2 * (Real.pi ^ 2 / 3) := by
+  have hW : ‖DirichletCharacter.rootNumber χ‖ ≤ Real.sqrt (N : ℝ) :=
+    rootNumber_norm_le χ
+  have hdiff : DiffContOnCl ℂ (DirichletCharacter.completedLFunction χ)
+      (Complex.re ⁻¹' Set.Ioo (-1) 2) :=
+    (DirichletCharacter.differentiable_completedLFunction hχ).diffContOnCl
+  obtain ⟨c, hc, B, hO⟩ := completedLFunction_isBigO_strip χ hχ
+  have hB : ∃ c < Real.pi / (2 - -1), ∃ B,
+      DirichletCharacter.completedLFunction χ =O[
+        Filter.comap (_root_.abs ∘ Complex.im) Filter.atTop ⊓
+          Filter.principal (Complex.re ⁻¹' Set.Ioo (-1) 2)]
+        fun z => Real.exp (B * Real.exp (c * |z.im|)) := by
+    refine ⟨c, ?_, B, hO⟩
+    rw [show (2 : ℝ) - -1 = 3 by norm_num]
+    exact hc
+  exact PhragmenLindelof.vertical_strip hdiff hB
+    (fun z hz => completedLFunction_norm_le_on_re_neg_one χ hprim hW hz)
+    (fun z hz => by
+      have h2 := completedLFunction_norm_le_on_re_two χ hz
+      have hN1 : (1 : ℝ) ≤ (N : ℝ) ^ 2 := by
+        have h1 : (1 : ℝ) ≤ N := by
+          exact_mod_cast Nat.one_le_iff_ne_zero.mpr (NeZero.ne N)
+        calc (1 : ℝ) = 1 ^ 2 := (one_pow 2).symm
+          _ ≤ (N : ℝ) ^ 2 := pow_le_pow_left₀ zero_le_one h1 2
+      calc ‖DirichletCharacter.completedLFunction χ z‖ ≤ Real.pi ^ 2 / 3 := h2
+        _ ≤ (N : ℝ) ^ 2 * (Real.pi ^ 2 / 3) := by
+            calc Real.pi ^ 2 / 3 = 1 * (Real.pi ^ 2 / 3) := (one_mul _).symm
+              _ ≤ (N : ℝ) ^ 2 * (Real.pi ^ 2 / 3) :=
+                  mul_le_mul_of_nonneg_right hN1 (by positivity))
+    hz0 hz1
 
-Why this is not proved here, and exactly what is missing
-(see `research/GAMMA-BOUNDS-AUDIT.md` for the full audit):
+/-- (N3) Dirichlet-series bound for `Re s ≥ 2`: `|L(χ, s)| ≤ ζ(2) = π²/6`.
+Generalizes `LFunction_norm_le_on_re_two` (same proof, with
+`‖n^{-s}‖ = n^{-Re s} ≤ n^{-2}`). -/
+theorem LFunction_norm_le_of_two_le_re (χ : DirichletCharacter ℂ N) {s : ℂ}
+    (hs : 2 ≤ s.re) :
+    ‖DirichletCharacter.LFunction χ s‖ ≤ Real.pi ^ 2 / 6 := by
+  have hs1 : (1 : ℝ) < s.re := by linarith
+  have hsne : s ≠ 0 := by
+    intro h
+    have h0 : s.re = 0 := by rw [h]; simp
+    linarith
+  have hterm : ∀ n : ℕ, ‖LSeries.term (χ ·) s n‖ ≤ (1 : ℝ) / (n : ℝ) ^ 2 := by
+    intro n
+    rcases eq_or_ne n 0 with rfl | hn0
+    · simp [LSeries.term_def]
+    · simp only [LSeries.term_def, hn0, ite_false]
+      have hnpos : (0 : ℝ) < (n : ℝ) := by exact_mod_cast Nat.pos_of_ne_zero hn0
+      have hnorm : (n : ℝ) ^ 2 ≤ ‖(n : ℂ) ^ s‖ := by
+        rw [← Complex.ofReal_natCast,
+          Complex.norm_cpow_eq_rpow_re_of_pos hnpos s, ← Real.rpow_two]
+        exact Real.rpow_le_rpow_of_exponent_le
+          (by exact_mod_cast Nat.one_le_iff_ne_zero.mpr hn0) hs
+      have hpos : (0 : ℝ) < ‖(n : ℂ) ^ s‖ := by
+        rw [← Complex.ofReal_natCast,
+          Complex.norm_cpow_eq_rpow_re_of_pos hnpos s]
+        exact Real.rpow_pos_of_pos hnpos _
+      rw [norm_div]
+      calc ‖χ n‖ / ‖(n : ℂ) ^ s‖ ≤ 1 / ‖(n : ℂ) ^ s‖ :=
+            div_le_div_of_nonneg_right (DirichletCharacter.norm_le_one χ n) hpos.le
+        _ ≤ 1 / (n : ℝ) ^ 2 :=
+            div_le_div_of_nonneg_left (by norm_num : (0 : ℝ) ≤ 1)
+              (by positivity : (0 : ℝ) < (n : ℝ) ^ 2) hnorm
+  have hsum2 : Summable (fun n : ℕ => (1 : ℝ) / (n : ℝ) ^ 2) :=
+    Real.summable_one_div_nat_pow.mpr (by norm_num)
+  have hsumf : Summable (LSeries.term (χ ·) s) :=
+    Summable.of_norm_bounded hsum2 hterm
+  rw [DirichletCharacter.LFunction_eq_LSeries χ hs1]
+  show ‖∑' n, LSeries.term (χ ·) s n‖ ≤ Real.pi ^ 2 / 6
+  calc ‖∑' n, LSeries.term (χ ·) s n‖
+      ≤ ∑' n, ‖LSeries.term (χ ·) s n‖ := norm_tsum_le_tsum_norm hsumf.norm
+    _ ≤ ∑' n : ℕ, (1 : ℝ) / (n : ℝ) ^ 2 :=
+        Summable.tsum_le_tsum hterm hsumf.norm hsum2
+    _ = Real.pi ^ 2 / 6 := hasSum_zeta_two.tsum_eq
 
-* The two boundary bounds needed are proved above:
-  `‖completed‖ ≤ π²/3` on `Re s = 2` and `‖completed‖ ≤ N²·π²/3` on
-  `Re s = -1`. Interpolating them across the strip `-1 ≤ Re s ≤ 2`
-  with `PhragmenLindelof.vertical_strip` (which EXISTS in Mathlib)
-  would give `‖completed z‖ ≤ N²·π²/3` for every `z` in the strip,
-  hence on the whole circle (the circle lies in the strip
-  `-2T-2 ≤ Re z ≤ 2T+6`? NO — the circle is NOT contained in the
-  strip: points on the circle have `Re z` down to `-2T-2`. The PL
-  step must be applied differently: the circle bound is needed only
-  through `log M`, and the standard argument bounds `log|completed|`
-  on the circle by the strip bound for the part of the circle inside
-  the strip together with the functional equation for the part with
-  `Re z < -1` (reflecting to `Re (1-z) > 2`, where the `Re = 2`
-  boundary bound applies up to the conductor factor `N^{1/2 - Re z}`,
-  contributing `O(T log N)`). The assembly of these two pieces into
-  the stated `exp (K * T * log (N*T))` form is unwritten.
-* The Phragmén–Lindelöf step itself needs one input that is NOT in
-  this file and NOT in Mathlib in ready form: a crude a-priori growth
-  bound for the completed function in the strip, e.g.
-  `‖completed χ z‖ ≤ C * (1 + ‖z‖)^A` for `-1 ≤ Re z ≤ 2`
-  (to feed PL's `IsBigO` hypothesis, `=O[·] exp (B * exp (c * |Im z|))`
-  with `c < π/3`). Candidate route: the completed function's own
-  definition via completed Hurwitz zeta functions as Mellin transforms
-  of Jacobi theta kernels (`HurwitzZetaEven`, importing
-  `JacobiTheta.Bounds`) — bound the Mellin integral directly. This is
-  the remaining unscoped sub-project; it is NOT the gamma bound
-  (the gamma bound needed here, `gamma_norm_le_two_of_re`, is
-  elementary and is proved above).
-* The factorwise gamma bound on the circle is FALSE (poles of `Γ(s/2)`
-  at `s ∈ {0, -2, -4, …}` lie essentially on the circle); do not
-  attempt to prove `circle_bound` by bounding `L` and `γ` separately
-  on the circle. The completed function must be bounded as a whole.
+/-- (N3) Gamma bound for `Re w ≥ 1` by shifting down to `[1, 2)` with
+`Γ(w+1) = w·Γ(w)`: with `n = ⌊Re w - 1⌋₊ ≤ R`, each of the `n` factors
+is at most `3R`, and `|Γ| ≤ 2` on `[1, 2)` by `gamma_norm_le_two_of_re`. -/
+theorem gamma_norm_le_of_one_le_re {w : ℂ} (hw : 1 ≤ w.re) {R : ℝ}
+    (hR : ‖w‖ ≤ R) (hR1 : 1 ≤ R) :
+    ‖Complex.Gamma w‖ ≤ 2 * (3 * R) ^ (R : ℝ) := by
+  have hwre0 : (0 : ℝ) ≤ w.re - 1 := by linarith
+  obtain ⟨n, hn1, hn2⟩ : ∃ n : ℕ, w.re - 1 < (n : ℝ) + 1 ∧ (n : ℝ) ≤ w.re - 1 :=
+    ⟨⌊w.re - 1⌋₊, Nat.lt_floor_add_one _, Nat.floor_le hwre0⟩
+  have hnR : (n : ℝ) ≤ R := by
+    have h := Complex.abs_re_le_norm w
+    linarith [hn2, hR, le_abs_self w.re]
+  set w' : ℂ := w - (n : ℂ) with hw'def
+  have hre' : w'.re = w.re - (n : ℝ) := by
+    rw [hw'def]
+    simp
+  have hre'1 : 1 ≤ w'.re := by rw [hre']; linarith [hn2]
+  have hre'2 : w'.re ≤ 2 := by rw [hre']; linarith [hn1]
+  have hshift : Complex.Gamma w =
+      Complex.Gamma w' * ∏ k ∈ Finset.range n, (w' + (k : ℂ)) := by
+    have h : ∀ m : ℕ, Complex.Gamma (w' + (m : ℂ)) =
+        Complex.Gamma w' * ∏ k ∈ Finset.range m, (w' + (k : ℂ)) := by
+      intro m
+      induction m with
+      | zero => simp
+      | succ m ih =>
+        have hne : w' + (m : ℂ) ≠ 0 := by
+          intro h0
+          have hre : w'.re + (m : ℝ) = 0 := by
+            have hcon := congrArg Complex.re h0
+            simpa using hcon
+          have hm0 : (0 : ℝ) ≤ (m : ℝ) := Nat.cast_nonneg m
+          linarith [hre'1]
+        rw [Finset.prod_range_succ,
+          show w' + ((m + 1 : ℕ) : ℂ) = (w' + (m : ℂ)) + 1 by push_cast; ring,
+          Complex.Gamma_add_one _ hne, ih]
+        ring
+    have hw'eq : w' + (n : ℂ) = w := by rw [hw'def]; ring
+    rw [← hw'eq]
+    exact h n
+  rw [hshift, norm_mul]
+  have hG' : ‖Complex.Gamma w'‖ ≤ 2 := gamma_norm_le_two_of_re hre'1 hre'2
+  have hprod : ‖∏ k ∈ Finset.range n, (w' + (k : ℂ))‖ ≤ (3 * R) ^ n := by
+    calc ‖∏ k ∈ Finset.range n, (w' + (k : ℂ))‖
+        ≤ ∏ k ∈ Finset.range n, ‖w' + (k : ℂ)‖ := Finset.norm_prod_le _ _
+      _ ≤ ∏ _k ∈ Finset.range n, (3 * R) := by
+          apply Finset.prod_le_prod₀ (fun k _ => norm_nonneg _)
+          intro k hk
+          have hkR : (k : ℝ) ≤ R := by
+            have hkm : k < n := Finset.mem_range.mp hk
+            have hkle : (k : ℝ) ≤ (n : ℝ) := by exact_mod_cast hkm.le
+            linarith [hnR]
+          calc ‖w' + (k : ℂ)‖ ≤ ‖w'‖ + ‖(k : ℂ)‖ := norm_add_le _ _
+            _ ≤ (R + (n : ℝ)) + (k : ℝ) := by
+                apply add_le_add
+                · calc ‖w'‖ = ‖w - (n : ℂ)‖ := by rw [hw'def]
+                    _ ≤ ‖w‖ + ‖(n : ℂ)‖ := norm_sub_le _ _
+                    _ = ‖w‖ + (n : ℝ) := by rw [Complex.norm_natCast]
+                    _ ≤ R + (n : ℝ) := by linarith [hR]
+                · rw [Complex.norm_natCast]
+            _ ≤ 3 * R := by linarith [hnR, hkR]
+      _ = (3 * R) ^ n := by rw [Finset.prod_const, Finset.card_range]
+  calc ‖Complex.Gamma w'‖ * ‖∏ k ∈ Finset.range n, (w' + (k : ℂ))‖
+      ≤ 2 * (3 * R) ^ n := mul_le_mul hG' hprod (norm_nonneg _) (by norm_num)
+    _ = 2 * (3 * R) ^ (n : ℝ) := by rw [Real.rpow_natCast]
+    _ ≤ 2 * (3 * R) ^ (R : ℝ) := by
+        apply mul_le_mul_of_nonneg_left _ (by norm_num)
+        exact Real.rpow_le_rpow_of_exponent_le (by linarith : (1 : ℝ) ≤ 3 * R) hnR
 
-With `K = 3` the numerology works once the strip bound
-`‖completed‖ ≤ N²·π²/3` is in hand: on the circle, the FE-reflected
-part contributes at most `N^{2T+5/2}` (from `N^{1/2 - Re z}` with
-`Re z ≥ -2T-2`), so `log M ≤ (2T + 5/2) * log N + log (π²/3) ≤
-3 * T * log (N * T)` for `T ≥ 2` (using `log N ≤ log (N*T)` and
-`1 ≤ T * log (N*T)`). -/
+/-- (N3) The gamma factor is bounded for `Re s ≥ 2` by the shift bound:
+`‖gammaFactor χ s‖ ≤ 2 * (3*(T+4))^(T+4)`. -/
+theorem gammaFactor_norm_le_of_two_le_re (χ : DirichletCharacter ℂ N)
+    {s : ℂ} (hs : 2 ≤ s.re) {T : ℝ} (hT : 2 ≤ T) (hsT : ‖s‖ ≤ 2 * T + 7) :
+    ‖DirichletCharacter.gammaFactor χ s‖ ≤ 2 * (3 * (T + 4)) ^ (T + 4 : ℝ) := by
+  have hT4 : (1 : ℝ) ≤ T + 4 := by linarith
+  rcases χ.even_or_odd with hχe | hχo
+  · rw [hχe.gammaFactor_def, Complex.Gammaℝ_def, norm_mul]
+    have h1 : ‖(Real.pi : ℂ) ^ (-s / 2)‖ ≤ 1 := by
+      rw [Complex.norm_cpow_eq_rpow_re_of_pos Real.pi_pos]
+      have hre : (-s / 2).re ≤ 0 := by
+        simp only [Complex.neg_re, Complex.div_ofNat_re]
+        linarith [hs]
+      exact Real.rpow_le_one_of_one_le_of_nonpos (by linarith [Real.pi_gt_three]) hre
+    have h2 : ‖Complex.Gamma (s / 2)‖ ≤ 2 * (3 * (T + 4)) ^ (T + 4 : ℝ) := by
+      apply gamma_norm_le_of_one_le_re _ _ _
+      · simp only [Complex.div_ofNat_re]
+        linarith [hs]
+      · calc ‖s / 2‖ = ‖s‖ / 2 := by rw [norm_div, Complex.norm_two]
+          _ ≤ (2 * T + 7) / 2 :=
+              div_le_div_of_nonneg_right hsT (by norm_num)
+          _ ≤ T + 4 := by linarith
+      · exact hT4
+    calc ‖(Real.pi : ℂ) ^ (-s / 2)‖ * ‖Complex.Gamma (s / 2)‖
+        ≤ 1 * (2 * (3 * (T + 4)) ^ (T + 4 : ℝ)) :=
+          mul_le_mul h1 h2 (norm_nonneg _) zero_le_one
+      _ = 2 * (3 * (T + 4)) ^ (T + 4 : ℝ) := one_mul _
+  · rw [hχo.gammaFactor_def, Complex.Gammaℝ_def, norm_mul]
+    have h1 : ‖(Real.pi : ℂ) ^ (-(s + 1) / 2)‖ ≤ 1 := by
+      rw [Complex.norm_cpow_eq_rpow_re_of_pos Real.pi_pos]
+      have hre : (-(s + 1) / 2).re ≤ 0 := by
+        simp only [Complex.neg_re, Complex.add_re, Complex.one_re, Complex.div_ofNat_re]
+        linarith [hs]
+      exact Real.rpow_le_one_of_one_le_of_nonpos (by linarith [Real.pi_gt_three]) hre
+    have h2 : ‖Complex.Gamma ((s + 1) / 2)‖ ≤ 2 * (3 * (T + 4)) ^ (T + 4 : ℝ) := by
+      apply gamma_norm_le_of_one_le_re _ _ _
+      · simp only [Complex.add_re, Complex.one_re, Complex.div_ofNat_re]
+        linarith [hs]
+      · calc ‖(s + 1) / 2‖ = ‖s + 1‖ / 2 := by rw [norm_div, Complex.norm_two]
+          _ ≤ (‖s‖ + 1) / 2 := by
+              apply div_le_div_of_nonneg_right _ (by norm_num : (0 : ℝ) ≤ 2)
+              calc ‖s + 1‖ ≤ ‖s‖ + ‖(1 : ℂ)‖ := norm_add_le _ _
+                _ = ‖s‖ + 1 := by rw [norm_one]
+          _ ≤ T + 4 := by linarith [hsT]
+      · exact hT4
+    calc ‖(Real.pi : ℂ) ^ (-(s + 1) / 2)‖ * ‖Complex.Gamma ((s + 1) / 2)‖
+        ≤ 1 * (2 * (3 * (T + 4)) ^ (T + 4 : ℝ)) :=
+          mul_le_mul h1 h2 (norm_nonneg _) zero_le_one
+      _ = 2 * (3 * (T + 4)) ^ (T + 4 : ℝ) := one_mul _
+
+/-- (N3) The completed function for `Re w ≥ 2` (and `‖w‖ ≤ 2T+7`), as a
+whole: `‖completed χ w‖ ≤ (π²/6) · 2·(3(T+4))^(T+4)`, from the
+Dirichlet-series bound for `L` and the gamma-shift bound for `γ`. -/
+theorem completedLFunction_norm_le_of_two_le_re (χ : DirichletCharacter ℂ N)
+    {w : ℂ} (hw : 2 ≤ w.re) {T : ℝ} (hT : 2 ≤ T)
+    (hwT : ‖w‖ ≤ 2 * T + 7) :
+    ‖DirichletCharacter.completedLFunction χ w‖ ≤
+      (Real.pi ^ 2 / 6) * (2 * (3 * (T + 4)) ^ (T + 4 : ℝ)) := by
+  have hwne : w ≠ 0 := by
+    intro h
+    have h0 : w.re = 0 := by rw [h]; simp
+    linarith [hw]
+  have hγne : DirichletCharacter.gammaFactor χ w ≠ 0 := by
+    rcases χ.even_or_odd with hχe | hχo
+    · rw [hχe.gammaFactor_def]
+      exact Complex.Gammaℝ_ne_zero_of_re_pos (by linarith [hw])
+    · rw [hχo.gammaFactor_def]
+      exact Complex.Gammaℝ_ne_zero_of_re_pos (by
+        simp only [Complex.add_re, Complex.one_re]; linarith [hw])
+  rw [completedLFunction_eq_mul_gammaFactor χ (Or.inl hwne) hγne, norm_mul]
+  exact mul_le_mul (LFunction_norm_le_of_two_le_re χ hw)
+    (gammaFactor_norm_le_of_two_le_re χ hw hT hwT) (norm_nonneg _)
+    (by positivity)
+
+/-- (N3) The circle bound, PROVED (Dec 9, 2026; see `research/N-TRACE.md`).
+Three cases on the circle `|z - 2| = 2T + 4`, each assembled to
+`exp (30 * T * log (N*T))` (so `K = 30`):
+
+* `-1 ≤ Re z ≤ 2`: the strip bound `completedLFunction_norm_le_strip`
+  (Phragmén–Lindelöf from the two boundary bounds +
+  `completedLFunction_isBigO_strip`).
+* `Re z < -1`: functional-equation reflection
+  (`completedLFunction_one_sub`), contributing `N^{2T+5/2}` from
+  `N^{1/2 - Re z}` plus the root-number bound `‖rootNumber χ‖ ≤ √N`,
+  times the `Re > 2` bound for `completed χ⁻¹ (1 - z)`.
+* `Re z > 2`: the completed function as a whole, `L · γ`, with the
+  Dirichlet-series bound for `L` and the gamma-shift bound for `γ`
+  (`gamma_norm_le_of_one_le_re`); never factorwise on the circle
+  (the factorwise gamma bound is FALSE — see
+  `research/GAMMA-BOUNDS-AUDIT.md`).
+
+The audit's `K = 3` numerology only counted the FE-reflected part
+against the strip bound and did not cover the `Re z > 2` part with the
+crude gamma-shift bound, whose `(T+4)·log(3T+12)` term needs the larger
+constant. `K` is existentially quantified and the final `C` in
+`zeroCount_bound_of_circleBound` absorbs it, so `K = 30` is fine. -/
 theorem circle_bound (χ : DirichletCharacter ℂ N) (hχ : χ ≠ 1)
     (hprim : DirichletCharacter.IsPrimitive χ) :
     ∃ K : ℝ, 0 ≤ K ∧ ∀ T : ℝ, 2 ≤ T →
       ∀ z ∈ Metric.sphere (2 : ℂ) (2 * T + 4),
         ‖DirichletCharacter.completedLFunction χ z‖ ≤
           Real.exp (K * T * Real.log (N * T)) := by
-  sorry
+  by_cases hN1 : N = 1
+  · exact absurd (DirichletCharacter.level_one' χ hN1) hχ
+  · have hNge2 : 2 ≤ N := by
+      have h1 : 1 ≤ N := Nat.one_le_iff_ne_zero.mpr (NeZero.ne N)
+      omega
+    refine ⟨30, by norm_num, ?_⟩
+    intro T hT z hz
+    have hN2 : (2 : ℝ) ≤ N := by exact_mod_cast hNge2
+    have hNpos : (0 : ℝ) < (N : ℝ) := by linarith
+    have hNge : (1 : ℝ) ≤ (N : ℝ) := by linarith
+    have hT0 : (0 : ℝ) < T := by linarith
+    have hT4pos : (0 : ℝ) < T + 4 := by linarith
+    have hNT : (4 : ℝ) ≤ (N : ℝ) * T := by
+      calc (4 : ℝ) = 2 * 2 := by norm_num
+        _ ≤ (N : ℝ) * T := mul_le_mul hN2 hT (by norm_num) (by linarith)
+    have hlogNT0 : (0 : ℝ) ≤ Real.log ((N : ℝ) * T) := Real.log_nonneg (by linarith)
+    have hlogNT1 : (1 : ℝ) ≤ Real.log ((N : ℝ) * T) := by
+      have hlog4 : (1 : ℝ) < Real.log 4 := by
+        have h := Real.log_two_gt_d9
+        have h4 : Real.log 4 = 2 * Real.log 2 := by
+          rw [show (4 : ℝ) = 2 ^ 2 by norm_num, Real.log_pow]
+          norm_num
+        linarith
+      have hle : Real.log 4 ≤ Real.log ((N : ℝ) * T) :=
+        Real.log_le_log (by norm_num) hNT
+      linarith
+    have hTlog : (1 : ℝ) ≤ T * Real.log ((N : ℝ) * T) := by
+      calc (1 : ℝ) ≤ 2 * 1 := by norm_num
+        _ ≤ T * Real.log ((N : ℝ) * T) :=
+            mul_le_mul hT hlogNT1 (by norm_num) (by linarith)
+    have hlogN : Real.log (N : ℝ) ≤ Real.log ((N : ℝ) * T) :=
+      Real.log_le_log hNpos (le_mul_of_one_le_right hNpos.le (by linarith : (1 : ℝ) ≤ T))
+    have hlogT : Real.log T ≤ Real.log ((N : ℝ) * T) :=
+      Real.log_le_log hT0 (le_mul_of_one_le_left hT0.le hNge)
+    have hpi2 : Real.pi ^ 2 < 16 := by
+      have h := mul_pos (sub_pos.mpr Real.pi_lt_four)
+        (show (0 : ℝ) < Real.pi + 4 by linarith [Real.pi_pos])
+      nlinarith [h]
+    have hlogpi6 : Real.log (Real.pi ^ 2 / 6) ≤ 1 := by
+      have h1 : Real.pi ^ 2 / 6 < Real.exp 1 := by
+        have he : (2.7182818283 : ℝ) < Real.exp 1 := Real.exp_one_gt_d9
+        linarith [hpi2, he]
+      have h2 : Real.log (Real.pi ^ 2 / 6) < 1 := by
+        have hlt := Real.log_lt_log (by positivity : (0 : ℝ) < Real.pi ^ 2 / 6) h1
+        rwa [Real.log_exp] at hlt
+      exact h2.le
+    have hlogpi3 : Real.log (Real.pi ^ 2 / 3) ≤ 2 := by
+      have hee : (7.38 : ℝ) < Real.exp 1 * Real.exp 1 := by
+        have h := pow_lt_pow_left₀ Real.exp_one_gt_d9
+          (by norm_num : (0 : ℝ) ≤ 2.7182818283) (show (2 : ℕ) ≠ 0 by norm_num)
+        rw [pow_two] at h
+        have hval : (7.38 : ℝ) < 2.7182818283 * 2.7182818283 := by norm_num
+        linarith
+      have h1 : Real.pi ^ 2 / 3 < Real.exp 2 := by
+        rw [show (2 : ℝ) = 1 + 1 by norm_num, Real.exp_add]
+        linarith [hpi2, hee]
+      have h2 : Real.log (Real.pi ^ 2 / 3) < 2 := by
+        have hlt := Real.log_lt_log (by positivity : (0 : ℝ) < Real.pi ^ 2 / 3) h1
+        rwa [Real.log_exp] at hlt
+      exact h2.le
+    have hlog2le : Real.log 2 ≤ 1 :=
+      (Real.log_two_lt_d9.trans (by norm_num)).le
+    have hlog15 : Real.log 15 ≤ 3 := by
+      have h1 : Real.log 15 ≤ Real.log 16 :=
+        Real.log_le_log (by norm_num) (by norm_num)
+      have h2 : Real.log 16 = 4 * Real.log 2 := by
+        rw [show (16 : ℝ) = 2 ^ 4 by norm_num, Real.log_pow]
+        norm_num
+      have h3 := Real.log_two_lt_d9
+      linarith [h1, h2, h3]
+    have hC12 : (T + 4) * Real.log (3 * (T + 4)) ≤ 12 * (T * Real.log ((N : ℝ) * T)) := by
+      have hle : Real.log (3 * (T + 4)) ≤ Real.log 15 + Real.log ((N : ℝ) * T) := by
+        have h1 : (3 : ℝ) * (T + 4) ≤ 15 * T := by linarith [hT]
+        have h2 : Real.log (3 * (T + 4)) ≤ Real.log (15 * T) :=
+          Real.log_le_log (by positivity) h1
+        have h3 : Real.log (15 * T) = Real.log 15 + Real.log T :=
+          Real.log_mul (by norm_num) (by linarith : T ≠ 0)
+        rw [h3] at h2
+        exact h2.trans (add_le_add_right hlogT _)
+      have h4 : (T + 4) * Real.log (3 * (T + 4)) ≤
+          (T + 4) * (Real.log 15 + Real.log ((N : ℝ) * T)) :=
+        mul_le_mul_of_nonneg_left hle (by linarith)
+      have h5 : (T + 4) * Real.log 15 ≤ 9 * (T * Real.log ((N : ℝ) * T)) := by
+        calc (T + 4) * Real.log 15 ≤ (3 * T) * 3 :=
+              mul_le_mul (by linarith : T + 4 ≤ 3 * T) hlog15
+                (Real.log_nonneg (by norm_num : (1 : ℝ) ≤ 15))
+                (by linarith : (0 : ℝ) ≤ 3 * T)
+          _ = 9 * T := by ring
+          _ ≤ 9 * (T * Real.log ((N : ℝ) * T)) := by
+              apply mul_le_mul_of_nonneg_left _ (by norm_num : (0 : ℝ) ≤ 9)
+              calc T = T * 1 := (mul_one T).symm
+                _ ≤ T * Real.log ((N : ℝ) * T) :=
+                    mul_le_mul_of_nonneg_left hlogNT1 (by linarith)
+      have h6 : (T + 4) * Real.log ((N : ℝ) * T) ≤ 3 * (T * Real.log ((N : ℝ) * T)) := by
+        calc (T + 4) * Real.log ((N : ℝ) * T) ≤ (3 * T) * Real.log ((N : ℝ) * T) :=
+              mul_le_mul_of_nonneg_right (by linarith : T + 4 ≤ 3 * T) hlogNT0
+          _ = 3 * (T * Real.log ((N : ℝ) * T)) := by ring
+      calc (T + 4) * Real.log (3 * (T + 4))
+          ≤ (T + 4) * (Real.log 15 + Real.log ((N : ℝ) * T)) := h4
+        _ = (T + 4) * Real.log 15 + (T + 4) * Real.log ((N : ℝ) * T) := by ring
+        _ ≤ 9 * (T * Real.log ((N : ℝ) * T)) + 3 * (T * Real.log ((N : ℝ) * T)) :=
+            add_le_add h5 h6
+        _ = 12 * (T * Real.log ((N : ℝ) * T)) := by ring
+    have toExp : ∀ M : ℝ, 0 < M → Real.log M ≤ 30 * T * Real.log ((N : ℝ) * T) →
+        ‖DirichletCharacter.completedLFunction χ z‖ ≤ M →
+        ‖DirichletCharacter.completedLFunction χ z‖ ≤
+          Real.exp (30 * T * Real.log ((N : ℝ) * T)) := by
+      intro M hMpos hlog hle
+      calc ‖DirichletCharacter.completedLFunction χ z‖ ≤ M := hle
+        _ = Real.exp (Real.log M) := (Real.exp_log hMpos).symm
+        _ ≤ Real.exp (30 * T * Real.log ((N : ℝ) * T)) := Real.exp_le_exp.mpr hlog
+    rw [Metric.mem_sphere, dist_eq_norm] at hz
+    have hzre_lo : -(2 * T + 2) ≤ z.re := by
+      have h := Complex.abs_re_le_norm (z - 2)
+      rw [hz] at h
+      have h2 : ((2 : ℂ)).re = 2 := by simp
+      simp only [Complex.sub_re, h2] at h
+      rw [abs_le] at h
+      linarith [h.1]
+    have hznorm : ‖z‖ ≤ 2 * T + 6 := by
+      calc ‖z‖ = ‖(z - 2) + 2‖ := by rw [sub_add_cancel]
+        _ ≤ ‖z - 2‖ + ‖(2 : ℂ)‖ := norm_add_le _ _
+        _ = 2 * T + 6 := by rw [hz, Complex.norm_two]; ring
+    have h1z : ‖1 - z‖ ≤ 2 * T + 7 := by
+      calc ‖1 - z‖ ≤ ‖(1 : ℂ)‖ + ‖z‖ := norm_sub_le _ _
+        _ = 1 + ‖z‖ := by rw [norm_one]
+        _ ≤ 1 + (2 * T + 6) := by linarith [hznorm]
+        _ = 2 * T + 7 := by ring
+    rcases lt_or_ge z.re (-1) with hlt | hge
+    · -- Case B: FE reflection (Re z < -1)
+      have h1zre : 2 ≤ (1 - z).re := by
+        simp only [Complex.sub_re, Complex.one_re]
+        linarith [hlt]
+      have hFE := hprim.completedLFunction_one_sub (1 - z)
+      rw [sub_sub_cancel] at hFE
+      have hNpow : ‖(N : ℂ) ^ ((1 - z) - 1 / 2)‖ ≤ (N : ℝ) ^ (2 * T + 5 / 2 : ℝ) := by
+        rw [← Complex.ofReal_natCast, Complex.norm_cpow_eq_rpow_re_of_pos hNpos]
+        have hre : ((1 - z) - 1 / 2).re = 1 / 2 - z.re := by
+          simp only [Complex.sub_re, Complex.one_re, Complex.div_ofNat_re]
+          ring
+        rw [hre]
+        exact Real.rpow_le_rpow_of_exponent_le hNge (by linarith [hzre_lo])
+      have hW : ‖DirichletCharacter.rootNumber χ‖ ≤ Real.sqrt (N : ℝ) :=
+        rootNumber_norm_le χ
+      have hC := completedLFunction_norm_le_of_two_le_re χ⁻¹ h1zre hT h1z
+      have hprod : ‖DirichletCharacter.completedLFunction χ z‖ ≤
+          (N : ℝ) ^ (2 * T + 5 / 2 : ℝ) * Real.sqrt (N : ℝ) *
+            ((Real.pi ^ 2 / 6) * (2 * (3 * (T + 4)) ^ (T + 4 : ℝ))) := by
+        rw [hFE, norm_mul, norm_mul]
+        exact mul_le_mul (mul_le_mul hNpow hW (norm_nonneg _) (by positivity)) hC
+          (norm_nonneg _) (by positivity)
+      apply toExp _ _ _ hprod
+      · positivity
+      · rw [Real.log_mul (by positivity) (by positivity),
+          Real.log_mul (by positivity) (by positivity),
+          Real.log_mul (by norm_num) (by positivity),
+          Real.log_mul (by positivity) (by positivity),
+          Real.log_rpow hNpos, Real.log_rpow (by positivity : (0 : ℝ) < 3 * (T + 4)),
+          Real.log_sqrt hNpos.le]
+        have h2 : (2 * T + 3) * Real.log (N : ℝ) ≤ 7 * (T * Real.log ((N : ℝ) * T)) := by
+          calc (2 * T + 3) * Real.log (N : ℝ)
+              ≤ (2 * T + 3) * Real.log ((N : ℝ) * T) :=
+                mul_le_mul_of_nonneg_left hlogN (by linarith : (0 : ℝ) ≤ 2 * T + 3)
+            _ ≤ (7 / 2 * T) * Real.log ((N : ℝ) * T) :=
+                mul_le_mul_of_nonneg_right (by linarith : 2 * T + 3 ≤ 7 / 2 * T) hlogNT0
+            _ = 7 / 2 * (T * Real.log ((N : ℝ) * T)) := by ring
+            _ ≤ 7 * (T * Real.log ((N : ℝ) * T)) := by
+                apply mul_le_mul_of_nonneg_right (by norm_num : (7 / 2 : ℝ) ≤ 7)
+                  (mul_nonneg (by linarith) hlogNT0)
+        have h1 : Real.log (Real.pi ^ 2 / 6) ≤ 1 * (T * Real.log ((N : ℝ) * T)) := by
+          calc Real.log (Real.pi ^ 2 / 6) ≤ 1 := hlogpi6
+            _ = 1 * 1 := (mul_one 1).symm
+            _ ≤ 1 * (T * Real.log ((N : ℝ) * T)) :=
+                mul_le_mul_of_nonneg_left hTlog zero_le_one
+        have h2' : Real.log 2 ≤ 1 * (T * Real.log ((N : ℝ) * T)) := by
+          calc Real.log 2 ≤ 1 := hlog2le
+            _ = 1 * 1 := (mul_one 1).symm
+            _ ≤ 1 * (T * Real.log ((N : ℝ) * T)) :=
+                mul_le_mul_of_nonneg_left hTlog zero_le_one
+        have h3 : (2 * T + 5 / 2) * Real.log (N : ℝ) + Real.log (N : ℝ) / 2 =
+            (2 * T + 3) * Real.log (N : ℝ) := by ring
+        calc (2 * T + 5 / 2) * Real.log (N : ℝ) + Real.log (N : ℝ) / 2 +
+              (Real.log (Real.pi ^ 2 / 6) + (Real.log 2 + (T + 4) * Real.log (3 * (T + 4))))
+            = (2 * T + 3) * Real.log (N : ℝ) + Real.log (Real.pi ^ 2 / 6) +
+              (Real.log 2 + (T + 4) * Real.log (3 * (T + 4))) := by rw [h3]; ring
+          _ ≤ 7 * (T * Real.log ((N : ℝ) * T)) + 1 * (T * Real.log ((N : ℝ) * T)) +
+              (1 * (T * Real.log ((N : ℝ) * T)) + 12 * (T * Real.log ((N : ℝ) * T))) :=
+              add_le_add (add_le_add h2 h1) (add_le_add h2' hC12)
+          _ = 21 * (T * Real.log ((N : ℝ) * T)) := by ring
+          _ ≤ 30 * (T * Real.log ((N : ℝ) * T)) := by
+              exact mul_le_mul_of_nonneg_right (by norm_num : (21 : ℝ) ≤ 30)
+                (mul_nonneg (by linarith) hlogNT0)
+          _ = 30 * T * Real.log ((N : ℝ) * T) := by ring
+    · rcases le_or_gt z.re 2 with hle | hgt
+      · -- Case A: strip
+        have hstrip := completedLFunction_norm_le_strip χ hχ hprim hge hle
+        apply toExp _ _ _ hstrip
+        · positivity
+        · rw [Real.log_mul (by positivity : ((N : ℝ) ^ 2) ≠ 0)
+              (by positivity : (Real.pi ^ 2 / 3) ≠ 0), Real.log_pow]
+          push_cast
+          have h1 : (2 : ℝ) * Real.log (N : ℝ) ≤ 2 * (T * Real.log ((N : ℝ) * T)) := by
+            apply mul_le_mul_of_nonneg_left _ (by norm_num : (0 : ℝ) ≤ 2)
+            calc Real.log (N : ℝ) ≤ Real.log ((N : ℝ) * T) := hlogN
+              _ = 1 * Real.log ((N : ℝ) * T) := (one_mul _).symm
+              _ ≤ T * Real.log ((N : ℝ) * T) :=
+                  mul_le_mul_of_nonneg_right (by linarith : (1 : ℝ) ≤ T) hlogNT0
+          have h2 : Real.log (Real.pi ^ 2 / 3) ≤ 2 * (T * Real.log ((N : ℝ) * T)) := by
+            calc Real.log (Real.pi ^ 2 / 3) ≤ 2 := hlogpi3
+              _ = 2 * 1 := (mul_one 2).symm
+              _ ≤ 2 * (T * Real.log ((N : ℝ) * T)) :=
+                  mul_le_mul_of_nonneg_left hTlog (by norm_num)
+          calc (2 : ℝ) * Real.log (N : ℝ) + Real.log (Real.pi ^ 2 / 3)
+              ≤ 2 * (T * Real.log ((N : ℝ) * T)) + 2 * (T * Real.log ((N : ℝ) * T)) :=
+                add_le_add h1 h2
+            _ = 4 * (T * Real.log ((N : ℝ) * T)) := by ring
+            _ ≤ 30 * (T * Real.log ((N : ℝ) * T)) := by
+                exact mul_le_mul_of_nonneg_right (by norm_num : (4 : ℝ) ≤ 30)
+                  (mul_nonneg (by linarith) hlogNT0)
+            _ = 30 * T * Real.log ((N : ℝ) * T) := by ring
+      · -- Case C: Re z > 2, direct bound
+        have hC := completedLFunction_norm_le_of_two_le_re χ (le_of_lt hgt) hT
+          (by linarith [hznorm] : ‖z‖ ≤ 2 * T + 7)
+        apply toExp _ _ _ hC
+        · positivity
+        · rw [Real.log_mul (by positivity) (by positivity),
+            Real.log_mul (by norm_num) (by positivity),
+            Real.log_rpow (by positivity : (0 : ℝ) < 3 * (T + 4))]
+          have h1 : Real.log (Real.pi ^ 2 / 6) ≤ 1 * (T * Real.log ((N : ℝ) * T)) := by
+            calc Real.log (Real.pi ^ 2 / 6) ≤ 1 := hlogpi6
+              _ = 1 * 1 := (mul_one 1).symm
+              _ ≤ 1 * (T * Real.log ((N : ℝ) * T)) :=
+                  mul_le_mul_of_nonneg_left hTlog zero_le_one
+          have h2 : Real.log 2 ≤ 1 * (T * Real.log ((N : ℝ) * T)) := by
+            calc Real.log 2 ≤ 1 := hlog2le
+              _ = 1 * 1 := (mul_one 1).symm
+              _ ≤ 1 * (T * Real.log ((N : ℝ) * T)) :=
+                  mul_le_mul_of_nonneg_left hTlog zero_le_one
+          calc Real.log (Real.pi ^ 2 / 6) +
+                (Real.log 2 + (T + 4) * Real.log (3 * (T + 4)))
+              ≤ 1 * (T * Real.log ((N : ℝ) * T)) +
+                (1 * (T * Real.log ((N : ℝ) * T)) + 12 * (T * Real.log ((N : ℝ) * T))) :=
+                add_le_add h1 (add_le_add h2 hC12)
+            _ = 14 * (T * Real.log ((N : ℝ) * T)) := by ring
+            _ ≤ 30 * (T * Real.log ((N : ℝ) * T)) := by
+                exact mul_le_mul_of_nonneg_right (by norm_num : (14 : ℝ) ≤ 30)
+                  (mul_nonneg (by linarith) hlogNT0)
+            _ = 30 * T * Real.log ((N : ℝ) * T) := by ring
 
 /-- (N4) Jensen assembly, conditional only on a circle bound: with
 `r = T+2`, `R = 2T+4` (so `R/r = 2`, `log (R/r) = log 2`), centre `2`,
@@ -734,10 +1204,10 @@ theorem zeroCount_bound_of_circleBound (χ : DirichletCharacter ℂ N) (hχ : χ
     _ = ((K + |Real.log ‖DirichletCharacter.completedLFunction χ 2‖|) / Real.log 2) *
           T * Real.log ((N : ℝ) * T) := by ring
 
-/-- (N) Zero counting for primitive nontrivial `χ`, modulo `circle_bound`.
-This is the file's end point: its proof is two lines, and its only
-dependence on a `sorry` is through `circle_bound`. It is therefore
-BLOCKED, not proved. After the `Spec` swap (see the file header),
+/-- (N) Zero counting for primitive nontrivial `χ`.
+This is the file's end point: its proof is two lines, and it is now
+unconditional — `circle_bound` is proved, so no `sorry` is involved.
+After the `Spec` swap (see the file header),
 `zeroCountN` is `Spec.zeroCount` and this is `Spec.zeroCount_bound`
 for primitive χ ≠ 1. -/
 theorem zeroCount_bound_nonprincipal (χ : DirichletCharacter ℂ N) (hχ : χ ≠ 1)
