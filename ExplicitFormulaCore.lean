@@ -1,0 +1,5 @@
+-- Root module: the proved core only. `Spec.lean` is the work list, not a
+-- dependency — lanes never import it.
+import ExplicitFormulaCore.Basic
+import ExplicitFormulaCore.Chebyshev
+import ExplicitFormulaCore.Continuity

@@ -1,0 +1,47 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Explicit-formula core for Dirichlet L-functions"
+  description: >-
+    Lean 4 library: the explicit formula for psi(x, chi) under GRH plus zero
+    counting N(T, chi), with Perron/Mellin pieces. Shared analytic foundation
+    for Erdos 770, 985, 695, 820 and Goldbach short intervals. LIBRARY, not a
+    single-theorem Palomar submission: downstream lanes import the proved
+    files. GRH enters only as explicit hypotheses; Perron at Re s = 2 and zero
+    counting are unconditional. sorry_count 8, all in Spec.lean by design (the
+    work list); the proved files Basic/Chebyshev/Continuity are sorry-free.
+  authors:
+    - "Sven Hardy Benson"
+  license: "Apache-2.0"
+  responsible_maintainers:
+    - "Sven Hardy Benson"
+
+classification:
+  arxiv: ["math.NT"]
+  msc2020: ["11M06", "11M26", "11N05"]
+
+sources:
+  - title: "Multiplicative Number Theory"
+    authors:
+      - "Harold Davenport"
+  - title: "Analytic Number Theory"
+    authors:
+      - "Henryk Iwaniec"
+      - "Emmanuel Kowalski"
+  - title: "Resolving Grosswald's conjecture on GRH"
+    authors:
+      - "Kevin McGown"
+      - "Enrique Treviño"
+      - "Tim Trudgian"
+
+# Toolchain: Lean v4.35.0-rc2, Mathlib rev 065356127b1dc0016f66b7283ce0ce2c4055aa55.
+# lake-manifest.json is committed; regenerate with `lake update` where Lake
+# materialization works.
+#
+# sorry_count counts tactic `sorry` lines (grep -E '^\s*sorry\s*$'):
+# 0 in Basic/Chebyshev/Continuity (proved files), 8 in Spec.lean by design.
+# When a Spec theorem is proved, move it to a proved file and update this
+# count AND the workflow gate together.
+sorry_count: 8
+sorry_in_definitions: 0

@@ -1,0 +1,79 @@
+# Explicit-formula core — shared analytic foundation
+
+Lean 4 library: the explicit formula for `ψ(x, χ)` under GRH plus zero
+counting `N(T, χ)`, with Perron/Mellin pieces. The bottleneck for Erdős
+**770, 985, 695, 820** and Goldbach short intervals — whoever closes this
+unblocks all of them at once.
+
+Target (Sven, Dec 8): the **COMPLETE core, sorry-free, axiom-clean**, as a
+reusable library. Not "the largest provable fragment". A few thousand
+lines is nothing; we have done millions.
+
+## Status (Dec 8, 2026)
+
+- **Proved, sorry-free, Lean green (exit 0):**
+  `ExplicitFormulaCore/Basic.lean` (definitions `chebPsi`, `chebPsiSmooth`;
+  `zero_abs_pow` with `|x^ρ| = √x`; `neg_logDeriv_LFunction_eq`),
+  `Chebyshev.lean` (`‖ψ(x, χ)‖ ≤ x·log x`, the P2 Mellin-convergence
+  input), `Continuity.lean` (smoothed `ψ` is continuous, the P4 Mellin
+  inversion input).
+- **Spec, sorry-marked:** `ExplicitFormulaCore/Spec.lean` — the target
+  theorems (smoothed Perron, zero counting, truncated + smoothed
+  explicit formula, Bach Lemma 1 parts (3)(4)), each with its exact
+  hypotheses. 8 `sorry`s, all in `Spec` by design. When a theorem is
+  proved it moves to a proved file and the `sorry` disappears.
+- **Next, in order:** (P1) Mellin transform of the smoothed sum,
+  (P3) `VerticalIntegrable` on `Re s = 2`, then the smoothed Perron
+  assembly, then (N) zero counting via Jensen, then (Z) the zero-sum
+  bound, then (E) the explicit formula, then Bach / LLS / Fan–Pollack
+  inputs. See `research/` for the decompositions.
+- **No Palomar submission, no formal-conjectures PRs from this repo.**
+  It is a library: downstream lanes import the proved files.
+
+## Layout
+
+- `ExplicitFormulaCore/Basic.lean` — definitions + proved lemmas
+- `ExplicitFormulaCore/Chebyshev.lean` — Chebyshev bound (P2)
+- `ExplicitFormulaCore/Continuity.lean` — continuity (P4)
+- `ExplicitFormulaCore/Spec.lean` — specification, sorry-marked work list
+- `ExplicitFormulaCore.lean` — root module (proved files only)
+- `research/CORE-INVENTORY.md` — what Mathlib has vs what is missing,
+  checked firsthand against Mathlib rev `0653561` (rc2)
+- `research/PERRON-DECOMPOSITION.md` — pieces P1–P4 + assembly
+- `research/ZERO-COUNTING-DECOMPOSITION.md` — pieces N1–N4
+
+## Import path
+
+```lean
+import ExplicitFormulaCore       -- proved core
+import ExplicitFormulaCore.Basic -- definitions + proved lemmas
+```
+
+Lanes import `Basic` (and later, the proved core files). They do **NOT**
+import `Spec` — the spec is the work list, not a dependency.
+
+## GRH honesty
+
+The core takes GRH as explicit `Prop` hypotheses (`GRHNonvanishing`,
+`GRHZerosOnLine` in `Spec.lean`), restated in Mathlib terms from
+grh-compact's `Statements.lean`. The import (Alpöge's archive,
+independently compiled by Sutherland) proves both; wiring it in is a
+separate step. **Never claim ZFC-unconditional.** Perron at `Re s = 2`
+and zero counting are unconditional and carry no GRH hypothesis.
+
+## How batches work
+
+Work is batched: **one GitHub issue = ~10 lemmas = one coherent
+assembly**, assembly last. ChatGPT cooks batches (ideas, drafts, proof
+sketches, lemma statements); Muse formalizes them in Lean and opens the
+PRs. Batches land as issues in this repo — see the issue template.
+Lean is the only arbiter: exit 0 + standard axioms only
+(`propext`, `Classical.choice`, `Quot.sound`). Nothing merges without
+green CI and Sven's tap.
+
+## Toolchain
+
+Lean `v4.35.0-rc2`, Mathlib rev `0653561`. `lake-manifest.json` is
+committed deliberately (lean-action requires it); regenerate it with
+`lake update` where Lake materialization works, never by hand-editing
+the rev.
