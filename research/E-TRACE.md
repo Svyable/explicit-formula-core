@@ -944,3 +944,288 @@ as a real vector space — `Convex ℝ`; `Complex.digamma` displays as
 * Doc comment `/-! -/` must come AFTER all `import` lines (transplant bug:
   first `Digamma.lean` check failed with "invalid 'import' command, it must
   be used in the beginning of the file").
+
+## 11. Off-line bound (B): REDUCTION (3CORE-2 off-line burner, Dec 9, 2026)
+
+File: `ExplicitFormulaCore/LogDeriv.lean` (863 lines, NEW, uncommitted).
+Check: `lake env lean ExplicitFormulaCore/LogDeriv.lean` — **exit 0 in 16 s**
+(only the benign manifest warning). All 12 proved theorems `#print axioms`
+= `[propext, Classical.choice, Quot.sound]` only — no `sorryAx`.
+`grep sorry|admit|axiom` hits only the word "axioms" in the header comment
+and the `#print axioms` lines. `Spec.lean` and `ExplicitFormula.lean`
+untouched (`git status` shows only the new file + deleted scratch files).
+
+### 11.1 Verdict
+
+The full (B) is NOT proved. This is a **reduction**, delivered as a
+first-class result: 12 proved lemmas/theorems + the exact remaining
+blockers as Lean `def` Props + one proved conditional theorem that
+reduces (B) to a bound on `(ξ'/ξ)`. The full proof is a multi-session
+project; the two remaining blockers are (B1) and (B2) below.
+
+### 11.2 Dependency graph (established this session)
+
+```
+(B)  logDerivOffLineBound   (def Prop in LogDeriv.lean; exact §9.3 shape,
+                             with the two corrections in §11.3)
+  ⇐  logDeriv_offLine_of_completed_bound  (PROVED) + ξ-bound:
+       ‖(ξ'/ξ)(s)‖ ≤ (Cξ/ε)·(log(N(|s.im|+2)))²  for 1/2+ε ≤ Re s ≤ 2
+         [needs GRH for L(s) ≠ 0; gamma part (C1) absorbed since
+          log(N(|t|+2)) ≥ 1 ≥ ε]
+  ⇐  (B1) differentiatedPoissonJensen  (def Prop; BLOCKER)
+     + (D1) interval_zero_count_of_convexity  (PROVED, conditional on (B2))
+     + (C3) divisor_sum_le_of_sup_bound  (PROVED)
+     + circle_bound  (proved, K = 30, ZeroCounting.lean)
+     + (C4) LFunction_norm_ge_quarter_of_re_eq_two  (PROVED)
+  ⇐  (B2) LFunctionConvexityBound  (def Prop; BLOCKER — the deepest
+         remaining analytic input)
+```
+
+### 11.3 Corrections to the §9.3 statement as written
+
+1. `GRHZerosOnLine` in `Basic.lean` takes NO χ argument — it is a global
+   `Prop` (`∀ M [NeZero M] χ s, 0 < s.re → s.re < 1 → L χ s = 0 →
+   s.re = 1/2`); use `hGRH : GRHZerosOnLine`.
+2. `circle_bound` needs `hprim : DirichletCharacter.IsPrimitive χ`; the
+   (B) assembly will need primitivity discharged at the Spec wiring
+   (χ primitive there).
+
+### 11.4 What IS proved (all exit 0, standard axioms)
+
+* **(C4) `LFunction_norm_ge_quarter_of_re_eq_two`**: `∀ χ t,
+  1/4 ≤ ‖LFunction χ (2 + t·I)‖`. Dirichlet series at Re s = 2 is
+  1 + tail; tail ≤ ζ(2) − 5/4 = π²/6 − 5/4 ≤ 3/4 via `hasSum_zeta_two`
+  (root namespace) + `Summable.sum_add_tsum_nat_add 2` +
+  `Real.pi_lt_d2` (π < 3.15). Template copied from
+  `LFunction_norm_le_on_re_two` (`ZeroCounting.lean` ~line 340).
+* **(C3) `divisor_sum_le_of_sup_bound`**: for χ ≠ 1, M ≥ 1, sup ‖L χ‖ ≤ M
+  on sphere (2+it, 5/2) ⟹ `((∑ᶠ u, divisor (L χ) (closedBall (2+it) 2)
+  u : ℤ):ℝ) ≤ log(4M)/log(5/4)`, via
+  `AnalyticOnNhd.sum_divisor_le` (centre 2+it, r = 2, R = 5/2) + (C4).
+  Multiplicity-weighted, exactly as the differentiated-PJ zero sum
+  needs it.
+* **`digamma_norm_le_of_quarter_re`**: `∃ C ≥ 0, ∀ w, 1/4 ≤ w.re →
+  ‖digamma w‖ ≤ C·log(2+‖w‖)`, C = `2 * max Cd 0 + 8` where Cd is the
+  opaque constant from `digamma_bound`. Via `digamma_apply_add_nat`
+  (n = 2): ψ(w) = ψ(w+2) − w⁻¹ − (w+1)⁻¹; ‖w⁻¹‖ ≤ 4, ‖(w+1)⁻¹‖ ≤ 1;
+  log(2+‖w+2‖) ≤ 2·log(2+‖w‖); 5 ≤ 8·log(2+‖w‖) from
+  `Real.log_two_gt_d9`.
+* **`hasDerivAt_Gammaℝ`**: for 0 < w.re, `HasDerivAt Gammaℝ
+  (Gammaℝ w * (-(log π)/2 + digamma (w/2)/2)) w`. Gammaℝ w =
+  π^(−w/2)·Γ(w/2); π-factor via `Complex.cpow_def_of_ne_zero` +
+  `Complex.ofReal_log` rewrite to exp form, `HasDerivAt.cexp` +
+  linear-factor chain; Γ-factor via `Complex.differentiableAt_Gamma` +
+  `HasDerivAt.comp` + `digamma_def`/`logDeriv_apply`.
+* **`Gammaℝ_logDeriv_eq`**: `deriv Gammaℝ w / Gammaℝ w =
+  -(log π)/2 + digamma (w/2)/2` (via `.deriv` + `mul_div_cancel_left₀`,
+  `Gammaℝ_ne_zero_of_re_pos`).
+* **`gammaFactor_logDeriv_eq_of_even` / `..._of_odd`** (both
+  `omit [NeZero N] in`): gamma factor is `Gammaℝ s` (even) /
+  `Gammaℝ (s+1)` (odd); odd case via `deriv_comp` with
+  `deriv (fun u => u+1) s = 1` (by `simp`). Log-derivative =
+  `-(log π)/2 + digamma (s/2)/2` resp. `-(log π)/2 +
+  digamma ((s+1)/2)/2`.
+* **(C1) `gammaFactor_logDeriv_bound`**: for χ ≠ 1, `∃ C ≥ 0, ∀ s,
+  1/2 ≤ s.re → s.re ≤ 2 → ‖deriv (gammaFactor χ) s / gammaFactor χ s‖
+  ≤ C·log(N·(|s.im|+2))`, C = Cd+2. Uses N ≥ 2 from χ ≠ 1
+  (by_contra + interval_cases N + `Subsingleton.elim χ 1`), ‖s‖ ≤
+  2+|s.im|, log(N(|t|+2)) ≥ log π (via `Real.pi_lt_four`), and the
+  digamma shift at w = s/2 or (s+1)/2.
+* **(C2) `logDeriv_LFunction_eq_logDeriv_completed_sub_gamma`**: for
+  χ ≠ 1, 1/2 ≤ s.re, L χ s ≠ 0: `deriv L s / L s = deriv ξ s / ξ s −
+  deriv γ s / γ s`. Via `completedLFunction_eq_mul_gammaFactor`
+  eventually near s (ball radius 1/4, `Metric.eventually_nhds_iff_ball`
+  after `show ∀ᶠ z in 𝓝 s, …` to unfold `EventuallyEq`),
+  `Filter.EventuallyEq.deriv_eq`, `deriv_mul`, then `field_simp` +
+  `ring`. Needs `open scoped Topology` for `𝓝`.
+* **`one_le_log_N_add_two`**: `1 ≤ log (N*(|t|+2))` for N ≥ 2
+  (`omit [NeZero N] in` — the instance is unused).
+* **(D1) `interval_zero_count_of_convexity`**: from (B2), `∃ K ≥ 0,
+  ((∑ᶠ u, divisor (L χ) (closedBall (2+it) 2) u : ℤ):ℝ) ≤
+  K * log(N*(|t|+2))`. Via (C3) with M = max 2 (C·(N(|t|+5))^A):
+  sphere points have Re ∈ [−1/2, 9/2] and |Im z| ≤ |t|+5/2
+  (`Complex.abs_re_le_norm`, `Complex.abs_im_le_norm`); Re ≤ 2 by
+  convexity (rpow monotone, `Real.rpow_le_rpow`, `Real.one_le_rpow`),
+  Re ≥ 2 by `LFunction_norm_le_of_two_le_re` (≤ π²/6 ≤ 2);
+  log(4M) ≤ [log(4(2+C)) + A·log(5/2) + A]·log(N(|t|+2)) using
+  N(|t|+5) ≤ (5/2)·N(|t|+2), log(N(|t|+2)) ≥ log 4 > 1,
+  `Real.log_rpow`, `Real.log_le_log`.
+* **`logDeriv_offLine_of_completed_bound`**: (B) for `L` follows from
+  the same-shaped uniform bound for `ξ`, under GRH (which gives
+  `L(s) ≠ 0` for Re s ≥ 1/2+ε: if L s = 0 and Re s < 1, GRH forces
+  Re s = 1/2, contradicting Re s ≥ 1/2+ε; if Re s ≥ 1,
+  `LFunction_ne_zero_of_one_le_re`) + (C1) + (C2), with
+  C₀ = Cξ + Cγ. The gamma `O(log)` term is absorbed into the
+  `(Cγ/ε)·log²` term via `log ≥ 1 ≥ ε`.
+
+### 11.5 Exact remaining blockers (Lean `def` Props in `LogDeriv.lean`)
+
+* **(B1) `differentiatedPoissonJensen`**: for analytic f on closedBall
+  c R, f c ≠ 0, z ∈ ball c R, f z ≠ 0:
+  `deriv f z / f z = (1/(2π)) * ∫ θ in (0)..(2π),
+  Real.log ‖f (c + R·exp(θ·I))‖ * K(θ) dθ
+  + ∑ᶠ u, (divisor f (closedBall c R) u : ℂ) * (1/(z−u) +
+  conj(u−c)/(R² − conj(u−c)·(z−c)))`,
+  with kernel `K(θ) = 2·(R² − conj(z−c)·R·exp(θ·I)) /
+  ((R·exp(θ·I) − (z−c))² · (R·exp(−θ·I) − conj(z−c)))`
+  (derived this session from 2∂P/∂z of the Poisson kernel
+  P = (R²−|w|²)/|Re^{iθ}−w|²; verified at w = 0 gives (2/R)e^{−iθ}).
+  Conjugation: `starRingEnd ℂ` / `conj` under
+  `open scoped ComplexConjugate` (as in `JensenFormula.lean`).
+* **(B2) `LFunctionConvexityBound`**: `∃ C A, 0 ≤ C ∧ 0 ≤ A ∧ ∀ z,
+  -1 ≤ z.re → z.re ≤ 2 → ‖L χ z‖ ≤ C * (N * (|z.im| + 2)) ^ A`
+  (rpow). Its sub-blocker: the sharp gamma ratio via the digamma
+  series, split-sum estimate (the crude digamma-integral bound gives
+  exp(O(|t|log|t|)), not polynomial — the cancellation in Im ψ along
+  the segment is essential).
+* The **(B) target itself** as the `def` Prop `logDerivOffLineBound`
+  (exact §9.3 shape, with the two corrections of §11.3).
+
+### 11.6 Route analysis (why this decomposition, and the gaps found)
+
+* The full (B) is a multi-session project; the scoped §9.3 route
+  ("Blaschke + holomorphic log + Cauchy + small-disc zero counting via
+  Jensen + FE") has a **gap found firsthand this session**: the
+  small-disc/interval zero count needs Γ-asymptotics (Stirling) /
+  convexity, which is in neither Mathlib nor the repo.
+* Dependency graph: (B) ⟸ [differentiated Poisson–Jensen for ξ on the
+  big disc centred at 2, radius 2T+4] + [short-interval zero count
+  N(t+1)−N(t−1) ≪ log(NT)] + [gamma log-derivative bound (C1, proved)]
+  + [transfer (C2, proved)].
+* Integral term of differentiated PJ does NOT need Stirling:
+  ∫|log‖ξ‖‖ ≪ T·log(NT) follows from `circle_bound` + Jensen
+  (`AnalyticOnNhd.circleAverage_log_norm`) + a lower bound on
+  log‖ξ(2)‖; kernel derivative ≲ 1/T. Zero-sum shells with |γ−t| > 1
+  follow from the already-proved total counts (Z)
+  (`zeroCount_bound_of_circleBound`); only the |γ−t| ≤ 1 shell needs
+  the interval count.
+* Interval count ⟸ convexity for L ⟸ sharp gamma ratio +
+  Phragmén–Lindelöf three-lines + crude growth. Sharp gamma ratio
+  needs the digamma-series split-sum estimate. Mathlib HAS
+  `PhragmenLindelof.vertical_strip` but it takes a single constant C
+  on both boundary lines, so the three-lines trick (apply to
+  L(z)·(z+2)^{-(2-z)/2}) is needed. `sum_divisor_le` with M = sup
+  cannot give the interval count from the strip bound alone (sup
+  log‖ξ‖ ≈ O(log N) vs log‖ξ(2+it)‖ ≈ −(π/4)|t| loses (π/4)|t|);
+  the circle-average form of Jensen is required.
+* `Complex.borelCaratheodory` is useless here (verified firsthand by
+  the earlier Poisson–Jensen burner; do not re-attempt): it controls a
+  function, not its log-derivative, and its ‖f 0‖ term is ~(π/4)T for
+  log(ξ/B).
+
+### 11.7 Mathlib inventory verified firsthand this session
+
+* `AnalyticOnNhd.circleAverage_log_norm`,
+  `MeromorphicOn.circleAverage_log_norm`,
+  `AnalyticOnNhd.sum_divisor_le` (`∑ᶠ divisor (closedBall c |r|) ≤
+  log(M/‖f c‖)/log(R/r)`, needs `1 ≤ M`, `f c ≠ 0`, sup M on sphere
+  radius |R|) — `Mathlib/Analysis/Complex/JensenFormula.lean`
+  lines 307/375/389. `circleAverage_re_herglotzRieszKernel_mul_log`
+  exists (line 207); `herglotzRieszKernel c w z =
+  ((z−c)+(w−c))/((z−c)−(w−c))` (`Mathlib/Analysis/Complex/Poisson.lean`
+  line 37); Jensen file opens `ComplexConjugate` scope.
+* `Complex.norm_deriv_le_of_forall_mem_sphere_norm_le` (Cauchy
+  estimate) — `Mathlib/Analysis/Complex/Liouville.lean:76`.
+* `PhragmenLindelof.vertical_strip` exists
+  (`Mathlib/Analysis/Complex/PhragmenLindelof.lean:275`) with
+  same-constant-C boundary bounds + growth `f =O[comap (|im ·|) atTop ⊓
+  𝓟 (re ⁻¹' Ioo a b)] fun z ↦ expR (B * expR (c * |z.im|))`,
+  c < π/(b−a).
+* `Complex.digamma = logDeriv Gamma` (`digamma_def`);
+  `digamma_apply_add_one: digamma (s+1) = digamma s + s⁻¹` (needs
+  `∀ m, s ≠ -↑m`); `digamma_apply_add_nat`. `logDeriv_apply` (rfl),
+  `logDeriv_mul`, `logDeriv_comp` — `Mathlib/Analysis/Calculus/LogDeriv.lean`.
+* `gammaFactor χ s = Gammaℝ s` (even) / `Gammaℝ (s+1)` (odd);
+  `Gammaℝ s = π^(-s/2) * Gamma (s/2)` (`Gammaℝ_def`);
+  `Gammaℝ_ne_zero_of_re_pos`, `Gamma_ne_zero_of_re_pos`,
+  `differentiableAt_Gamma (s) (hs: ∀ m, s ≠ -↑m)` (point first).
+* `DirichletCharacter.LFunction_eq_LSeries χ (hs: 1 < s.re)`;
+  `LSeries.term_def: term f s n = if n = 0 then 0 else f n / ↑n ^ s`;
+  `DirichletCharacter.norm_le_one`;
+  `LFunction_norm_le_of_two_le_re: 2 ≤ s.re → ‖L χ s‖ ≤ π²/6` (repo,
+  `ZeroCounting.lean`); `gamma_norm_le_two_of_re` (repo,
+  Euler-integral bound, 1 ≤ Re w ≤ 2 ⟹ ‖Γ w‖ ≤ 2).
+* `completedLFunction_one_sub (hχ: IsPrimitive χ) (s):
+  completedLFunction χ (1−s) = N^(s−1/2) * rootNumber χ *
+  completedLFunction χ⁻¹ s`.
+* `hasSum_zeta_two: HasSum (fun n => 1/↑n^2) (π^2/6)` (root namespace;
+  `Real.hasSum_zeta_two` does NOT exist). `Real.summable_one_div_nat_pow`;
+  `Summable.sum_add_tsum_nat_add (k) (hf)`; `summable_nat_add_iff` —
+  pass `(f:= …)` explicitly or higher-order unification times out
+  (heartbeat timeout seen at `acheck.lean:40`).
+* `Real.pi_lt_d2: π < 3.15`; `Real.pi_gt_three`; `Real.pi_lt_four`;
+  `Real.pi_pos`; `Real.log_two_gt_d9`. `Real.pi_lt_315` and
+  `Real.pi_lt_d9` do NOT exist; `Complex.norm_inv` does NOT exist (use
+  root `norm_inv`); `tsum_eq_zero_add` does NOT exist.
+* `HasDerivAt.cexp`, `Complex.hasDerivAt_exp`, `HasDerivAt.const_mul`,
+  `HasDerivAt.div_const`, `HasDerivAt.congr_deriv`, `HasDerivAt.comp (x)`,
+  `HasDerivAt.add_const (c)`, `deriv_comp (x) (hh₂) (hh)`, `deriv_mul`,
+  `HasDerivAt.mul`, `logDeriv_exp: logDeriv cexp = 1`.
+  `Complex.norm_real: ‖(r:ℂ)‖ = ‖r‖` (real norm on RHS, not `|r|` —
+  needs `Real.norm_eq_abs` then `abs_of_pos`).
+  `div_le_div_of_nonneg_right` exists
+  (`Mathlib/Algebra/Order/GroupWithZero/Basic.lean:1194`).
+* `completedLFunction_norm_le_strip` (‖ξ‖ ≤ N²π²/3 for −1 ≤ Re ≤ 2),
+  `completedLFunction_norm_le_of_two_le_re` (‖ξ w‖ ≤
+  (π²/6)·(2·(3(T+4))^(T+4)) for Re w ≥ 2, ‖w‖ ≤ 2T+7),
+  `completedLFunction_isBigO_strip`, `LFunction_norm_le_on_re_two`
+  (repo, `ZeroCounting.lean`).
+* `abs_add` does NOT exist — the triangle inequality for `|·|` is
+  `abs_add_le`. `one_le_div (hb : 0 < b) : 1 ≤ a / b ↔ b ≤ a`.
+  `Real.one_le_rpow (hx : 1 ≤ x) (hz : 0 ≤ z) : 1 ≤ x ^ z`;
+  `Real.rpow_le_rpow (hx : 0 ≤ x) (hxy : x ≤ y) (hz : 0 ≤ z)`;
+  `Real.log_rpow (hx : 0 < x) : log (x ^ y) = y * log x`.
+
+### 11.8 Errors and fixes (LogDeriv.lean assembly, Dec 9)
+
+* `sum_divisor_le` wants `closedBall c |R|` / `sphere c |R|` — the
+  `|·|` must be discharged with `show |(5:ℝ)/2| = 5/2 by norm_num`
+  rewrites.
+* `-(Real.log Real.pi)/2` elaborates at ℝ inside standalone norms
+  (needs explicit `((Real.log Real.pi : ℂ))` coercion).
+* `add_le_add_right` adds on the LEFT in this Mathlib (and
+  `add_le_add_left` adds on the RIGHT — the names are swapped vs.
+  intuition); fixed by using `add_le_add le_rfl h` everywhere.
+* `simp at hs` does not close `1/2 ≤ (0:ℂ).re` (use `norm_num at hs`);
+  `positivity` cannot prove `1 ≤ …` goals (use
+  `linarith [norm_nonneg …]`); `rw [← hLne]` invalid;
+  `HasDerivAt.neg` gives Pi-neg form (use `(-u)/2` form, not `-(u/2)`,
+  for the linear factor); `rw [← add_assoc]` vs `rw [add_assoc]`
+  direction matters.
+* `omit [NeZero N] in` must come BEFORE a doc comment, not after it
+  ("unexpected token 'omit'; expected 'lemma'").
+* `← mul_add` pattern `?a * ?b + ?a * ?c` does not match
+  `(Cξ/ε)*L² + (Cγ/ε)*L²` (common factor on the RIGHT) — use
+  `← add_mul` first, then `← add_div`.
+* Tactic-block ordering bug: an `exact` referencing `h1`/`h2` was placed
+  before the `have h1`/`have h2` lines — moved to the end of the block.
+* `Real.log_mul` needs `≠ 0` arguments (use `by positivity` /
+  `by norm_num`), `Real.log_rpow` needs `0 < x`.
+
+### 11.9 Files
+
+* `ExplicitFormulaCore/LogDeriv.lean` — the deliverable (863 lines).
+* Scratch files `probe0.lean`, `probe1.lean`, `probe2.lean`,
+  `acheck.lean`, `bcheck.lean` (repo root) — DELETED after transplant
+  verification (logs in `/tmp/probe0.log`, `/tmp/probe1.log`,
+  `/tmp/probe2.log`, `/tmp/acheck.log`, `/tmp/bcheck.log`,
+  `/tmp/logderiv.log`, `/tmp/logderiv2.log`, `/tmp/logderiv3.log`).
+
+### 11.10 Next steps (for the coordinator / next burner)
+
+1. Wire `LogDeriv.lean` into the root module + sorry gate (coordinator).
+2. Attack (B2) first: the sharp gamma ratio via the digamma-series
+   split-sum estimate, then Phragmén–Lindelöf three-lines to get
+   `LFunctionConvexityBound`. (B2) is the deepest remaining analytic
+   input; (D1) already converts it into the interval count.
+3. Attack (B1): differentiated Poisson–Jensen from Jensen's formula
+   (`AnalyticOnNhd.circleAverage_log_norm` +
+   `circleAverage_re_herglotzRieszKernel_mul_log`) by differentiating
+   under the integral sign — or from the Poisson–Jensen formula for
+   `log ‖f‖` directly.
+4. Assemble (B): (B1) + (D1) + (C3) + `circle_bound` + (C4) give the
+   ξ-bound; `logDeriv_offLine_of_completed_bound` (proved) converts it
+   to (B). Note the assembly needs the integral term
+   `(1/2π)∫ |log‖ξ‖‖ ≪ T·log(NT)` on the big circle (from
+   `circle_bound` + circle-average Jensen + log‖ξ(2)‖ ≥ −4) and the
+   kernel bound — neither attempted this session.

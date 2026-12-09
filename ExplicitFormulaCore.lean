@@ -10,3 +10,4 @@ import ExplicitFormulaCore.ZetaZeroCounting
 import ExplicitFormulaCore.ZeroSum
 import ExplicitFormulaCore.ExplicitFormula
 import ExplicitFormulaCore.Digamma
+import ExplicitFormulaCore.LogDeriv

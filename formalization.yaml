@@ -12,7 +12,7 @@ project:
     counting are unconditional. sorry_count 4, all in Spec.lean by design (the
     work list); the proved files Basic/Chebyshev/Continuity/Perron/
     CompletedGrowth/ZeroCounting/ZetaZeroCounting/ZeroSum/ExplicitFormula/
-    Digamma are sorry-free.
+    Digamma/LogDeriv are sorry-free.
   authors:
     - "Sven Hardy Benson"
   license: "Apache-2.0"
@@ -44,9 +44,9 @@ sources:
 #
 # sorry_count counts tactic `sorry` lines (grep -E '^\s*sorry\s*$'):
 # 0 in Basic/Chebyshev/Continuity/Perron/CompletedGrowth/ZeroCounting/
-# ZetaZeroCounting/ZeroSum/ExplicitFormula/Digamma (proved files), 4 in
-# Spec.lean by design. When a Spec theorem is proved, move it to a proved
-# file and update this count AND the workflow gate together.
+# ZetaZeroCounting/ZeroSum/ExplicitFormula/Digamma/LogDeriv (proved
+# files), 4 in Spec.lean by design. When a Spec theorem is proved, move
+# it to a proved file and update this count AND the workflow gate together.
 status:
   scope: >-
     Proved, Lean green (exit 0, Dec 8–9, 2026), sorry-free: the definitions
@@ -71,7 +71,12 @@ status:
     beats log(1/eps)). Re-scoped to the off-line bound
     logDerivStripBoundOffLine (stated, not proved; needs
     differentiated Poisson-Jensen (blocker (B)) — the digamma bound
-    (blocker (A)) is proved Dec 9 with C = 10), with an
+    (blocker (A)) is proved Dec 9 with C = 10; (B) is reduced
+    Dec 9 (LogDeriv.lean: gamma-factor log-derivative bound (C1),
+    (L'/L) = (xi'/xi) - (gamma'/gamma) (C2), Jensen disc count
+    (C3), |L| >= 1/4 at Re = 2 (C4), and the conditional theorem
+    (B)-for-L-from-xi-bound proved; remaining (B1) differentiated
+    Poisson-Jensen + (B2) convexity bound), with an
     exponent-3 conditional assembly already proved. The (log Nx)^2
     exponent via the line-bound route is dead; recovering it needs
     a residue-sum route or a Spec weakening to (log Nx)^3 (decision
@@ -334,7 +339,37 @@ alignment:
       lean: "ExplicitFormulaCore.logDeriv_offLine_of_circle_bound"
       module: "ExplicitFormulaCore"
       status: "pending"
-      note: "Exact blocker proposition (E-TRACE.md section 9.3): GRH + digamma bound + circle_bound imply the uniform off-line bound with C <= C0/eps. Each blocker is a substantial formalisation (Blaschke product + holomorphic log on a disc + Cauchy estimates + small-disc zero counting)."
+      note: "Exact blocker proposition (E-TRACE.md section 9.3): GRH + digamma bound + circle_bound imply the uniform off-line bound with C <= C0/eps. REDUCED Dec 9 (LogDeriv.lean): (C1)-(C4) + the conditional theorem (B)-for-L-from-xi-bound proved; remaining sub-blockers (B1) differentiatedPoissonJensen + (B2) LFunctionConvexityBound, both stated as Prop defs in LogDeriv.lean."
+    - source: "Off-line (L'/L) bound for L from the same bound for the completed function (LogDeriv.lean)"
+      lean: "ExplicitFormulaCore.logDeriv_offLine_of_completed_bound"
+      module: "ExplicitFormulaCore"
+      status: "proved"
+      note: "Proved Dec 9, sorry-free, CONDITIONAL on the uniform xi-bound. With (C1) + (C2), C0 = Cxi + Cgamma."
+    - source: "Gamma-factor log-derivative bound O(log(N(|t|+2))) (LogDeriv.lean)"
+      lean: "ExplicitFormulaCore.gammaFactor_logDeriv_bound"
+      module: "ExplicitFormulaCore"
+      status: "proved"
+      note: "Proved Dec 9, sorry-free, from digamma_bound shifted to Re w >= 1/4."
+    - source: "Jensen disc zero count from a sup bound on the outer circle (LogDeriv.lean)"
+      lean: "ExplicitFormulaCore.divisor_sum_le_of_sup_bound"
+      module: "ExplicitFormulaCore"
+      status: "proved"
+      note: "Proved Dec 9, sorry-free. The exact multiplicity-weighted count the differentiated Poisson-Jensen zero sum needs."
+    - source: "Short-interval zero count, conditional on the convexity bound (LogDeriv.lean)"
+      lean: "ExplicitFormulaCore.interval_zero_count_of_convexity"
+      module: "ExplicitFormulaCore"
+      status: "proved"
+      note: "Proved Dec 9, sorry-free, CONDITIONAL on (B2) LFunctionConvexityBound."
+    - source: "Differentiated Poisson-Jensen formula (E sub-blocker B1) (LogDeriv.lean)"
+      lean: "ExplicitFormulaCore.differentiatedPoissonJensen"
+      module: "ExplicitFormulaCore"
+      status: "pending"
+      note: "Stated as a Prop def in LogDeriv.lean; not proved. Kernel derived firsthand in E-TRACE.md section 11. Suggested order: attack (B2) first, then (B1) by differentiating Jensen/Poisson-Jensen under the integral sign."
+    - source: "Convexity bound for L in the strip -1 <= Re z <= 2 (E sub-blocker B2) (LogDeriv.lean)"
+      lean: "ExplicitFormulaCore.LFunctionConvexityBound"
+      module: "ExplicitFormulaCore"
+      status: "pending"
+      note: "Stated as a Prop def in LogDeriv.lean; not proved. Deepest remaining analytic input; sub-blocker is the sharp gamma ratio via the digamma-series split-sum estimate (crude digamma integral gives exp(O(|t| log |t|)), not polynomial; cancellation in Im psi along the segment is essential)."
     - source: "Truncated explicit formula (E) (Spec.lean, target)"
       lean: "ExplicitFormulaCore.explicitFormula_truncated"
       module: "ExplicitFormulaCore"
