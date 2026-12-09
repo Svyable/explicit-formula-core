@@ -53,7 +53,7 @@ lines is nothing; we have done millions.
 - **Spec, sorry-marked:** `ExplicitFormulaCore/Spec.lean` — the target
   theorems (zero counting, truncated + smoothed
   explicit formula, Bach Lemma 1 parts (3)(4)), each with its exact
-  hypotheses. 7 `sorry`s, all in `Spec` by design. When a theorem is
+  hypotheses. 4 `sorry`s, all in `Spec` by design. When a theorem is
   proved it moves to a proved file and the `sorry` disappears.
 - **Next, in order:** (N) zero counting is DONE in full for all
   characters (`Spec.zeroCount_bound`, `Spec.zeros_finite_of_isCompact`;
@@ -78,16 +78,34 @@ lines is nothing; we have done millions.
   proved for χ ≠ 1 + GRH via Poisson–Jensen on the big disc
   (the previous full-ε burner died mid-flight; a repair burner
   fixed its 13 localized errors, no statements changed).
-  Next: the multiplicity-weighted zero sum (the ²-gap for χ ≠ 1),
+  Next: the corrected residue identity (the only remaining piece of
+  the ²-gap for χ ≠ 1 — the multiplicity-weighted zero sum is DONE
+  Dec 9 in `Multiplicity.lean`, and the original residue gap is
+  FALSE as stated for even χ, see below),
   then the zeta gaps (χ = 1), then Bach (3)/(4).),
   with an exponent-3
   conditional assembly already proved — and the unconditional
   exponent-3 theorem for χ ≠ 1 proved Dec 9 in
-  `SmoothedBound.lean`.
+  `SmoothedBound.lean`, plus Dec 9 in `Multiplicity.lean`: the
+  multiplicity-weighted zero sum (2-gap part 2) PROVED for χ ≠ 1
+  under GRH (`zeroSumMultiplicityBoundGap_of_GRH`, via
+  `zeroMultiplicity_bound`, m_ρ ≤ K·log(N(|γ|+2)), + dyadic blocks
+  replayed at general level; 0 sorries). CORRECTION Dec 9: the
+  residue gap (2-gap part 1) is FALSE as stated for even χ ≠ 1 —
+  the trivial zero at s = 0 makes the Perron integrand's double
+  pole contribute log x + O(1), unbounded; the corrected form with
+  error O(log Nx) is stated exactly as
+  `smoothedExplicitResidueGapCorrected` with
+  `smoothed_explicit_bound_exp2_of_corrected_gaps` proved sufficient
+  for the exponent-2 Spec statement — so exponent 2 for χ ≠ 1 now
+  needs ONLY the corrected residue identity (contour shift to
+  Re s → −∞; see `research/E-TRACE-2MUL.md`).
   The `(log Nx)²` exponent
-  via the line-bound route is dead; recovering it needs a
-  residue-sum route (exact residues + multiplicity handling) or a
-  Spec weakening to `(log Nx)³` (decision open). The truncated
+  via the line-bound route is dead; recovering it needs the
+  residue-sum route (the multiplicity half is proved; the residue
+  identity is the remaining piece) or a Spec weakening to
+  `(log Nx)³` (decision open — now with evidence: the ² route is
+  one lemma away). The truncated
   formula additionally needs a truncated Perron for ψ + a
   multiplicity decision, and χ = 1 needs the pole subtraction.
   Then Bach / LLS / Fan–Pollack inputs. (P1′), (P2′), (P3′) and the

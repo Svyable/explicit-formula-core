@@ -94,13 +94,25 @@ status:
     (smoothed_explicit_bound_exp3_of_ne_one, one-line application
     of (B) to the assembly; mainTermSmooth = 0 for chi != 1, x/2
     for chi = 1). Spec.smoothed_explicit_bound NOT closed: needs
-    exponent 2 + chi = 1. The 2-gap is stated exactly
-    (smoothedExplicitResidueGap + zeroSumMultiplicityBoundGap;
-    missing lemma is the multiplicity-weighted zero sum, m_rho <<
-    log) with the combination theorem proved sufficient; the chi = 1
+    exponent 2 + chi = 1. CORRECTION Dec 9 (2-gap, half done):
+    the multiplicity-weighted zero sum is PROVED
+    (zeroSumMultiplicityBoundGap_of_GRH in Multiplicity.lean, chi
+    != 1 under GRH, via zeroMultiplicity_bound m_rho <<
+    log (N(|gamma|+2)) + dyadic blocks replayed at general level),
+    and the residue gap smoothedExplicitResidueGap is FALSE as
+    stated for even chi != 1 (mathematical falsity, trace
+    research/E-TRACE-2MUL.md: trivial zero at s = 0 gives a double
+    pole with residue log x - 1 + a_0, so ||psi_smooth + sum_rho||
+    = log x + O(1), unbounded; NOT a Lean refutation). The
+    corrected form with error O(log Nx) is stated exactly as
+    smoothedExplicitResidueGapCorrected in Multiplicity.lean, with
+    smoothed_explicit_bound_exp2_of_corrected_gaps proved
+    sufficient for the exponent-2 Spec statement for chi != 1.
+    Exponent 2 for chi != 1 now needs ONLY the corrected residue
+    identity (contour shift to Re s -> -inf). The chi = 1
     gap is stated exactly (zetaLogDerivOffLineBound
     pole-subtracted + zetaSmoothedAssemblyGap) with its combination
-    theorem proved. Next: the multiplicity-weighted zero sum, then
+    theorem proved. Next: the corrected residue identity, then
     the zeta gaps. NOTE (Dec 9): SmoothedBound.lean imports Spec.lean
     (the one exception to lanes-never-import-Spec) since its purpose
     is Spec wiring; if Spec later imports SmoothedBound to discharge
@@ -483,7 +495,7 @@ alignment:
       lean: "ExplicitFormulaCore.smoothed_explicit_bound"
       module: "ExplicitFormulaCore"
       status: "pending"
-      note: "Sorry-marked target in Spec.lean; not proved, not certified. Exponent-3 version proved Dec 9 for chi != 1 (smoothed_explicit_bound_exp3_of_ne_one); the 2-gap (smoothedExplicitResidueGap + zeroSumMultiplicityBoundGap) and the chi = 1 gaps (zetaLogDerivOffLineBound + zetaSmoothedAssemblyGap) are stated exactly in SmoothedBound.lean with combination theorems proved sufficient."
+      note: "Sorry-marked target in Spec.lean; not proved, not certified. Exponent-3 version proved Dec 9 for chi != 1 (smoothed_explicit_bound_exp3_of_ne_one); the 2-gap is half done Dec 9 — sum bound PROVED (zeroSumMultiplicityBoundGap_of_GRH), residue gap FALSE as stated for even chi (corrected O(log Nx) form smoothedExplicitResidueGapCorrected stated in Multiplicity.lean, combination theorem proved sufficient) — and the chi = 1 gaps (zetaLogDerivOffLineBound + zetaSmoothedAssemblyGap) are stated exactly in SmoothedBound.lean with combination theorems proved sufficient."
     - source: "Main term of the smoothed sum is zero for chi != 1 (SmoothedBound.lean)"
       lean: "ExplicitFormulaCore.mainTermSmooth_eq_zero_of_ne_one"
       module: "ExplicitFormulaCore"
@@ -508,17 +520,42 @@ alignment:
       lean: "ExplicitFormulaCore.smoothedExplicitResidueGap"
       module: "ExplicitFormulaCore"
       status: "pending"
-      note: "Stated as a Prop def in SmoothedBound.lean; not proved. The smoothed sum is minus the multiplicity-weighted zero sum, up to a bounded error absorbing the archimedean terms and the trivial zeros."
+      note: "Stated as a Prop def in SmoothedBound.lean; FALSE as stated for even chi != 1 (mathematical falsity, trace research/E-TRACE-2MUL.md: trivial zero at s = 0, double pole residue log x - 1 + a_0, ||psi_smooth + sum_rho|| = log x + O(1); NOT a Lean refutation). Never to be proved as stated. The corrected form with error O(log Nx) is smoothedExplicitResidueGapCorrected in Multiplicity.lean (pending); it is TRUE for odd chi with O(1) and for even chi with O(log x)."
     - source: "Multiplicity-weighted zero sum is << sqrt(x)*(log Nx)^2 (2-gap, part 2) (SmoothedBound.lean)"
       lean: "ExplicitFormulaCore.zeroSumMultiplicityBoundGap"
       module: "ExplicitFormulaCore"
-      status: "pending"
-      note: "Stated as a Prop def in SmoothedBound.lean; not proved. Missing input is the multiplicity bound m_rho << log (N(|gamma|+2)) plus dyadic summation as in ZeroSum.lean; proved (Z) is the multiplicity-1 special case."
+      status: "proved"
+      note: "PROVED Dec 9 (zeroSumMultiplicityBoundGap_of_GRH in Multiplicity.lean, chi != 1 under GRH, sorry-free, standard axioms). Via zeroMultiplicity_bound (m_rho << log (N(|gamma|+2)), Jensen disc count + proved convexity bound) plus dyadic summation replayed at general level (ZeroSum blocks are prime-level only); constant C = 56*CN*KM + (2*S_0)/(log 2)^2."
     - source: "Exponent-2 Spec statement for chi != 1 from the two residue gaps (SmoothedBound.lean)"
       lean: "ExplicitFormulaCore.smoothed_explicit_bound_exp2_of_gaps"
       module: "ExplicitFormulaCore"
       status: "proved"
-      note: "Proved Dec 9, sorry-free, standard axioms. CONDITIONAL on the two gap defs; the O(1) error is absorbed since sqrt(x)*(log Nx)^2 >= (log 2)^2 for x >= 1, N >= 2."
+      note: "Proved Dec 9, sorry-free, standard axioms. CONDITIONAL on the two gap defs; the O(1) error is absorbed since sqrt(x)*(log Nx)^2 >= (log 2)^2 for x >= 1, N >= 2. SUPERSEDED for even chi: the residue gap it conditions on is FALSE as stated (see its entry); the live combination is smoothed_explicit_bound_exp2_of_corrected_gaps in Multiplicity.lean."
+    - source: "Zero multiplicity bound m_rho << log (N(|gamma|+2)) (Multiplicity.lean)"
+      lean: "ExplicitFormulaCore.zeroMultiplicity_bound"
+      module: "ExplicitFormulaCore"
+      status: "proved"
+      note: "Proved Dec 9, sorry-free, standard axioms. Jensen disc count via divisor_sum_le_of_sup_bound + proved convexity bound; the t-independent K is made explicit by replaying interval_zero_count_of_convexity."
+    - source: "Zero multiplicity is nonnegative (Multiplicity.lean)"
+      lean: "ExplicitFormulaCore.LZeroMultiplicity_nonneg"
+      module: "ExplicitFormulaCore"
+      status: "proved"
+      note: "Proved Dec 9, sorry-free, standard axioms."
+    - source: "Multiplicity-weighted zero term norm bound (Multiplicity.lean)"
+      lean: "ExplicitFormulaCore.zeroMultTerm_norm_le"
+      module: "ExplicitFormulaCore"
+      status: "proved"
+      note: "Proved Dec 9, sorry-free, standard axioms."
+    - source: "Corrected smoothed explicit formula with multiplicity-weighted zero sum, error O(log Nx) (Multiplicity.lean)"
+      lean: "ExplicitFormulaCore.smoothedExplicitResidueGapCorrected"
+      module: "ExplicitFormulaCore"
+      status: "pending"
+      note: "Stated as a Prop def in Multiplicity.lean; not proved. The only remaining piece of the exponent-2 Spec statement for chi != 1. Needs the contour shift to Re s -> -inf (nontrivial-zero residues, the s = 0 double pole, trivial-zero residues, vanishing far-left integral; needs left-half-plane (L'/L) growth bounds from FE + digamma)."
+    - source: "Exponent-2 Spec statement for chi != 1 from the corrected residue gap + sum bound (Multiplicity.lean)"
+      lean: "ExplicitFormulaCore.smoothed_explicit_bound_exp2_of_corrected_gaps"
+      module: "ExplicitFormulaCore"
+      status: "proved"
+      note: "Proved Dec 9, sorry-free, standard axioms. CONDITIONAL on the corrected residue gap (pending) + the proved sum bound; the O(log Nx) error is absorbed since sqrt(x)*(log Nx)^2 >= log 2 * log Nx for x >= 1, N >= 2."
     - source: "Pole-subtracted off-line bound for zeta (chi = 1 gap, part 1) (SmoothedBound.lean)"
       lean: "ExplicitFormulaCore.zetaLogDerivOffLineBound"
       module: "ExplicitFormulaCore"
