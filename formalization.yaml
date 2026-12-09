@@ -11,8 +11,8 @@ project:
     files. GRH enters only as explicit hypotheses; Perron at Re s = 2 and zero
     counting are unconditional. sorry_count 4, all in Spec.lean by design (the
     work list); the proved files Basic/Chebyshev/Continuity/Perron/
-    CompletedGrowth/ZeroCounting/ZetaZeroCounting/ZeroSum/ExplicitFormula
-    are sorry-free.
+    CompletedGrowth/ZeroCounting/ZetaZeroCounting/ZeroSum/ExplicitFormula/
+    Digamma are sorry-free.
   authors:
     - "Sven Hardy Benson"
   license: "Apache-2.0"
@@ -44,9 +44,9 @@ sources:
 #
 # sorry_count counts tactic `sorry` lines (grep -E '^\s*sorry\s*$'):
 # 0 in Basic/Chebyshev/Continuity/Perron/CompletedGrowth/ZeroCounting/
-# ZetaZeroCounting/ZeroSum/ExplicitFormula (proved files), 4 in Spec.lean
-# by design. When a Spec theorem is proved, move it to a proved file and
-# update this count AND the workflow gate together.
+# ZetaZeroCounting/ZeroSum/ExplicitFormula/Digamma (proved files), 4 in
+# Spec.lean by design. When a Spec theorem is proved, move it to a proved
+# file and update this count AND the workflow gate together.
 status:
   scope: >-
     Proved, Lean green (exit 0, Dec 8–9, 2026), sorry-free: the definitions
@@ -70,7 +70,8 @@ status:
     as stated (conditional negation proved Dec 9; the 1/eps pole
     beats log(1/eps)). Re-scoped to the off-line bound
     logDerivStripBoundOffLine (stated, not proved; needs
-    differentiated Poisson-Jensen + a digamma bound), with an
+    differentiated Poisson-Jensen (blocker (B)) — the digamma bound
+    (blocker (A)) is proved Dec 9 with C = 10), with an
     exponent-3 conditional assembly already proved. The (log Nx)^2
     exponent via the line-bound route is dead; recovering it needs
     a residue-sum route or a Spec weakening to (log Nx)^3 (decision
@@ -324,11 +325,11 @@ alignment:
       module: "ExplicitFormulaCore"
       status: "proved"
       note: "Proved Dec 9, sorry-free, CONDITIONAL on the uniform off-line hypothesis (C <= C0/eps for all eps in (0,1]). Exponent (log Nx)^3, not (log Nx)^2. The per-eps def alone does not imply this assembly; the uniformity is part of what the off-line proof must deliver."
-    - source: "Digamma bound (E blocker A) (not yet in the repo)"
+    - source: "Digamma bound (E blocker A) (Digamma.lean)"
       lean: "ExplicitFormulaCore.digamma_bound"
       module: "ExplicitFormulaCore"
-      status: "pending"
-      note: "Exact blocker proposition (E-TRACE.md section 9.3): exists C, forall w with 1 <= Re w, ||digamma w|| <= C * log(2 + ||w||). Needed for differentiated Poisson-Jensen."
+      status: "proved"
+      note: "Proved Dec 9, sorry-free, with C = 10 (digamma series via Bohr-Mollerup + identity theorem; head/tail split at N = floor(||z||) + 1)."
     - source: "Off-line (L'/L) bound from the circle bound, given GRH + digamma bound (E blocker B) (not yet in the repo)"
       lean: "ExplicitFormulaCore.logDeriv_offLine_of_circle_bound"
       module: "ExplicitFormulaCore"

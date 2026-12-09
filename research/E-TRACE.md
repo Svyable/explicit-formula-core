@@ -759,3 +759,188 @@ re-declare the defs up front.
   `/tmp/spec-final.log`, `/tmp/offcheck3.log` (ephemeral).
 * The two target defs and the existing assembly statement were NOT
   changed. Everything left UNCOMMITTED for the coordinator.
+
+## 10. Digamma bound PROVED (3CORE-2 digamma burner, Dec 9, 2026)
+
+Blocker (A) from §9.3 is discharged. `ExplicitFormulaCore/Digamma.lean`
+(new file, 971 lines) proves the §9.3 proposition verbatim, with `C = 10`:
+
+```lean
+theorem digamma_bound : ∃ C : ℝ, ∀ w : ℂ, 1 ≤ w.re →
+    ‖Complex.digamma w‖ ≤ C * Real.log (2 + ‖w‖)
+```
+
+Final verification (Dec 9):
+* `lake env lean ExplicitFormulaCore/Digamma.lean` → **exit 0**. Only output:
+  the benign manifest warning (`git revision of dependency 'mathlib' changed`).
+* `#print axioms ExplicitFormulaCore.digamma_bound` →
+  `'ExplicitFormulaCore.digamma_bound' depends on axioms: [propext, Classical.choice, Quot.sound]`
+  (standard axioms only, no `sorryAx`).
+* Zero `sorry`/`admit`/`axiom` in the file (the one `sorry` grep hit is the
+  word "sorry-free" in the header comment).
+* `ExplicitFormula.lean` and `Spec.lean` NOT modified. The coordinator wires
+  the new file into the root module + sorry gate and commits. Everything left
+  UNCOMMITTED. Scratch files `dcheck0.lean`, `dcheck1.lean`, `dcheckP.lean`
+  deleted after transplant verification; logs in `/tmp/dcheck1.log`,
+  `/tmp/dcheck1ax.log`, `/tmp/digamma_final.log`, `/tmp/digamma_ax.log`
+  (ephemeral).
+
+### 10.1 Route (proved feasible end-to-end)
+
+No Binet/Stirling, no Gamma-integral oscillation estimates — the crude
+integral bound fails for large `|Im w|` because `|Γ|` is exponentially small
+there. Instead, real series + identity theorem:
+
+1. **Real series (Stage B).** Differentiate `Real.BohrMollerup.logGammaSeq`
+   termwise via `hasDerivAt_of_tendstoUniformlyOn` on balls
+   (`tendstoUniformlyOn_tsum_nat` M-test with bound `B/(m+1)²`, plus
+   `Real.tendsto_harmonic_sub_log.neg` for `log n - harmonic n → -γ`),
+   giving `deriv (fun x => Real.log (Real.Gamma x)) x = dlim x` for `x > 0`,
+   where `dlim x = -γ - 1/x + ∑' m, x/((m+1)(m+1+x))`. Transfer to complex
+   via `HasDerivAt.comp_ofReal` / `HasDerivAt.ofReal_comp` + derivative
+   uniqueness, giving `digamma_series_real`:
+   `Complex.digamma (↑x + 1) = -↑γ + ∑' m, ↑x/((↑m+1)((↑m+1)+↑x))`.
+2. **Complex series (Stage C).** Define `digSeries z = -↑γ + ∑' m,
+   z/((↑m+1)((↑m+1)+z))`. It is differentiable on `U' = {z | -1 < z.re}`
+   (`hasDerivAt_digSeries`, via `hasDerivAt_of_tendsto_locally_uniformly_on'`
+   on balls of radius `(z₀.re+1)/2`, M-test majorant `(c²)⁻¹/(m+1)²`,
+   `c = min r 1`). `ψ(·+1)` is analytic on `U'` (`differentiableOn_digamma_shift`:
+   `digamma = logDeriv Gamma = deriv Gamma / Gamma` via `Complex.digamma_def`
+   + `logDeriv_apply`; Gamma analytic near `w+1` via `DifferentiableOn.analyticAt`
+   on a ball of radius `(w+1).re`, `AnalyticAt.deriv` for `deriv Gamma`,
+   `DifferentiableAt.fun_comp'` for the shift, `DifferentiableAt.div` with
+   `Complex.Gamma_ne_zero_of_re_pos`). `U'` is convex (`convex_U'`,
+   `Convex ℝ`, case split on `a = 0` / `b = 0` for the strict inequality),
+   hence preconnected. Agreement on real points `2 + 1/(n+2)` accumulating at
+   `2` (`Filter.Tendsto.frequently`, `tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within`)
+   plus `AnalyticOnNhd.eqOn_of_preconnected_of_frequently_eq` gives
+   `digamma_series`: `Complex.digamma (z + 1) = digSeries z` for all `-1 < z.re`.
+   The identity is kept as a non-private lemma for burner (B).
+3. **Bound (Stage D).** For `w` with `Re w ≥ 1`, write `z = w - 1`
+   (`Re z ≥ 0`), split at `N = ⌊‖z‖⌋₊ + 1`: head terms
+   `‖digTermC z m‖ ≤ 2/(m+1)` (via `‖z‖ ≤ 2‖(m+1)+z‖`, from
+   `‖(m+1)+z‖ ≥ (m+1)` by the real-part bound), so head
+   `≤ 2 * harmonic N ≤ 2(1 + log N)` (`harmonic_le_one_add_log`); tail
+   `‖digTermC z (m+N)‖ ≤ ‖z‖/(m+N+1)²`, so tail `≤ ‖z‖ * ∑' 1/(m+N+1)²
+   ≤ ‖z‖/N ≤ 1` (`tsum_one_div_sq_tail_le`, telescoping comparison
+   `1/(n+N+1)² ≤ 1/(n+N) - 1/(n+N+1)`, partial sums by induction
+   `sum_range_telescope'`, value by `tendsto_nhds_unique`). Total
+   `≤ γ + 2(1+L) + 1 ≤ 10L` with `L = log (2 + ‖w‖)`, using `γ < 2/3`
+   (`Real.one_half_lt_eulerMascheroniConstant`,
+   `Real.eulerMascheroniConstant_lt_two_thirds`) and `log 2 > 0.693`
+   (`Real.log_two_gt_d9`).
+
+### 10.2 Mathlib inventory (verified firsthand this session)
+
+Working: `hasDerivAt_of_tendstoUniformlyOn`;
+`hasDerivAt_of_tendsto_locally_uniformly_on'` (underscores, not camelCase);
+`tendstoUniformlyOn_tsum_nat`; `Summable.sum_add_tsum_nat_add` (method on
+`Summable`); `Real.BohrMollerup.tendsto_log_gamma`;
+`Real.tendsto_harmonic_sub_log` (+ `.neg`); `summable_one_div_nat_pow`
+(needs `Mathlib.Analysis.PSeries`); `harmonic_le_one_add_log` (root namespace,
+no hypothesis, needs `Mathlib.NumberTheory.Harmonic.Bounds`);
+`Complex.Gamma_ne_zero_of_re_pos`; `DifferentiableOn.analyticOnNhd`
+(needs `Mathlib.Analysis.Complex.CauchyIntegral`, takes an `IsOpen` argument);
+`AnalyticOnNhd.eqOn_of_preconnected_of_frequently_eq`
+(needs `Mathlib.Analysis.Analytic.IsolatedZeros`);
+`Complex.differentiableAt_Gamma (s) (hs : ∀ m, s ≠ -↑m)` (point FIRST);
+`Complex.digamma_def`, `logDeriv_apply`; `AnalyticAt.deriv`;
+`DifferentiableAt.fun_comp'` (takes the point `x` FIRST: `fun_comp' w hg hf`,
+result is the lambda form, unlike `.comp` which gives `g ∘ f`);
+`AnalyticOnNhd.deriv`; `DifferentiableOn.analyticAt`;
+`Complex.digamma_apply_add_one`; `Summable.of_norm_bounded`;
+`Real.one_half_lt_eulerMascheroniConstant`;
+`Real.eulerMascheroniConstant_lt_two_thirds`; `Real.log_two_gt_d9`
+(`0.6931471803 < Real.log 2`, NOT `0.693`); `Metric.tendstoUniformlyOn_iff`;
+`Metric.tendsto_atTop`; `HasDerivAt.ofReal_comp`, `HasDerivAt.comp_ofReal`;
+`Complex.ofReal_tsum`; `tsum_congr`; `HasDerivAt.fun_sum` (lambda form) vs
+`HasDerivAt.sum` (Pi-sum form); `DifferentiableOn.sum` (Pi-sum form);
+`HasDerivAt.div`; `HasDerivAt.const_add`; `Summable.tendsto_sum_tsum_nat`;
+`tendstoLocallyUniformlyOn_iff_filter`; `tendstoUniformlyOnFilter_iff_tendsto`;
+`Filter.Tendsto.frequently` (takes `∃ᶠ`, NOT `∀ᶠ` — convert with
+`Filter.Eventually.frequently`); `tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within`;
+`Complex.norm_real`; `Complex.abs_re_le_norm`; `Summable.tsum_le_tsum`;
+`Real.log_le_log`; `Nat.floor_le`; `Nat.lt_floor_add_one`;
+`Convex.isPreconnected`; `Complex.smul_re`; `Complex.norm_natCast`;
+`isOpen_lt`; `Complex.continuous_re`; `tendsto_nhds_unique`;
+`summable_nat_add_iff` (`Summable (fun n => f (n+k)) ↔ Summable f` —
+`.mpr` goes from `Summable f` to the shifted series);
+`summable_of_sum_range_le` (needs the bound `c` given explicitly, e.g.
+`(c := 1/(N:ℝ))`, else the second goal's `?c` stays a metavariable);
+`tendsto_one_div_atTop_nhds_zero_nat` (needs an ascribed expected type or
+the `𝕜` metavariable drifts — first attempt produced a spurious
+`ContinuousSMul ℚ≥0` synthesis failure); `tendsto_add_atTop_iff_nat`;
+`Summable.mul_left`; `tsum_mul_left`; `one_div_le_one_div_of_le`;
+`div_le_iff₀`; `div_mul_cancel₀`; `div_le_div_of_nonneg_left`;
+`div_le_one`; `norm_sub_le`; `norm_tsum_le_tsum_norm`; `Summable.norm`;
+`Complex.continuous_ofReal`; `Finset.sum_apply'` (exists but
+`(Finset.sum_apply').symm` needs parens; plain `simp only [Finset.sum_apply]`
+is the robust way to discharge Pi-sum/lambda funext goals).
+
+NOT existing / failed: `Finset.sum_apply` with explicit args in the assumed
+order (use it only inside `simp only`); `HasSum.telescope` / `Finset.sum_range_sub`
+(not found — telescoping partial sums proved by induction instead);
+`div_sub_div` (not found — the `1/(n+N) - 1/(n+N+1) = 1/((n+N)(n+N+1))`
+step done with `field_simp` + `ring`, with the `≠ 0` facts in context);
+`div_le_div_iff` (not found under that name); `Real.harmonic_le_one_add_log`
+(root name only); `le_or_lt` (use `le_total`); `inv_le_inv_of_le₀`; `abs_add`;
+`tendstoUniformlyOn_iff` (use `Metric.` prefix); `isOpen_ball` (use `Metric.`
+prefix); `DifferentiableAt.logDeriv`; bare `sum_add_tsum_nat_add` (method on
+`Summable`); `tendstoLocallyUniformlyOn_iff` (use
+`tendstoLocallyUniformlyOn_iff_filter`); `TendstoUniformlyOnFilter.mono`;
+`HasDerivAt.add_const` produces `(f · + c)`, not `(c + f ·)` — use `const_add`;
+`add_le_add_left (h) (c)` in this Mathlib puts `c` on the RIGHT
+(`a + c ≤ b + c`) — replaced both uses by `linarith` over a named hypothesis;
+`Real.eulerMascheroniConstant_nonneg` (not found — use
+`Real.one_half_lt_eulerMascheroniConstant` for `0 < γ`); `n!` factorial
+notation fails to parse inside parentheses — use `Nat.factorial n`;
+`Real.dist_eq` does not apply to ℂ dist — use `Complex.dist_eq`;
+`Finset.sum_range_succ'` puts the shifted sum first;
+`gcongr` sometimes closes the goal entirely (then a following tactic errors
+"No goals"); `field_simp` sometimes closes the goal (then trailing `ring`
+errors); `mul_le_mul_left` is not a rewrite rule; `Set.mem_setOf_eq` is
+deprecated — use `Set.mem_ofPred_eq`; `Convex ℂ` is wrong for a subset of ℂ
+as a real vector space — `Convex ℝ`; `Complex.digamma` displays as
+`(z+1).digamma` in error messages (dot-notation display, same term).
+
+### 10.3 Errors and fixes (this session, `dcheck1.lean`)
+
+* `HasDerivAt.congr_of_eventuallyEq` takes only ONE more argument (the
+  function eventuallyEq) — the derivative is fixed separately with
+  `.congr_deriv`. Fixed by `refine (hdiv.congr_of_eventuallyEq ?_).congr_deriv ?_`.
+* `Finset.sum_apply` explicit-arg order is not (finset, function, point) —
+  abandoned explicit use; `simp only [Finset.sum_apply]` discharges the
+  funext goal. `Finset.sum_apply'` exists but needs `(… ).symm` parens.
+* `le_or_lt` unknown — use `le_total`.
+* `mul_le_of_le_one_right` gives `↑m * r ≤ ↑m`, not `r * ↑m ≤ ↑m` — use
+  `mul_le_of_le_one_left`.
+* `fun m w : ℂ => …` ascribes the type to BOTH binders — write
+  `fun (m : ℕ) (w : ℂ) => …`.
+* `field_simp` left a numerator identity in `hasDerivAt_digTermC` — added
+  `ring` after it (field_simp does NOT always close the goal).
+* `DifferentiableOn` goal after `intro w hw` is `DifferentiableWithinAt`,
+  not `DifferentiableAt` — finish with `exact hdiv.differentiableWithinAt`.
+  Membership `hw : w ∈ {z | -1 < z.re}` is not usable by `linarith` directly
+  — introduce `have hw' : -1 < w.re := hw` first.
+* `DifferentiableAt.comp` dot-notation misplaces the hypothesis (result came
+  back as `?g ∘ f` with `g` a metavariable) — use
+  `DifferentiableAt.fun_comp' w hg hf` (point first, lambda-form result).
+* `Complex.differentiableAt_Gamma` takes the point first:
+  `differentiableAt_Gamma (w+1) (fun m => …)`.
+* `∀ᶠ n in Filter.atTop` without a binder type ascribes `n : ℝ` (from the
+  `(n:ℝ)` cast inside) — write `∀ᶠ (n : ℕ) in Filter.atTop`.
+* `1 / N` with `N : ℕ` in a `≤`-statement over ℝ fails with `HDiv ℝ ℝ ℕ` —
+  write `1 / (N:ℝ)`.
+* `apply summable_of_sum_range_le (fun n => ?_) (fun n => ?_)` mis-assigns
+  the hole goals (first bullet got goal `ℝ`, second got the nonneg goal, and
+  the bound `?c` stayed a metavariable) — use
+  `refine summable_of_sum_range_le (c := 1/(N:ℝ)) ?_ ?_` with `intro n`
+  in each bullet.
+* `norm_div` does not split `‖a * b‖` — add `norm_mul` after it.
+* `Real.log_two_gt_d9` is `0.6931471803 < Real.log 2` — use the lemma
+  directly in `linarith`, not via a `0.693` ascription.
+* `congr 1` closed the `digamma_series_real`/`digSeries` agreement goal
+  outright (the sides are defeq) — dropped the trailing `tsum_congr` block.
+* Doc comment `/-! -/` must come AFTER all `import` lines (transplant bug:
+  first `Digamma.lean` check failed with "invalid 'import' command, it must
+  be used in the beginning of the file").

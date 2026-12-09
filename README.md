@@ -43,8 +43,9 @@ lines is nothing; we have done millions.
   never be applied as written. CORRECTION Dec 9 (2): the sharp
   line bound `logDerivLineBound` is ALSO FALSE as stated
   (`not_logDerivLineBound_of_zero`). Live target:
-  `logDerivStripBoundOffLine` (stated, not proved; blockers: a
-  digamma bound + differentiated Poisson–Jensen), with an
+  `logDerivStripBoundOffLine` (stated, not proved; blocker:
+  differentiated Poisson–Jensen (B) — the digamma bound (A) is
+  proved Dec 9 with C = 10, `Digamma.lean`, 0 sorries), with an
   exponent-3 conditional assembly already proved).
 - **Spec, sorry-marked:** `ExplicitFormulaCore/Spec.lean` — the target
   theorems (zero counting, truncated + smoothed
@@ -63,9 +64,10 @@ lines is nothing; we have done millions.
   beats log(1/ε)) — both conditional negations proved in Lean,
   Dec 9. The live target is the off-line bound
   `logDerivStripBoundOffLine` (stated in `ExplicitFormula.lean`,
-  not proved; exact blockers: a digamma bound + differentiated
-  Poisson–Jensen from the `circle_bound`), with an exponent-3
-  conditional assembly already proved. The `(log Nx)²` exponent
+  not proved; exact blocker: differentiated Poisson–Jensen from
+  the `circle_bound` (B) — the digamma bound (A) is proved),
+  with an exponent-3 conditional assembly already proved.
+  The `(log Nx)²` exponent
   via the line-bound route is dead; recovering it needs a
   residue-sum route (exact residues + multiplicity handling) or a
   Spec weakening to `(log Nx)³` (decision open). The truncated
