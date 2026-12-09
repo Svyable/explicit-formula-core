@@ -112,15 +112,16 @@ status:
     identity (contour shift to Re s -> -inf). The chi = 1
     gap is half-reduced Dec 9 in ZetaBound.lean:
     zetaLogDerivOffLineBound follows from GRH + the new def
-    zetaXiLogDerivOffLineBound (reduction proved), whose blocker is
-    the sharp interval count zetaIntervalZeroCountBound (stated
-    exactly; Jensen from the wide sup bound alone loses (pi/4)|t|);
-    and perronIntegrand_residue_one proves the s = 1 pole term
-    (residue x/2), the first step of the zeta assembly, which
+    zetaXiLogDerivOffLineBound (reduction proved), whose analytic
+    input, the sharp interval count zetaIntervalZeroCountBound, is
+    PROVED Dec 9 in ZetaInterval.lean — so zeta gap part 1 now
+    needs only the differentiated Poisson-Jensen assembly for
+    zetaXi; and perronIntegrand_residue_one proves the s = 1 pole
+    term (residue x/2), the first step of the zeta assembly, which
     otherwise needs a rectangle identity + the residue/zero-sum
     route (the chi != 1 contour-shift route loses a log). Next:
-    the corrected residue identity, then the zeta interval count.
-    NOTE (Dec 9): SmoothedBound.lean imports Spec.lean
+    the corrected residue identity, then the zetaXi Poisson-Jensen
+    assembly. NOTE (Dec 9): SmoothedBound.lean imports Spec.lean
     (the one exception to lanes-never-import-Spec) since its purpose
     is Spec wiring; if Spec later imports SmoothedBound to discharge
     its sorry that is a cycle — the wiring must instead move
@@ -567,7 +568,7 @@ alignment:
       lean: "ExplicitFormulaCore.zetaLogDerivOffLineBound"
       module: "ExplicitFormulaCore"
       status: "pending"
-      note: "Stated as a Prop def in SmoothedBound.lean; not proved. The plain off-line bound is FALSE for chi = 1 (pole at s = 1); the bound is for (zeta'/zeta)(s) + 1/(s-1) at level 1. REDUCED Dec 9 (zetaLogDerivOffLineBound_of_zetaXiLogDerivBound in ZetaBound.lean, proved, sorry-free, standard axioms): GRH + zetaXiLogDerivOffLineBound (same-shaped bound for zetaXi'/zetaXi, stated exactly as a Prop def in ZetaBound.lean) implies it, via the transfer identity zetaXi_logDeriv_eq and the gamma bound gammaR_logDeriv_bound. Remaining blocker: zetaXiLogDerivOffLineBound, whose missing analytic input is the sharp interval count zetaIntervalZeroCountBound (also a Prop def in ZetaBound.lean; Jensen from the wide sup bound alone loses (pi/4)|t| because ||zetaXi (2+it)|| is exponentially small)."
+      note: "Stated as a Prop def in SmoothedBound.lean; not proved. The plain off-line bound is FALSE for chi = 1 (pole at s = 1); the bound is for (zeta'/zeta)(s) + 1/(s-1) at level 1. REDUCED Dec 9 (zetaLogDerivOffLineBound_of_zetaXiLogDerivBound in ZetaBound.lean, proved, sorry-free, standard axioms): GRH + zetaXiLogDerivOffLineBound (same-shaped bound for zetaXi'/zetaXi, stated exactly as a Prop def in ZetaBound.lean) implies it, via the transfer identity zetaXi_logDeriv_eq and the gamma bound gammaR_logDeriv_bound. Remaining step: the differentiated Poisson-Jensen assembly for zetaXi from the wide sup bound (Z2) + the sharp interval count (zetaIntervalZeroCountBound, PROVED Dec 9) discharging zetaXiLogDerivOffLineBound."
     - source: "Zeta contour-shift assembly (chi = 1 gap, part 2) (SmoothedBound.lean)"
       lean: "ExplicitFormulaCore.zetaSmoothedAssemblyGap"
       module: "ExplicitFormulaCore"
@@ -587,12 +588,22 @@ alignment:
       lean: "ExplicitFormulaCore.zetaXiLogDerivOffLineBound"
       module: "ExplicitFormulaCore"
       status: "pending"
-      note: "Stated as a Prop def in ZetaBound.lean; not proved. The remaining blocker for zetaLogDerivOffLineBound. Its missing analytic input is zetaIntervalZeroCountBound (sharp interval count)."
+      note: "Stated as a Prop def in ZetaBound.lean; not proved. The remaining step for zetaLogDerivOffLineBound. Its missing analytic input (zetaIntervalZeroCountBound) was PROVED Dec 9; what remains is the differentiated Poisson-Jensen assembly for zetaXi from the wide sup bound (Z2) + that count."
     - source: "Sharp interval zero count for zetaXi (ZetaBound.lean)"
       lean: "ExplicitFormulaCore.zetaIntervalZeroCountBound"
       module: "ExplicitFormulaCore"
-      status: "pending"
-      note: "Stated as a Prop def in ZetaBound.lean; not proved. Jensen divisor count on closedBall (2 + t*i) 2 <= K*log(|t|+2). Jensen from the wide sup bound (Z2) alone loses (pi/4)|t| because ||zetaXi (2+it)|| is exponentially small; a different disc placement or normalization is needed."
+      status: "proved"
+      note: "PROVED Dec 9 (zetaIntervalZeroCountBound_proved in ZetaInterval.lean, sorry-free, standard axioms). Route: the chi != 1 convexity route transferred to the pole-removed zeta function g(s) = (s-1)*zeta(s), g(1) = 1 — the naive Jensen from Z2 loses (pi/4)|t| because ||zetaXi(2+it)|| is exponentially small, and moving the centre right does not fix it. Boundary bounds via FE + gamma_ratio_even (Re = -1) and the Dirichlet series (Re = 2); three-lines on g(z)(z+2)^(-5/2) gives ||g z|| <= 216*(|Im z|+2)^(5/2) on -1 <= Re <= 2; Jensen for g (centre ||g(2+it)|| >= 1/4) + divisor transfer (analyticOrderAt zetaXi = analyticOrderAt g on the disc, factor s*GammaR s analytic/nonzero except at 0 where both are nonzero). Explicit K = (log 11232/log 2 + 3)/log(5/4)."
+    - source: "Pole-removed zeta function g(s) = (s-1)*zeta(s) (ZetaInterval.lean)"
+      lean: "ExplicitFormulaCore.zetaPoleRemoved_norm_le_strip"
+      module: "ExplicitFormulaCore"
+      status: "proved"
+      note: "Proved Dec 9, sorry-free, standard axioms. ||g z|| <= 216*(|Im z|+2)^(5/2) on -1 <= Re z <= 2, via three-lines on g(z)(z+2)^(-5/2). The convexity def zetaPoleRemovedConvexityBound is discharged by zetaPoleRemovedConvexityBound_proved in the same file."
+    - source: "Interval zero count for the pole-removed zeta function (ZetaInterval.lean)"
+      lean: "ExplicitFormulaCore.zetaPoleRemoved_interval_zero_count"
+      module: "ExplicitFormulaCore"
+      status: "proved"
+      note: "Proved Dec 9, sorry-free, standard axioms. Jensen divisor count for g on closedBall (2 + t*i) 2 <= K*log(|t|+2), explicit K = (log 11232/log 2 + 3)/log(5/4); centre ||g(2+it)|| >= 1/4 from the Dirichlet series. Supporting lemmas in the same file: zetaPoleRemoved_eq_of_ne_one, zetaPoleRemoved_one, differentiableAt_zetaPoleRemoved_of_eq_one/ne_one, differentiable_zetaPoleRemoved, zetaPoleRemoved_analyticOnNhd, zetaPoleRemoved_zero (+_ne_zero), riemannZeta_norm_le_on_re_neg_one, zetaPoleRemoved_norm_le_on_re_neg_one/two, zetaPoleRemoved_mul_cpow_norm_le_of_mem_strip (+_isBigO_strip), zetaPoleRemoved_centre_norm_ge_quarter, divisor_sum_zetaPoleRemoved_le_of_sup_bound, zetaXi_zero, gammaR_ne_zero_of_mem_closedBall_two, differentiableAt_gammaR_of_re_gt_neg_one, zetaXi_analyticOrderAt_eq_zetaPoleRemoved, zetaXi_divisor_eq_zetaPoleRemoved_divisor — all proved Dec 9, sorry-free, standard axioms."
     - source: "Weak interval zero count for zeta, O(T log T) (ZetaBound.lean)"
       lean: "ExplicitFormulaCore.zeta_interval_zero_count_weak"
       module: "ExplicitFormulaCore"

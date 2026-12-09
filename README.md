@@ -84,9 +84,11 @@ lines is nothing; we have done millions.
   FALSE as stated for even χ, see below),
   then the zeta gaps (χ = 1 — Dec 9 in `ZetaBound.lean`: the
   pole-subtracted off-line bound is REDUCED to the zetaXi bound
-  (reduction proved; blocker is the sharp interval count
-  `zetaIntervalZeroCountBound`, stated exactly), and the s = 1 pole
-  term (residue x/2) is proved as `perronIntegrand_residue_one`),
+  (reduction proved); Dec 9 in `ZetaInterval.lean`: the sharp
+  interval count `zetaIntervalZeroCountBound` is PROVED, so zeta
+  gap part 1 needs only the differentiated Poisson–Jensen assembly
+  for zetaXi; and the s = 1 pole term (residue x/2) is proved as
+  `perronIntegrand_residue_one`),
   then Bach (3)/(4).),
   with an exponent-3
   conditional assembly already proved — and the unconditional
