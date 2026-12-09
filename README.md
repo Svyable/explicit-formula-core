@@ -33,7 +33,11 @@ lines is nothing; we have done millions.
   complete for ALL characters**: `Spec.zeroCount_bound` and
   `Spec.zeros_finite_of_isCompact` are proved, standard axioms only),
   `ZeroSum.lean` (Dec 9: the zero-sum bound (Z), Bach (4) — dyadic
-  blocks from (N) + `|x^ρ| = √x` under GRH; 0 sorries).
+  blocks from (N) + `|x^ρ| = √x` under GRH; 0 sorries),
+  `ExplicitFormula.lean` (Dec 9: (E) reduction —
+  `smoothed_explicit_bound_of_logDeriv_bound`, the smoothed bound
+  for χ ≠ 1 conditional on the (L′/L) strip bound
+  `logDerivStripBound`; 0 sorries).
 - **Spec, sorry-marked:** `ExplicitFormulaCore/Spec.lean` — the target
   theorems (zero counting, truncated + smoothed
   explicit formula, Bach Lemma 1 parts (3)(4)), each with its exact
@@ -44,9 +48,13 @@ lines is nothing; we have done millions.
   `LZeros` now lives in `Basic.lean`, breaking the old import cycle)
   and (Z) the zero-sum bound is DONE (`Spec.zeroSum_tsum_bound`;
   `GRHNonvanishing`/`GRHZerosOnLine` now live in `Basic.lean`).
-  Next is (E) the truncated + smoothed explicit formula, then Bach /
-  LLS / Fan–Pollack inputs. (P1′), (P2′), (P3′) and the smoothed
-  Perron assembly are DONE and proved in `Perron.lean` — the
+  (E) is REDUCED, not proved: the smoothed bound for χ ≠ 1 follows
+  from the (L′/L) strip bound `logDerivStripBound` — that is the
+  next target, the one lemma that flips (E). The truncated formula
+  additionally needs a truncated Perron for ψ + a multiplicity
+  decision, and χ = 1 needs the pole subtraction. Then Bach / LLS /
+  Fan–Pollack inputs. (P1′), (P2′), (P3′) and the smoothed Perron
+  assembly are DONE and proved in `Perron.lean` — the
   `Re s > 1` / `s(s+1)` / `σ = 2` forms in the old decomposition doc
   are false for Mathlib's `mellin`; the corrected forms live at
   `σ = -2`, see `research/PERRON-ASSEMBLY-NOTES.md`.

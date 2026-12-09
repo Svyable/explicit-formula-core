@@ -11,7 +11,8 @@ project:
     files. GRH enters only as explicit hypotheses; Perron at Re s = 2 and zero
     counting are unconditional. sorry_count 4, all in Spec.lean by design (the
     work list); the proved files Basic/Chebyshev/Continuity/Perron/
-    CompletedGrowth/ZeroCounting/ZetaZeroCounting/ZeroSum are sorry-free.
+    CompletedGrowth/ZeroCounting/ZetaZeroCounting/ZeroSum/ExplicitFormula
+    are sorry-free.
   authors:
     - "Sven Hardy Benson"
   license: "Apache-2.0"
@@ -43,9 +44,9 @@ sources:
 #
 # sorry_count counts tactic `sorry` lines (grep -E '^\s*sorry\s*$'):
 # 0 in Basic/Chebyshev/Continuity/Perron/CompletedGrowth/ZeroCounting/
-# ZetaZeroCounting/ZeroSum (proved files), 4 in Spec.lean by design.
-# When a Spec theorem is proved, move it to a proved file and update this
-# count AND the workflow gate together.
+# ZetaZeroCounting/ZeroSum/ExplicitFormula (proved files), 4 in Spec.lean
+# by design. When a Spec theorem is proved, move it to a proved file and
+# update this count AND the workflow gate together.
 status:
   scope: >-
     Proved, Lean green (exit 0, Dec 8–9, 2026), sorry-free: the definitions
@@ -59,10 +60,12 @@ status:
     primitive non-principal case via Jensen + circle bound, zeta case
     in ZetaZeroCounting.lean, imprimitive reduction, bridge to
     Spec.zeroCount), and the zero-sum bound (ZeroSum.lean, Dec 9:
-    dyadic-block estimate from (N) + |x^rho| = sqrt x under GRH).
-    Pending (sorry-marked in Spec.lean, the work list, not a
-    dependency): the truncated and smoothed explicit formulas, and
-    Bach Lemma 1 parts (3) and (4).
+    dyadic-block estimate from (N) + |x^rho| = sqrt x under GRH),
+    and the (E) reduction (ExplicitFormula.lean, Dec 9: the smoothed
+    bound for chi != 1 follows from the (L'/L) strip bound
+    logDerivStripBound, still open). Pending (sorry-marked in
+    Spec.lean, the work list, not a dependency): the truncated and
+    smoothed explicit formulas, and Bach Lemma 1 parts (3) and (4).
   sorry_count: 4
   sorry_in_definitions: 0
   axioms: ["propext", "Classical.choice", "Quot.sound"]
@@ -265,6 +268,16 @@ alignment:
       module: "ExplicitFormulaCore"
       status: "proved"
       note: "Proved Dec 9, sorry-free."
+    - source: "Smoothed explicit bound from the (L'/L) strip bound (E, conditional) (ExplicitFormula.lean)"
+      lean: "ExplicitFormulaCore.smoothed_explicit_bound_of_logDeriv_bound"
+      module: "ExplicitFormulaCore"
+      status: "proved"
+      note: "Proved Dec 9, sorry-free, CONDITIONAL on logDerivStripBound (the (L'/L) strip bound, still open). For chi != 1; chi = 1 needs the pole subtraction."
+    - source: "The (L'/L) strip bound (E blocker) (ExplicitFormula.lean, hypothesis)"
+      lean: "ExplicitFormulaCore.logDerivStripBound"
+      module: "ExplicitFormulaCore"
+      status: "pending"
+      note: "Stated as a Prop hypothesis in ExplicitFormula.lean; not proved. The only blocker for the smoothed bound (chi != 1)."
     - source: "Truncated explicit formula (E) (Spec.lean, target)"
       lean: "ExplicitFormulaCore.explicitFormula_truncated"
       module: "ExplicitFormulaCore"
