@@ -72,8 +72,11 @@ lines is nothing; we have done millions.
   is DONE Dec 9: proved for χ ≠ 1 (C = 8·∏_{p|N}(1+p), A = 7/2,
   via the reflection formula + three-lines) and proved FALSE
   for χ = 1 (pole at s = 1), so (D1) short-interval zero count
-  is now unconditional for χ ≠ 1 and (B1) is the ONLY remaining
-  blocker for (B)), with an exponent-3
+  is now unconditional for χ ≠ 1, and (B1) is DONE Dec 9
+  (differentiated Poisson–Jensen proved, def statement
+  unchanged). (B) now assembles from (B1)+(D1)+(C3)+
+  `circle_bound`+(C4) via `logDeriv_offLine_of_completed_bound`),
+  with an exponent-3
   conditional assembly already proved.
   The `(log Nx)²` exponent
   via the line-bound route is dead; recovering it needs a

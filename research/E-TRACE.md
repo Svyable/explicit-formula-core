@@ -1479,3 +1479,178 @@ only applies for `Re z ≤ 2`).
 4. Note for the record: the sharp gamma ratio did NOT need the digamma
    series — the reflection-formula route is shorter. If a future target
    needs the digamma-series split-sum estimate, it remains unwritten.
+
+## 13. Differentiated Poisson–Jensen (B1) PROVED (3CORE-2 B1 burner, Dec 9, 2026)
+
+`differentiatedPoissonJensen_proof : differentiatedPoissonJensen` in
+`ExplicitFormulaCore/LogDeriv.lean`. `lake env lean
+ExplicitFormulaCore/LogDeriv.lean` exit 0 (68 s), zero `sorry`/`admit`/`axiom`
+in the file, standard axioms only for every new theorem (see §13.6). The
+def's statement is untouched; only its doc comment and the file-header
+status lines were updated. (B1) is unconditional complex analysis — no GRH
+anywhere. With (B2) proved Dec 9 (§12), (B) now has its last missing piece:
+the coordinator can assemble (B) from (B1) + (D1) + (C3) + `circle_bound`
++ (C4) as in §11.10 item 4.
+
+### 13.1 Statement check (before burning hours): the def is TRUE as stated
+
+* Kernel `K(θ) = 2∂P/∂z` of the Poisson kernel, verified by direct
+  Wirtinger computation; also `K = 2ζ/(ζ−v)²` with `ζ = Re^{iθ}`,
+  `v = z−c` (cross-multiplying uses `ζ·ζ̄ = R²`).
+* Zero term `1/(w−a) + ā/(R²−āw)` matches the `(1/2)·(g'/g)`-doubled
+  Blaschke factor `g(w) = R(w−a)/(R²−āw)`.
+* Sanity checks: `f ≡ 1` (both sides 0); `f(z) = z`; `f(z) = z−a`.
+  Boundary zeros (`|u−c| = R`) contribute 0 to the zero sum, so summing
+  the divisor over the closed ball is harmless.
+
+### 13.2 Parenthesization trap (found at the final step — read this first)
+
+The def's divisor sum sits INSIDE the circle integral as elaborated:
+`∫ θ, ... + ∑ᶠ u, ...` binds the `+ ∑ᶠ` into the integrand, i.e. the def
+reads `(1/2π) ∫ θ, (log|f| · kernel(θ) + ∑ᶠ u, (divisor) u · β_u)`.
+Verified by probing `intervalIntegral.integral_add` (it fires on the
+def's integrand, so the sum is inside) and by the elaborated goal
+display (the `+ ∑ᶠ` is indented under the integral body). The def is
+still TRUE and still the usual formula: the sum is constant in `θ`, so
+`(1/2π) ∫₀^{2π} (A θ + S) dθ = (1/2π) ∫ A θ dθ + S`. The proof handles
+it by splitting the integral (`intervalIntegral.integral_add` +
+`intervalIntegral.integral_const`, `(2π − 0) • S`, then `1/(2π) · 2π = 1`
+via `div_mul_cancel₀`). This is recorded in the def's doc comment.
+DO NOT "fix" the def's parentheses — the statement is true as written.
+
+### 13.3 Route (5 steps, all in `LogDeriv.lean`)
+
+1. **Kernel identity** (`diffPoissonKernel_eq`): the def's kernel equals
+   `2ζ/(ζ−v)²`, the complex derivative of the Herglotz–Riesz kernel in
+   its second argument (`hasDerivAt_herglotzRieszKernel`).
+2. **Holomorphic Poisson integral** (`poissonIntegralHol`,
+   `hasDerivAt_poissonIntegralHol`): `Φ(w) = (1/2π)∫ log‖f‖·(Herglotz–
+   Riesz kernel) dθ`, differentiated under the integral sign via
+   `intervalIntegral.hasDerivAt_integral_of_dominated_loc_of_deriv_le`
+   (dominated on `ball w₀ ρ`, `ρ = (R−‖w₀−c‖)/2`, bound
+   `θ ↦ (2R/(R−r)²)·|log‖f‖|`).
+3. **Poisson–Jensen value formula** (`poissonJensen_value`): `log‖f w‖ =
+   (Φ w).re + ∑ᶠ u, (D u:ℝ)·log‖R(w−u)/(R²−conj(u−c)(w−c))‖`, via the
+   factorization (`exists_factorization`, from
+   `MeromorphicOn.extract_zeros_poles` + Lemma A
+   `meromorphicOrderAt_ne_top_of_analyticOnNhd`), the codiscrete
+   `extract_zeros_poles_log` transport to the sphere, the per-factor
+   identities `circleAverage_log_sub` (interior via
+   `HarmonicOnNhd.circleAverage_re_herglotzRieszKernel_smul` on
+   `log‖(R²−conj(u−c)(x−c))/R‖`; boundary via Mathlib's
+   `circleAverage_re_herglotzRieszKernel_mul_log`), and the per-factor
+   Blaschke identity.
+4. **Log-norm Fréchet derivative** (`hasFDerivAt_log_norm`):
+   `w ↦ log‖φ w‖` has real derivative `h ↦ Re((φ'/φ z)·h)`, via
+   `log‖φ w‖ = (1/2)·log((φ w·conj(φ w)).re)`; plus
+   `hasFDerivAt_re_of_hasDerivAt` for `w ↦ (φ w).re`.
+5. **Assembly** (`differentiatedPoissonJensen_proof`): value formula near
+   `z` (where `f ≠ 0`) ⇒ the Fréchet derivatives of `log‖f‖` and of the
+   sum side agree (`HasFDerivAt.unique` + `congr_of_eventuallyEq`);
+   evaluating the linear-map identity at `h = 1` and `h = i`
+   (`Complex.mul_I_re`) gives the re/im parts; `Complex.ext` + the
+   per-factor identity `hbeta` (`deriv (B u) z / B u z = β_u`, via the
+   div rule + `field_simp` + `ring`) gives
+   `deriv f z / f z = deriv Φ z + ∑ᶠ u, (D u:ℂ)·β_u`; the kernel
+   identity converts `deriv Φ z` to the def's integral (§13.2).
+
+### 13.4 New lemmas (all in `LogDeriv.lean`, in order)
+
+`diffPoissonKernel_eq`, `hasDerivAt_herglotzRieszKernel`,
+`poissonIntegralHol` (def), `hasDerivAt_poissonIntegralHol`,
+`poissonIntegrand_integrable`, `re_poissonIntegralHol`,
+`meromorphicOrderAt_ne_top_of_analyticOnNhd`,
+`exists_factorization`, `Complex.div_ofReal_re`,
+`circleAverage_log_sub_of_interior`,
+`circleAverage_log_sub_of_boundary`, `circleAverage_log_sub`,
+`continuous_re_herglotzRieszKernel_circleMap`,
+`circleIntegrable_re_kernel_mul`, `circleIntegrable_finset_sum`,
+`finprod_fun_apply`, `poissonJensen_value`, `hasFDerivAt_log_norm`,
+`hasFDerivAt_re_of_hasDerivAt`, `hasFDerivAt_finset_sum`,
+`ContinuousLinearMap.finset_sum_apply`, `Complex.re_finset_sum`,
+`Complex.im_finset_sum`, `derivPoissonIntegrand_integrable`,
+`differentiatedPoissonJensen_proof`.
+
+### 13.5 Errors / fixes (exact Lean error text for the hard ones)
+
+* `Complex.mul_I_re` etc. probed first: `ring` FAILS on
+  `conj (exp (θ * I)) = exp (-θ * I)` after the `rw`s
+  (`The ring tactic failed to close the goal. Use ring_nf...`) because
+  plain `ring` does not normalize the coercion `↑(-θ)` to `-↑θ`;
+  `ring_nf` closes it.
+* `HasDerivAt.const_mul` produces derivative `↑R * 1`, not `↑R`, and
+  function `fun y => ↑R * (id y - u)`:
+  `error: Type mismatch / HasDerivAt.const_mul (↑R) ... has type
+  HasDerivAt (fun y => ↑R * (id y - u)) (↑R * 1) z but is expected to
+  have type HasDerivAt (fun w => ↑R * (w - u)) (↑R) z`.
+  Fix: `.congr_deriv (by simp)`.
+* `field_simp` in `hbeta` left `(↑R² + c·conj(u−c) − conj(u−c)·z)⁻¹`
+  in the goal and `ring` could not close it: `field_simp` did not know
+  the Blaschke denominator was nonzero (only `z − u ≠ 0` was in
+  context). Fix: `have hDd : (R:ℂ)^2 - conj (u - c) * (z - c) ≠ 0 :=
+  hden u hu` before `field_simp`.
+* `rw [h0]` on a goal `(fun i => ↑(D i) * ...) u = 0`:
+  `error: Tactic rewrite failed: Did not find an occurrence of the
+  pattern D u` — the `D u` is under an un-beta-reduced lambda
+  application. Fix: `show (↑(D u) : ℂ) * (...) = 0` first.
+* `Complex.re_finset_sum` / `Complex.im_finset_sum` do NOT apply to a
+  finsum `∑ᶠ`: `error: Tactic rewrite failed: Did not find an
+  occurrence of the pattern (∑ i ∈ ?m, ?f i).re in the target
+  expression (∑ᶠ (u : ℂ), ...).re`. Fix: convert the finsum to the
+  Finset sum over `S` first (`finsum_eq_sum_of_support_subset`).
+* `ContinuousLinearMap.restrictScalars_apply` does NOT exist
+  (`error(lean.unknownIdentifier)`); restrictScalars application is
+  defeq only — drop it from `simp only` sets and let `exact` close by
+  defeq. `ContinuousLinearMap.add_apply` / `smul_apply` are deprecated;
+  use root `add_apply` / `smul_apply`.
+* `add_left_inj` is the RIGHT-cancel iff in this Mathlib rev
+  (pattern `?b + ?a = ?c + ?a`); use `congr 1` to strip a common
+  summand instead.
+* `field_simp` at the very end mangled the goal (it normalized INSIDE
+  the integrals, producing two syntactically different integral atoms
+  `ring` cannot identify). Fix: finish the `(1/2π)·(2π) = 1` arithmetic
+  by hand — `rw [mul_add]`, `congr 1`, `← mul_assoc`,
+  `div_mul_cancel₀ 1 h2π`, `one_mul` — never `field_simp` a goal
+  containing integrals.
+* Transplant gotcha 1: the theorem must come AFTER the def in the file.
+  Placing `differentiatedPoissonJensen_proof` before the def made Lean
+  elaborate `differentiatedPoissonJensen` as a fresh auto-bound sort
+  variable: `error: type of theorem
+  ExplicitFormulaCore.differentiatedPoissonJensen_proof is not a
+  proposition / {differentiatedPoissonJensen : Sort u_1} →
+  differentiatedPoissonJensen`. Helper lemmas stay before the def;
+  only the theorem moved after it.
+* Transplant gotcha 2: `b1check.lean` used `open Metric Complex
+  MeasureTheory`; `LogDeriv.lean` does not. `circleMap`,
+  `herglotzRieszKernel`, `continuous_circleMap` are root-namespace
+  Mathlib names (fine), but `volume`, `Integrable`,
+  `AEStronglyMeasurable` need `MeasureTheory.` qualification (31 / 15 /
+  5 occurrences). `IntervalIntegrable` and `intervalIntegral.*` are
+  root-namespace and need no qualification.
+
+### 13.6 Axioms (`#print axioms`, verbatim, in the transplanted file)
+
+```
+'ExplicitFormulaCore.differentiatedPoissonJensen_proof' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ExplicitFormulaCore.poissonJensen_value' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ExplicitFormulaCore.hasDerivAt_poissonIntegralHol' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ExplicitFormulaCore.hasFDerivAt_log_norm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ExplicitFormulaCore.derivPoissonIntegrand_integrable' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ExplicitFormulaCore.exists_factorization' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ExplicitFormulaCore.hasFDerivAt_re_of_hasDerivAt' depends on axioms: [propext, Classical.choice, Quot.sound]
+```
+
+### 13.7 Files
+
+* `ExplicitFormulaCore/LogDeriv.lean` — the deliverable (3835 lines;
+  +1506/−3 vs branch head). The def statement is byte-identical; only
+  its doc comment and the file-header status lines changed.
+* Scratch files `b1check.lean`, `b1probe.lean`, `b1axcheck.lean`
+  (repo root) — DELETED after transplant verification.
+
+### 13.8 Next steps (for the coordinator)
+
+1. (B1) is DONE. Assemble (B): (B1) + (D1) + (C3) + `circle_bound` +
+   (C4) as in §11.10 item 4, feeding `logDeriv_offLine_of_completed_bound`.
+2. The (B1) proof is the full unconditional differentiated
+   Poisson–Jensen formula; nothing in it is conditional or a fragment.

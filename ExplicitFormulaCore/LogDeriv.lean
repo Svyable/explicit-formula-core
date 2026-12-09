@@ -43,7 +43,8 @@ here (all exit 0, standard axioms):
   `L·(z+2)^(-3/2)`, and the primitive-character reduction; the def is
   false for `χ = 1` (`not_LFunctionConvexityBound_one`, pole at `s = 1`).
 
-Exact remaining blocker, stated as a `Prop` definition (not proved):
+Former blocker (B1), now proved (`differentiatedPoissonJensen_proof`,
+Dec 9, 2026, exit 0, standard axioms only):
 
 * (B1) `differentiatedPoissonJensen` — the differentiated
   Poisson–Jensen formula for analytic functions on a disc. Mathlib has
@@ -2209,7 +2210,1201 @@ theorem not_LFunctionConvexityBound_one :
 
 
 
-/-- (B1) Differentiated Poisson–Jensen formula (BLOCKER, not proved).
+/-- Kernel identity (B1, step 1): the differentiated-Poisson kernel in the
+`differentiatedPoissonJensen` def equals `2 * ζ / (ζ - v)^2`, the complex
+derivative of the Herglotz–Riesz kernel in its second argument. -/
+lemma diffPoissonKernel_eq {R : ℝ} (_hR : 0 < R) {ζ v : ℂ}
+    (hζ : ‖ζ‖ = R) (hv : ‖v‖ < R) :
+    2 * ((R : ℂ) ^ 2 - conj v * ζ) / ((ζ - v) ^ 2 * (conj ζ - conj v))
+      = 2 * ζ / (ζ - v) ^ 2 := by
+  have hζv : ζ - v ≠ 0 := by
+    intro h
+    have hzv : ζ = v := sub_eq_zero.mp h
+    rw [hzv] at hζ
+    linarith [norm_nonneg v, hv]
+  have hζv' : conj ζ - conj v ≠ 0 := by
+    rw [← map_sub]
+    intro h
+    apply hζv
+    have hnorm : ‖conj (ζ - v)‖ = 0 := by rw [h, norm_zero]
+    rw [Complex.norm_conj] at hnorm
+    exact norm_eq_zero.mp hnorm
+  have hζζ : ζ * conj ζ = (R : ℂ) ^ 2 := by
+    rw [Complex.mul_conj, Complex.normSq_eq_norm_sq, hζ]
+    norm_cast
+  field_simp
+  rw [mul_sub, ← hζζ]
+  ring
+
+/-- Derivative of the Herglotz–Riesz kernel in its second argument. -/
+lemma hasDerivAt_herglotzRieszKernel {c w z : ℂ} (hz : z ≠ w) :
+    HasDerivAt (fun w => herglotzRieszKernel c w z) (2 * (z - c) / (z - w) ^ 2) w := by
+  have hzw : z - w ≠ 0 := sub_ne_zero.mpr hz
+  have hsub : (z - c) - (w - c) = z - w := by ring
+  have hnum : HasDerivAt (fun w => (z - c) + (w - c)) 1 w := by
+    refine ((hasDerivAt_const w (z - c)).add ((hasDerivAt_id w).sub_const c)).congr_deriv ?_
+    simp
+  have hden : HasDerivAt (fun w => (z - c) - (w - c)) (-1) w := by
+    refine ((hasDerivAt_const w (z - c)).sub ((hasDerivAt_id w).sub_const c)).congr_deriv ?_
+    simp
+  have h := hnum.div hden (by rw [hsub]; exact hzw)
+  show HasDerivAt (fun w => ((z - c) + (w - c)) / ((z - c) - (w - c)))
+    (2 * (z - c) / (z - w) ^ 2) w
+  refine h.congr_deriv ?_
+  rw [hsub]
+  rw [div_eq_div_iff (pow_ne_zero 2 hzw) (pow_ne_zero 2 hzw)]
+  ring
+
+/-- The holomorphic Poisson integral of `log |f|` on the circle: the
+holomorphic function whose real part is the Poisson integral of `log |f|`. -/
+noncomputable def poissonIntegralHol (f : ℂ → ℂ) (c : ℂ) (R : ℝ) (w : ℂ) : ℂ :=
+  (1 / (2 * Real.pi) : ℂ) * ∫ θ : ℝ in (0 : ℝ)..(2 * Real.pi),
+    (Real.log ‖f (circleMap c R θ)‖ : ℂ) * herglotzRieszKernel c w (circleMap c R θ)
+
+/-- Differentiating the holomorphic Poisson integral under the integral sign
+(B1, step 2): `poissonIntegralHol` is differentiable at every interior point,
+with derivative the integral of `log |f|` against the differentiated kernel
+`2 * (ζ - c) / (ζ - w)^2` (which equals the def's kernel by
+`diffPoissonKernel_eq`). -/
+lemma hasDerivAt_poissonIntegralHol {R : ℝ} {c : ℂ} {f : ℂ → ℂ} (hR : 0 < R)
+    (hf : AnalyticOnNhd ℂ f (Metric.closedBall c R))
+    {w₀ : ℂ} (hw₀ : w₀ ∈ Metric.ball c R) :
+    HasDerivAt (poissonIntegralHol f c R)
+      ((1 / (2 * Real.pi) : ℂ) * ∫ θ : ℝ in (0 : ℝ)..(2 * Real.pi),
+        (Real.log ‖f (circleMap c R θ)‖ : ℂ)
+          * (2 * (circleMap c R θ - c) / (circleMap c R θ - w₀) ^ 2)) w₀ := by
+  have hw₀n : ‖w₀ - c‖ < R := by
+    rwa [Metric.mem_ball, dist_eq_norm] at hw₀
+  set ρ : ℝ := (R - ‖w₀ - c‖) / 2 with hρ_def
+  set r : ℝ := ‖w₀ - c‖ + ρ with hr_def
+  have hρ : 0 < ρ := by rw [hρ_def]; linarith
+  have hr : ‖w₀ - c‖ < r := by rw [hr_def]; linarith
+  have hrR : r < R := by rw [hr_def, hρ_def]; linarith
+  have hrpos : 0 < R - r := by linarith
+  have h2π : (0 : ℝ) ≤ 2 * Real.pi := by positivity
+  -- the log term is interval-integrable on the circle
+  have hmero : MeromorphicOn f (Metric.sphere c |R|) := by
+    rw [abs_of_pos hR]
+    exact (hf.mono Metric.sphere_subset_closedBall).meromorphicOn
+  have hcirc : CircleIntegrable (fun x => Real.log ‖f x‖) c R :=
+    hmero.circleIntegrable_log_norm
+  have hlog_int : IntervalIntegrable (fun θ => Real.log ‖f (circleMap c R θ)‖)
+      MeasureTheory.volume 0 (2 * Real.pi) := hcirc
+  have hlog_meas : MeasureTheory.AEStronglyMeasurable
+      (fun θ => (Real.log ‖f (circleMap c R θ)‖ : ℂ))
+      (MeasureTheory.volume.restrict (Set.uIoc 0 (2 * Real.pi))) := by
+    have h1 : MeasureTheory.AEStronglyMeasurable (fun θ => Real.log ‖f (circleMap c R θ)‖)
+        (MeasureTheory.volume.restrict (Set.Ioc 0 (2 * Real.pi))) :=
+      ((intervalIntegrable_iff_integrableOn_Ioc_of_le h2π).mp hlog_int).aestronglyMeasurable
+    rw [Set.uIoc_of_le h2π]
+    exact Complex.continuous_ofReal.comp_aestronglyMeasurable h1
+  -- circle points have norm R from c
+  have hζ : ∀ θ : ℝ, ‖circleMap c R θ - c‖ = R := by
+    intro θ
+    have h1 : circleMap c R θ - c = (R : ℂ) * Complex.exp (θ * Complex.I) := by
+      show c + (R : ℂ) * Complex.exp (θ * Complex.I) - c = _
+      ring
+    rw [h1, norm_mul, Complex.norm_exp_ofReal_mul_I, mul_one, Complex.norm_real,
+      Real.norm_eq_abs, abs_of_pos hR]
+  -- denominator nonvanishing for w inside the disc
+  have hden : ∀ {w : ℂ}, ‖w - c‖ < R → ∀ θ : ℝ,
+      (circleMap c R θ - c) - (w - c) ≠ 0 := by
+    intro w hw θ h0
+    have h2 : ‖w - c‖ = R := by
+      have h3 : circleMap c R θ - c = w - c := sub_eq_zero.mp h0
+      rw [← h3, hζ θ]
+    linarith
+  have hne : ∀ {w : ℂ}, ‖w - c‖ < R → ∀ θ : ℝ, circleMap c R θ ≠ w := by
+    intro w hw θ h0
+    have h2 : ‖w - c‖ = R := by
+      have h3 : circleMap c R θ - c = w - c := by rw [h0]
+      rw [← h3, hζ θ]
+    linarith
+  -- continuity of the kernel in θ
+  have hK_cont : ∀ {w : ℂ}, ‖w - c‖ < R →
+      Continuous (fun θ : ℝ => herglotzRieszKernel c w (circleMap c R θ)) := by
+    intro w hw
+    show Continuous (fun θ : ℝ =>
+      ((circleMap c R θ - c) + (w - c)) / ((circleMap c R θ - c) - (w - c)))
+    apply Continuous.div
+    · exact ((continuous_circleMap c R).sub continuous_const).add continuous_const
+    · exact ((continuous_circleMap c R).sub continuous_const).sub continuous_const
+    · exact hden hw
+  have hK'_cont : ∀ {w : ℂ}, ‖w - c‖ < R →
+      Continuous (fun θ : ℝ =>
+        2 * (circleMap c R θ - c) / (circleMap c R θ - w) ^ 2) := by
+    intro w hw
+    apply Continuous.div
+    · exact continuous_const.mul ((continuous_circleMap c R).sub continuous_const)
+    · exact ((continuous_circleMap c R).sub continuous_const).pow 2
+    · intro θ
+      exact pow_ne_zero 2 (sub_ne_zero.mpr (hne hw θ))
+  -- the uniform derivative bound
+  have hbound : ∀ θ : ℝ, ∀ w ∈ Metric.ball w₀ ρ,
+      ‖(Real.log ‖f (circleMap c R θ)‖ : ℂ)
+          * (2 * (circleMap c R θ - c) / (circleMap c R θ - w) ^ 2)‖
+        ≤ (2 * R / (R - r) ^ 2) * |Real.log ‖f (circleMap c R θ)‖| := by
+    intro θ w hw
+    have hwn : ‖w - c‖ < r := by
+      have h1 : ‖w - c‖ ≤ ‖w - w₀‖ + ‖w₀ - c‖ := by
+        calc ‖w - c‖ = ‖(w - w₀) + (w₀ - c)‖ := by congr 1; ring
+          _ ≤ ‖w - w₀‖ + ‖w₀ - c‖ := norm_add_le _ _
+      have h2 : ‖w - w₀‖ < ρ := by
+        rwa [Metric.mem_ball, dist_eq_norm] at hw
+      rw [hr_def]
+      linarith
+    have hζw : R - r ≤ ‖circleMap c R θ - w‖ := by
+      have h1 := norm_sub_norm_le (circleMap c R θ - c) (w - c)
+      rw [hζ θ] at h1
+      have h2 : circleMap c R θ - w = (circleMap c R θ - c) - (w - c) := by ring
+      rw [h2]
+      linarith
+    have hζw2 : (R - r) ^ 2 ≤ ‖circleMap c R θ - w‖ ^ 2 :=
+      pow_le_pow_left₀ (by linarith [norm_nonneg (circleMap c R θ - w)]) hζw 2
+    have hnormK : ‖2 * (circleMap c R θ - c) / (circleMap c R θ - w) ^ 2‖
+        = 2 * R / ‖circleMap c R θ - w‖ ^ 2 := by
+      rw [norm_div, norm_mul, hζ, norm_pow]
+      norm_num
+    rw [norm_mul, Complex.norm_real, Real.norm_eq_abs, hnormK]
+    calc |Real.log ‖f (circleMap c R θ)‖| * (2 * R / ‖circleMap c R θ - w‖ ^ 2)
+        ≤ |Real.log ‖f (circleMap c R θ)‖| * (2 * R / (R - r) ^ 2) :=
+          mul_le_mul_of_nonneg_left
+            (div_le_div_of_nonneg_left (by positivity : (0:ℝ) ≤ 2 * R)
+              (by positivity : (0:ℝ) < (R - r) ^ 2) hζw2) (abs_nonneg _)
+      _ = (2 * R / (R - r) ^ 2) * |Real.log ‖f (circleMap c R θ)‖| := mul_comm _ _
+  -- apply differentiation under the integral sign
+  have key := intervalIntegral.hasDerivAt_integral_of_dominated_loc_of_deriv_le
+    (μ := MeasureTheory.volume)
+    (F := fun w θ => (Real.log ‖f (circleMap c R θ)‖ : ℂ)
+      * herglotzRieszKernel c w (circleMap c R θ))
+    (F' := fun w θ => (Real.log ‖f (circleMap c R θ)‖ : ℂ)
+      * (2 * (circleMap c R θ - c) / (circleMap c R θ - w) ^ 2))
+    (bound := fun θ => (2 * R / (R - r) ^ 2) * |Real.log ‖f (circleMap c R θ)‖|)
+    (s := Metric.ball w₀ ρ)
+    (Metric.ball_mem_nhds w₀ hρ)
+    (by
+      filter_upwards [Metric.isOpen_ball.mem_nhds hw₀] with w hw
+      exact (hlog_meas.mul ((hK_cont (by rwa [Metric.mem_ball, dist_eq_norm] at hw)).aestronglyMeasurable)))
+    (by
+      -- IntervalIntegrable (F w₀)
+      have hKmeas : MeasureTheory.AEStronglyMeasurable
+          (fun θ => herglotzRieszKernel c w₀ (circleMap c R θ))
+          (MeasureTheory.volume.restrict (Set.Ioc 0 (2 * Real.pi))) :=
+        (hK_cont hw₀n).aestronglyMeasurable
+      have hKbdd : ∀ᵐ θ ∂(MeasureTheory.volume.restrict (Set.Ioc 0 (2 * Real.pi))),
+          ‖herglotzRieszKernel c w₀ (circleMap c R θ)‖
+            ≤ (R + ‖w₀ - c‖) / (R - ‖w₀ - c‖) := by
+        filter_upwards with θ
+        show ‖((circleMap c R θ - c) + (w₀ - c)) / ((circleMap c R θ - c) - (w₀ - c))‖
+          ≤ (R + ‖w₀ - c‖) / (R - ‖w₀ - c‖)
+        rw [norm_div]
+        have hnum : ‖(circleMap c R θ - c) + (w₀ - c)‖ ≤ R + ‖w₀ - c‖ := by
+          calc ‖(circleMap c R θ - c) + (w₀ - c)‖
+              ≤ ‖circleMap c R θ - c‖ + ‖w₀ - c‖ := norm_add_le _ _
+            _ = R + ‖w₀ - c‖ := by rw [hζ θ]
+        have hden' : R - ‖w₀ - c‖ ≤ ‖(circleMap c R θ - c) - (w₀ - c)‖ := by
+          have h1 := norm_sub_norm_le (circleMap c R θ - c) (w₀ - c)
+          rw [hζ θ] at h1
+          exact h1
+        have hpos : (0:ℝ) < ‖(circleMap c R θ - c) - (w₀ - c)‖ := by
+          rw [norm_pos_iff]; exact hden hw₀n θ
+        exact div_le_div₀ (by positivity) hnum (by linarith) hden'
+      have hlogIoc : MeasureTheory.Integrable (fun θ => Real.log ‖f (circleMap c R θ)‖)
+          (MeasureTheory.volume.restrict (Set.Ioc 0 (2 * Real.pi))) :=
+        (intervalIntegrable_iff_integrableOn_Ioc_of_le h2π).mp hlog_int
+      have hprod : MeasureTheory.Integrable
+          (fun θ => herglotzRieszKernel c w₀ (circleMap c R θ)
+            * (Real.log ‖f (circleMap c R θ)‖ : ℂ))
+          (MeasureTheory.volume.restrict (Set.Ioc 0 (2 * Real.pi))) := by
+        apply MeasureTheory.Integrable.bdd_mul _ hKmeas hKbdd
+        exact hlogIoc.ofReal
+      have hprod' : MeasureTheory.Integrable
+          (fun θ => (Real.log ‖f (circleMap c R θ)‖ : ℂ)
+            * herglotzRieszKernel c w₀ (circleMap c R θ))
+          (MeasureTheory.volume.restrict (Set.Ioc 0 (2 * Real.pi))) := by
+        apply hprod.congr
+        filter_upwards with θ
+        exact mul_comm _ _
+      exact (intervalIntegrable_iff_integrableOn_Ioc_of_le h2π).mpr hprod')
+    (by
+      exact hlog_meas.mul ((hK'_cont hw₀n).aestronglyMeasurable))
+    (by
+      filter_upwards with θ _ w hw
+      exact hbound θ w hw)
+    (by
+      exact (hlog_int.abs).const_mul (2 * R / (R - r) ^ 2))
+    (by
+      filter_upwards with θ _ w hw
+      have hwn : ‖w - c‖ < R := lt_trans (by
+        have h1 : ‖w - c‖ ≤ ‖w - w₀‖ + ‖w₀ - c‖ := by
+          calc ‖w - c‖ = ‖(w - w₀) + (w₀ - c)‖ := by congr 1; ring
+            _ ≤ ‖w - w₀‖ + ‖w₀ - c‖ := norm_add_le _ _
+        have h2 : ‖w - w₀‖ < ρ := by
+          rwa [Metric.mem_ball, dist_eq_norm] at hw
+        rw [hr_def]
+        linarith) hrR
+      exact (hasDerivAt_herglotzRieszKernel (hne hwn θ)).const_mul _)
+  obtain ⟨-, hderiv⟩ := key
+  have hΦ : HasDerivAt (poissonIntegralHol f c R)
+      ((1 / (2 * Real.pi) : ℂ) * ∫ θ : ℝ in (0 : ℝ)..(2 * Real.pi),
+        (Real.log ‖f (circleMap c R θ)‖ : ℂ)
+          * (2 * (circleMap c R θ - c) / (circleMap c R θ - w₀) ^ 2)) w₀ :=
+    hderiv.const_mul _
+  exact hΦ
+
+/-- Integrability of the holomorphic Poisson integrand (B1, step 2a). -/
+lemma poissonIntegrand_integrable {R : ℝ} {c : ℂ} {f : ℂ → ℂ} (hR : 0 < R)
+    (hf : AnalyticOnNhd ℂ f (Metric.closedBall c R))
+    {w : ℂ} (hw : w ∈ Metric.ball c R) :
+    IntervalIntegrable (fun θ => (Real.log ‖f (circleMap c R θ)‖ : ℂ)
+      * herglotzRieszKernel c w (circleMap c R θ)) MeasureTheory.volume 0 (2 * Real.pi) := by
+  have hw' : ‖w - c‖ < R := by rwa [Metric.mem_ball, dist_eq_norm] at hw
+  have h2π : (0 : ℝ) ≤ 2 * Real.pi := by positivity
+  have hmero : MeromorphicOn f (Metric.sphere c |R|) := by
+    rw [abs_of_pos hR]
+    exact (hf.mono Metric.sphere_subset_closedBall).meromorphicOn
+  have hlog_int : IntervalIntegrable (fun θ => Real.log ‖f (circleMap c R θ)‖)
+      MeasureTheory.volume 0 (2 * Real.pi) := hmero.circleIntegrable_log_norm
+  have hζ : ∀ θ : ℝ, ‖circleMap c R θ - c‖ = R := by
+    intro θ
+    have h1 : circleMap c R θ - c = (R : ℂ) * Complex.exp (θ * Complex.I) := by
+      show c + (R : ℂ) * Complex.exp (θ * Complex.I) - c = _
+      ring
+    rw [h1, norm_mul, Complex.norm_exp_ofReal_mul_I, mul_one, Complex.norm_real,
+      Real.norm_eq_abs, abs_of_pos hR]
+  have hden : ∀ θ : ℝ, (circleMap c R θ - c) - (w - c) ≠ 0 := by
+    intro θ h0
+    have h2 : ‖w - c‖ = R := by
+      have h3 : circleMap c R θ - c = w - c := sub_eq_zero.mp h0
+      rw [← h3, hζ θ]
+    linarith
+  have hK_cont : Continuous (fun θ : ℝ => herglotzRieszKernel c w (circleMap c R θ)) := by
+    show Continuous (fun θ : ℝ =>
+      ((circleMap c R θ - c) + (w - c)) / ((circleMap c R θ - c) - (w - c)))
+    apply Continuous.div
+    · exact ((continuous_circleMap c R).sub continuous_const).add continuous_const
+    · exact ((continuous_circleMap c R).sub continuous_const).sub continuous_const
+    · exact hden
+  have hKmeas : MeasureTheory.AEStronglyMeasurable
+      (fun θ => herglotzRieszKernel c w (circleMap c R θ))
+      (MeasureTheory.volume.restrict (Set.Ioc 0 (2 * Real.pi))) :=
+    hK_cont.aestronglyMeasurable
+  have hKbdd : ∀ᵐ θ ∂(MeasureTheory.volume.restrict (Set.Ioc 0 (2 * Real.pi))),
+      ‖herglotzRieszKernel c w (circleMap c R θ)‖
+        ≤ (R + ‖w - c‖) / (R - ‖w - c‖) := by
+    filter_upwards with θ
+    show ‖((circleMap c R θ - c) + (w - c)) / ((circleMap c R θ - c) - (w - c))‖
+      ≤ (R + ‖w - c‖) / (R - ‖w - c‖)
+    rw [norm_div]
+    have hnum : ‖(circleMap c R θ - c) + (w - c)‖ ≤ R + ‖w - c‖ := by
+      calc ‖(circleMap c R θ - c) + (w - c)‖
+          ≤ ‖circleMap c R θ - c‖ + ‖w - c‖ := norm_add_le _ _
+        _ = R + ‖w - c‖ := by rw [hζ θ]
+    have hden' : R - ‖w - c‖ ≤ ‖(circleMap c R θ - c) - (w - c)‖ := by
+      have h1 := norm_sub_norm_le (circleMap c R θ - c) (w - c)
+      rw [hζ θ] at h1
+      exact h1
+    have hpos : (0:ℝ) < ‖(circleMap c R θ - c) - (w - c)‖ := by
+      rw [norm_pos_iff]; exact hden θ
+    exact div_le_div₀ (by positivity) hnum (by linarith) hden'
+  have hlogIoc : MeasureTheory.Integrable (fun θ => Real.log ‖f (circleMap c R θ)‖)
+      (MeasureTheory.volume.restrict (Set.Ioc 0 (2 * Real.pi))) :=
+    (intervalIntegrable_iff_integrableOn_Ioc_of_le h2π).mp hlog_int
+  have hprod : MeasureTheory.Integrable
+      (fun θ => herglotzRieszKernel c w (circleMap c R θ)
+        * (Real.log ‖f (circleMap c R θ)‖ : ℂ))
+      (MeasureTheory.volume.restrict (Set.Ioc 0 (2 * Real.pi))) := by
+    apply MeasureTheory.Integrable.bdd_mul _ hKmeas hKbdd
+    exact hlogIoc.ofReal
+  have hprod' : MeasureTheory.Integrable
+      (fun θ => (Real.log ‖f (circleMap c R θ)‖ : ℂ)
+        * herglotzRieszKernel c w (circleMap c R θ))
+      (MeasureTheory.volume.restrict (Set.Ioc 0 (2 * Real.pi))) := by
+    apply hprod.congr
+    filter_upwards with θ
+    exact mul_comm _ _
+  exact (intervalIntegrable_iff_integrableOn_Ioc_of_le h2π).mpr hprod'
+
+/-- Real part of the holomorphic Poisson integral (B1, step 2b): it is the
+Poisson integral (circle average) of `log |f|` against the real part of the
+Herglotz–Riesz kernel. -/
+lemma re_poissonIntegralHol {R : ℝ} {c : ℂ} {f : ℂ → ℂ} (hR : 0 < R)
+    (hf : AnalyticOnNhd ℂ f (Metric.closedBall c R))
+    {w : ℂ} (hw : w ∈ Metric.ball c R) :
+    (poissonIntegralHol f c R w).re
+      = Real.circleAverage ((Complex.re ∘ herglotzRieszKernel c w)
+          • (fun z => Real.log ‖f z‖)) c R := by
+  have h2π : (0 : ℝ) ≤ 2 * Real.pi := by positivity
+  have hint : MeasureTheory.Integrable (fun θ => (Real.log ‖f (circleMap c R θ)‖ : ℂ)
+        * herglotzRieszKernel c w (circleMap c R θ))
+      (MeasureTheory.volume.restrict (Set.Ioc 0 (2 * Real.pi))) :=
+    (intervalIntegrable_iff_integrableOn_Ioc_of_le h2π).mp
+      (poissonIntegrand_integrable hR hf hw)
+  have hre : (∫ θ : ℝ in (0 : ℝ)..(2 * Real.pi),
+        (Real.log ‖f (circleMap c R θ)‖ : ℂ)
+          * herglotzRieszKernel c w (circleMap c R θ)).re
+      = ∫ θ : ℝ in (0 : ℝ)..(2 * Real.pi),
+        Real.log ‖f (circleMap c R θ)‖
+          * (herglotzRieszKernel c w (circleMap c R θ)).re := by
+    rw [intervalIntegral.integral_of_le h2π, intervalIntegral.integral_of_le h2π]
+    show (∫ θ in Set.Ioc 0 (2 * Real.pi),
+        (Real.log ‖f (circleMap c R θ)‖ : ℂ)
+          * herglotzRieszKernel c w (circleMap c R θ)).re
+      = ∫ θ in Set.Ioc 0 (2 * Real.pi),
+        Real.log ‖f (circleMap c R θ)‖
+          * (herglotzRieszKernel c w (circleMap c R θ)).re
+    rw [← Complex.reCLM_apply,
+      ← ContinuousLinearMap.integral_comp_comm Complex.reCLM hint]
+    apply MeasureTheory.integral_congr_ae
+    filter_upwards with θ
+    rw [Complex.reCLM_apply, Complex.mul_re]
+    simp only [Complex.ofReal_re, Complex.ofReal_im, zero_mul, sub_zero]
+  show ((1 / (2 * Real.pi) : ℂ) * ∫ θ : ℝ in (0 : ℝ)..(2 * Real.pi),
+      (Real.log ‖f (circleMap c R θ)‖ : ℂ)
+        * herglotzRieszKernel c w (circleMap c R θ)).re
+    = Real.circleAverage ((Complex.re ∘ herglotzRieszKernel c w)
+        • (fun z => Real.log ‖f z‖)) c R
+  have hcast : (1 / (2 * Real.pi) : ℂ) = ((1 / (2 * Real.pi) : ℝ) : ℂ) := by norm_cast
+  rw [hcast, Complex.mul_re, hre]
+  simp only [Complex.ofReal_re, Complex.ofReal_im, zero_mul, sub_zero]
+  rw [Real.circleAverage_def, smul_eq_mul, one_div]
+  congr 1
+  apply intervalIntegral.integral_congr
+  intro θ _
+  exact mul_comm _ _
+
+/-- The meromorphic order of a non-identically-zero analytic function is
+finite at every point of the closed disc (B1, step 4a): if the order were
+`⊤`, `f` would vanish in a neighborhood of `u`, and the identity principle
+on the connected closed disc would force `f c = 0`. -/
+lemma meromorphicOrderAt_ne_top_of_analyticOnNhd {R : ℝ} (hR : 0 < R) {c : ℂ}
+    {f : ℂ → ℂ}
+    (hf : AnalyticOnNhd ℂ f (Metric.closedBall c R)) (hfc : f c ≠ 0)
+    {u : ℂ} (hu : u ∈ Metric.closedBall c R) :
+    meromorphicOrderAt f u ≠ ⊤ := by
+  intro htop
+  have hfa : AnalyticAt ℂ f u := hf u hu
+  rw [hfa.meromorphicOrderAt_eq] at htop
+  have htop' : analyticOrderAt f u = ⊤ := by
+    cases h : analyticOrderAt f u with
+    | top => rfl
+    | coe n =>
+      rw [h, ENat.map_natCast] at htop
+      exact absurd htop WithTop.coe_ne_top
+  rw [analyticOrderAt_eq_top] at htop'
+  have hfreq : ∃ᶠ z in 𝓝[≠] u, f z = 0 :=
+    (htop'.filter_mono nhdsWithin_le_nhds).frequently
+  have hEq : Set.EqOn f 0 (Metric.closedBall c R) :=
+    hf.eqOn_of_preconnected_of_frequently_eq analyticOnNhd_const
+      (convex_closedBall c R).isPreconnected hu hfreq
+  have hcu : f c = 0 :=
+    hEq (Metric.mem_closedBall.mpr (by rw [dist_self]; exact hR.le))
+  exact hfc hcu
+
+/-- Pointwise factorization of an analytic function on the closed disc
+(B1, step 4b): `f = (finite product over the divisor) • g` with `g`
+analytic and zero-free on the closed disc. The codiscrete equality from
+`extract_zeros_poles` is returned alongside, and is upgraded to a pointwise
+equality at interior points via continuity (the closed ball is a
+neighborhood of interior points, so the punctured-neighborhood agreement
+applies). -/
+lemma exists_factorization {R : ℝ} (hR : 0 < R) {c : ℂ} {f : ℂ → ℂ}
+    (hf : AnalyticOnNhd ℂ f (Metric.closedBall c R)) (hfc : f c ≠ 0) :
+    ∃ g : ℂ → ℂ, AnalyticOnNhd ℂ g (Metric.closedBall c R)
+      ∧ (∀ u ∈ Metric.closedBall c R, g u ≠ 0)
+      ∧ f =ᶠ[Filter.codiscreteWithin (Metric.closedBall c R)]
+          (∏ᶠ u, (· - u) ^
+            (MeromorphicOn.divisor f (Metric.closedBall c R)) u) • g
+      ∧ ∀ z ∈ Metric.ball c R,
+          f z = ((∏ᶠ u, (· - u) ^
+              (MeromorphicOn.divisor f (Metric.closedBall c R)) u) • g) z := by
+  set CB := Metric.closedBall c R with hCB
+  set D := MeromorphicOn.divisor f CB with hD
+  have hmero : MeromorphicOn f CB := hf.meromorphicOn
+  have hfin : D.support.Finite := D.finiteSupport (isCompact_closedBall c R)
+  have htop : ∀ u : CB, meromorphicOrderAt f (u : ℂ) ≠ ⊤ := by
+    intro ⟨u, hu⟩
+    exact meromorphicOrderAt_ne_top_of_analyticOnNhd hR hf hfc hu
+  obtain ⟨g, hg, hg0, heq⟩ := hmero.extract_zeros_poles htop hfin
+  refine ⟨g, hg, fun u hu => hg0 ⟨u, hu⟩, heq, ?_⟩
+  intro z hz
+  have hzCB : z ∈ CB := Metric.ball_subset_closedBall hz
+  have hcont_f : ContinuousAt f z := (hf z hzCB).continuousAt
+  -- The finite product function is continuous at `z`.
+  have hFeq : (∏ᶠ u, (· - u) ^ D u) = ∏ u ∈ hfin.toFinset, (· - u) ^ D u := by
+    apply finprod_eq_prod_of_mulSupport_subset
+    rw [Function.FactorizedRational.mulSupport]
+    exact fun u hu => hfin.mem_toFinset.mpr hu
+  have hcontF : ContinuousAt (∏ᶠ u, (· - u) ^ D u) z := by
+    rw [hFeq]
+    apply Continuous.continuousAt
+    have hFeq' : (∏ u ∈ hfin.toFinset, (· - u) ^ D u)
+        = fun a => ∏ u ∈ hfin.toFinset, (a - u) ^ D u := by
+      funext a
+      exact Finset.prod_apply a _ _
+    rw [hFeq']
+    apply continuous_finsetProd
+    intro u hu
+    have huCB : u ∈ CB := by
+      by_contra hnot
+      have hDu0 : D u = 0 := by
+        rw [hD, MeromorphicOn.divisor_def]
+        simp [hnot]
+      exact (Function.mem_support.mp (hfin.mem_toFinset.mp hu)) hDu0
+    have hDu : 0 ≤ D u := divisor_nonneg_of_analyticOnNhd hf huCB
+    have hfactor : (fun x : ℂ => (x - u) ^ D u)
+        = (fun x : ℂ => (x - u) ^ (D u).toNat) := by
+      funext x
+      conv_lhs => rw [show D u = ((D u).toNat : ℤ) from (Int.toNat_of_nonneg hDu).symm]
+      rw [zpow_natCast]
+    show Continuous (fun x : ℂ => (x - u) ^ D u)
+    rw [hfactor]
+    exact (continuous_id.sub continuous_const).pow _
+  have hcont_g : ContinuousAt g z := (hg z hzCB).continuousAt
+  have hcont_R : ContinuousAt ((∏ᶠ u, (· - u) ^ D u) • g) z :=
+    hcontF.mul hcont_g
+  -- Upgrade the codiscrete equality to a punctured-neighborhood equality.
+  have heqNE : ∀ᶠ y in 𝓝[≠] z,
+      y ∈ CB → f y = ((∏ᶠ u, (· - u) ^ D u) • g) y :=
+    (eventuallyEq_codiscreteWithin_iff_forall_eventually_nhdsNE.mp heq) z hzCB
+  have hev : f =ᶠ[𝓝[≠] z] ((∏ᶠ u, (· - u) ^ D u) • g) := by
+    filter_upwards [heqNE, nhdsWithin_le_nhds (Metric.isOpen_ball.mem_nhds hz)]
+      with y hy1 hy2
+    exact hy1 (Metric.ball_subset_closedBall hy2)
+  have hlim_f : Filter.Tendsto f (𝓝[≠] z) (𝓝 (f z)) :=
+    hcont_f.tendsto.mono_left nhdsWithin_le_nhds
+  have hlim_R : Filter.Tendsto ((∏ᶠ u, (· - u) ^ D u) • g) (𝓝[≠] z) (𝓝 (f z)) :=
+    hlim_f.congr' hev
+  have hlim_R' : Filter.Tendsto ((∏ᶠ u, (· - u) ^ D u) • g) (𝓝[≠] z)
+      (𝓝 (((∏ᶠ u, (· - u) ^ D u) • g) z)) :=
+    hcont_R.tendsto.mono_left nhdsWithin_le_nhds
+  exact tendsto_nhds_unique hlim_R hlim_R'
+
+/-- The real part of a complex number divided by a positive real scalar:
+`(w / R).re = w.re / R` (B1, step 4c helper). -/
+lemma Complex.div_ofReal_re {R : ℝ} (w : ℂ) :
+    (w / (R : ℂ)).re = w.re / R := by
+  rw [div_eq_mul_inv, ← Complex.ofReal_inv, Complex.mul_re, Complex.ofReal_re,
+    Complex.ofReal_im, mul_zero, sub_zero, div_eq_mul_inv]
+
+/-- Per-factor Poisson identity, interior zero (B1, step 4c): the Poisson
+integral of `log ‖· − u‖` against the Herglotz–Riesz kernel equals
+`log ‖(R² − conj (u−c)(w−c))/R‖`, proved by applying the Poisson formula
+to the harmonic function `log ‖(R² − conj (u−c)(·−c))/R‖`. -/
+lemma circleAverage_log_sub_of_interior {R : ℝ} (hR : 0 < R) {c u w : ℂ}
+    (hu : ‖u - c‖ < R) (hw : w ∈ Metric.ball c R) :
+    Real.circleAverage ((Complex.re ∘ herglotzRieszKernel c w) •
+        (fun z => Real.log ‖z - u‖)) c R
+      = Real.log ‖(R^2 - conj (u - c) * (w - c)) / R‖ := by
+  -- The kernel factor `conj (u−c)(x−c)` is strictly smaller than `R²` on the disc.
+  have hlt : ∀ x ∈ Metric.closedBall c R,
+      ‖conj (u - c) * (x - c)‖ < R^2 := by
+    intro x hx
+    have hxc : ‖x - c‖ ≤ R := dist_eq_norm x c ▸ Metric.mem_closedBall.mp hx
+    rw [norm_mul, Complex.norm_conj]
+    calc ‖u - c‖ * ‖x - c‖ ≤ ‖u - c‖ * R :=
+          mul_le_mul_of_nonneg_left hxc (norm_nonneg _)
+      _ < R * R := mul_lt_mul_of_pos_right hu hR
+      _ = R^2 := by ring
+  -- Hence the real part of the affine function is positive on the disc.
+  have hRe : ∀ x ∈ Metric.closedBall c R,
+      0 < (((R:ℂ)^2 - conj (u - c) * (x - c)) / (R:ℂ)).re := by
+    intro x hx
+    have hle : (conj (u - c) * (x - c)).re ≤ ‖conj (u - c) * (x - c)‖ :=
+      Complex.re_le_norm _
+    have hnum : (((R:ℂ)^2 - conj (u - c) * (x - c)).re)
+        = R^2 - (conj (u - c) * (x - c)).re := by
+      rw [Complex.sub_re]
+      congr 1
+      rw [← Complex.ofReal_pow, Complex.ofReal_re]
+    rw [Complex.div_ofReal_re, hnum]
+    exact div_pos (by linarith [hlt x hx, hle]) hR
+  -- `log` of the affine function is analytic on the closed disc.
+  have hlogA : ∀ x ∈ Metric.closedBall c R,
+      AnalyticAt ℂ (fun z => Complex.log
+        (((R:ℂ)^2 - conj (u - c) * (z - c)) / (R:ℂ))) x := by
+    intro x hx
+    refine AnalyticAt.clog
+      (f := fun z => ((R:ℂ)^2 - conj (u - c) * (z - c)) / (R:ℂ)) ?_ ?_
+    · apply AnalyticAt.div_const
+      apply AnalyticAt.sub analyticAt_const
+      apply AnalyticAt.mul analyticAt_const
+      exact analyticAt_id.sub analyticAt_const
+    · exact Or.inl (hRe x hx)
+  -- The log-norm of the affine function is harmonic on the closed disc.
+  have hHarm : InnerProductSpace.HarmonicOnNhd
+      (fun x => Real.log ‖((R:ℂ)^2 - conj (u - c) * (x - c)) / (R:ℂ)‖)
+      (Metric.closedBall c R) := by
+    intro x hx
+    have hHeq : (fun x => Real.log ‖((R:ℂ)^2 - conj (u - c) * (x - c)) / (R:ℂ)‖)
+        = fun z => (Complex.log
+          (((R:ℂ)^2 - conj (u - c) * (z - c)) / (R:ℂ))).re := by
+      funext z
+      exact (Complex.log_re _).symm
+    rw [hHeq]
+    exact (hlogA x hx).harmonicAt_re
+  have hmain := InnerProductSpace.HarmonicOnNhd.circleAverage_re_herglotzRieszKernel_smul
+    hHarm hw
+  -- On the sphere, the affine log-norm agrees with `log ‖· − u‖`.
+  have hEqOn : Set.EqOn
+      ((Complex.re ∘ herglotzRieszKernel c w) •
+        (fun x => Real.log ‖((R:ℂ)^2 - conj (u - c) * (x - c)) / (R:ℂ)‖))
+      ((Complex.re ∘ herglotzRieszKernel c w) •
+        (fun z => Real.log ‖z - u‖))
+      (Metric.sphere c R) := by
+    intro ζ hζ
+    have hζnorm : ‖ζ - c‖ = R := by
+      rw [Metric.mem_sphere, dist_eq_norm] at hζ
+      exact hζ
+    have hfactor : (R:ℂ)^2 - conj (u - c) * (ζ - c) = (ζ - c) * conj (ζ - u) := by
+      have hR2 : (R:ℂ)^2 = (ζ - c) * conj (ζ - c) := by
+        rw [Complex.mul_conj, Complex.normSq_eq_norm_sq, hζnorm, Complex.ofReal_pow]
+      rw [hR2]
+      have hconj : conj (ζ - u) = conj (ζ - c) - conj (u - c) := by
+        simp only [map_sub]
+        ring
+      rw [hconj]
+      ring
+    have hnorm : ‖((R:ℂ)^2 - conj (u - c) * (ζ - c)) / (R:ℂ)‖ = ‖ζ - u‖ := by
+      rw [hfactor, norm_div, norm_mul, Complex.norm_conj, hζnorm,
+        Complex.norm_real, Real.norm_of_nonneg hR.le,
+        mul_div_cancel_left₀ _ (ne_of_gt hR)]
+    show (Complex.re ∘ herglotzRieszKernel c w) ζ •
+        Real.log ‖((R:ℂ)^2 - conj (u - c) * (ζ - c)) / (R:ℂ)‖
+      = (Complex.re ∘ herglotzRieszKernel c w) ζ • Real.log ‖ζ - u‖
+    rw [hnorm]
+  have hEqOn' : Set.EqOn
+      ((Complex.re ∘ herglotzRieszKernel c w) •
+        (fun x => Real.log ‖((R:ℂ)^2 - conj (u - c) * (x - c)) / (R:ℂ)‖))
+      ((Complex.re ∘ herglotzRieszKernel c w) •
+        (fun z => Real.log ‖z - u‖))
+      (Metric.sphere c |R|) := by
+    rwa [abs_of_pos hR]
+  rw [Real.circleAverage_congr_sphere hEqOn'] at hmain
+  exact hmain
+
+/-- Per-factor Poisson identity, boundary zero (B1, step 4c): when
+`‖u − c‖ = R`, the Poisson integral of `log ‖· − u‖` is `log ‖w − u‖`
+(Mathlib's `circleAverage_re_herglotzRieszKernel_mul_log`), and the
+right-hand side agrees with it since `R² − conj (u−c)(w−c)` is
+`conj (u−c)(u−w)` of norm `R‖w − u‖`. -/
+lemma circleAverage_log_sub_of_boundary {R : ℝ} (hR : 0 < R) {c u w : ℂ}
+    (hu : ‖u - c‖ = R) (hw : w ∈ Metric.ball c R) :
+    Real.circleAverage ((Complex.re ∘ herglotzRieszKernel c w) •
+        (fun z => Real.log ‖z - u‖)) c R
+      = Real.log ‖(R^2 - conj (u - c) * (w - c)) / R‖ := by
+  have huS : u ∈ Metric.sphere c R := by
+    rw [Metric.mem_sphere, dist_eq_norm]
+    exact hu
+  have h1 := circleAverage_re_herglotzRieszKernel_mul_log huS hw
+  have h2 : Real.log ‖w - u‖
+      = Real.log ‖(R^2 - conj (u - c) * (w - c)) / R‖ := by
+    congr 1
+    have hcc : conj (u - c) * (u - c) = (R:ℂ)^2 := by
+      rw [mul_comm, Complex.mul_conj, Complex.normSq_eq_norm_sq, hu,
+        Complex.ofReal_pow]
+    have hfactor : (R:ℂ)^2 - conj (u - c) * (w - c) = conj (u - c) * (u - w) := by
+      rw [← hcc]
+      ring
+    rw [hfactor, norm_div, norm_mul, Complex.norm_conj, hu, Complex.norm_real,
+      Real.norm_of_nonneg hR.le, mul_div_cancel_left₀ _ (ne_of_gt hR), norm_sub_rev]
+  rw [← h2]
+  exact h1
+
+/-- Per-factor Poisson identity (B1, step 4c), either case. -/
+lemma circleAverage_log_sub {R : ℝ} (hR : 0 < R) {c u w : ℂ}
+    (hu : ‖u - c‖ ≤ R) (hw : w ∈ Metric.ball c R) :
+    Real.circleAverage ((Complex.re ∘ herglotzRieszKernel c w) •
+        (fun z => Real.log ‖z - u‖)) c R
+      = Real.log ‖(R^2 - conj (u - c) * (w - c)) / R‖ := by
+  rcases lt_or_eq_of_le hu with h | h
+  · exact circleAverage_log_sub_of_interior hR h hw
+  · exact circleAverage_log_sub_of_boundary hR h hw
+
+/-- The real part of the Herglotz–Riesz kernel, composed with the circle
+parametrization, is continuous (B1, step 4d helper). -/
+lemma continuous_re_herglotzRieszKernel_circleMap {R : ℝ} {c w : ℂ}
+    (hw : w ∈ Metric.ball c R) :
+    Continuous (fun θ : ℝ =>
+      (Complex.re ∘ herglotzRieszKernel c w) (circleMap c R θ)) := by
+  have hw' : ‖w - c‖ < R := by rwa [Metric.mem_ball, dist_eq_norm] at hw
+  have hR : 0 < R := lt_of_le_of_lt (norm_nonneg _) hw'
+  have hζ : ∀ θ : ℝ, ‖circleMap c R θ - c‖ = R := by
+    intro θ
+    have h1 : circleMap c R θ - c = (R : ℂ) * Complex.exp (θ * Complex.I) := by
+      show c + (R : ℂ) * Complex.exp (θ * Complex.I) - c = _
+      ring
+    rw [h1, norm_mul, Complex.norm_exp_ofReal_mul_I, mul_one, Complex.norm_real,
+      Real.norm_eq_abs, abs_of_pos hR]
+  have hden : ∀ θ : ℝ, (circleMap c R θ - c) - (w - c) ≠ 0 := by
+    intro θ h0
+    have h2 : ‖w - c‖ = R := by
+      have h3 : circleMap c R θ - c = w - c := sub_eq_zero.mp h0
+      rw [← h3, hζ θ]
+    linarith
+  have hK_cont : Continuous (fun θ : ℝ => herglotzRieszKernel c w (circleMap c R θ)) := by
+    show Continuous (fun θ : ℝ =>
+      ((circleMap c R θ - c) + (w - c)) / ((circleMap c R θ - c) - (w - c)))
+    apply Continuous.div
+    · exact ((continuous_circleMap c R).sub continuous_const).add continuous_const
+    · exact ((continuous_circleMap c R).sub continuous_const).sub continuous_const
+    · exact hden
+  exact Complex.continuous_re.comp hK_cont
+
+/-- Integrability of the real Poisson integrand (B1, step 4d helper): the
+(bounded, continuous) real Herglotz–Riesz kernel times any
+circle-integrable factor is circle-integrable. -/
+lemma circleIntegrable_re_kernel_mul {R : ℝ} (hR : 0 < R) {c w : ℂ}
+    (hw : w ∈ Metric.ball c R) {F : ℂ → ℝ}
+    (hF : CircleIntegrable F c R) :
+    CircleIntegrable (fun z => (Complex.re ∘ herglotzRieszKernel c w) z * F z) c R := by
+  show IntervalIntegrable (fun θ => (Complex.re ∘ herglotzRieszKernel c w) (circleMap c R θ) *
+      F (circleMap c R θ)) MeasureTheory.volume 0 (2 * Real.pi)
+  have hw' : ‖w - c‖ < R := by rwa [Metric.mem_ball, dist_eq_norm] at hw
+  have h2π : (0 : ℝ) ≤ 2 * Real.pi := by positivity
+  have hFint : IntervalIntegrable (fun θ => F (circleMap c R θ)) MeasureTheory.volume 0 (2 * Real.pi) := hF
+  have hζ : ∀ θ : ℝ, ‖circleMap c R θ - c‖ = R := by
+    intro θ
+    have h1 : circleMap c R θ - c = (R : ℂ) * Complex.exp (θ * Complex.I) := by
+      show c + (R : ℂ) * Complex.exp (θ * Complex.I) - c = _
+      ring
+    rw [h1, norm_mul, Complex.norm_exp_ofReal_mul_I, mul_one, Complex.norm_real,
+      Real.norm_eq_abs, abs_of_pos hR]
+  have hden : ∀ θ : ℝ, (circleMap c R θ - c) - (w - c) ≠ 0 := by
+    intro θ h0
+    have h2 : ‖w - c‖ = R := by
+      have h3 : circleMap c R θ - c = w - c := sub_eq_zero.mp h0
+      rw [← h3, hζ θ]
+    linarith
+  have hKcont := continuous_re_herglotzRieszKernel_circleMap hw
+  have hKbdd : ∀ᵐ θ ∂(MeasureTheory.volume.restrict (Set.Ioc 0 (2 * Real.pi))),
+      ‖(Complex.re ∘ herglotzRieszKernel c w) (circleMap c R θ)‖
+        ≤ (R + ‖w - c‖) / (R - ‖w - c‖) := by
+    filter_upwards with θ
+    calc ‖(Complex.re ∘ herglotzRieszKernel c w) (circleMap c R θ)‖
+        = |(herglotzRieszKernel c w (circleMap c R θ)).re| := by
+          rw [Function.comp_apply, Real.norm_eq_abs]
+      _ ≤ ‖herglotzRieszKernel c w (circleMap c R θ)‖ := Complex.abs_re_le_norm _
+      _ ≤ (R + ‖w - c‖) / (R - ‖w - c‖) := by
+          show ‖((circleMap c R θ - c) + (w - c)) / ((circleMap c R θ - c) - (w - c))‖
+            ≤ (R + ‖w - c‖) / (R - ‖w - c‖)
+          rw [norm_div]
+          have hnum : ‖(circleMap c R θ - c) + (w - c)‖ ≤ R + ‖w - c‖ := by
+            calc ‖(circleMap c R θ - c) + (w - c)‖
+                ≤ ‖circleMap c R θ - c‖ + ‖w - c‖ := norm_add_le _ _
+              _ = R + ‖w - c‖ := by rw [hζ θ]
+          have hden' : R - ‖w - c‖ ≤ ‖(circleMap c R θ - c) - (w - c)‖ := by
+            have h1 := norm_sub_norm_le (circleMap c R θ - c) (w - c)
+            rw [hζ θ] at h1
+            exact h1
+          have hpos : (0:ℝ) < ‖(circleMap c R θ - c) - (w - c)‖ := by
+            rw [norm_pos_iff]; exact hden θ
+          exact div_le_div₀ (by positivity) hnum (by linarith) hden'
+  rw [intervalIntegrable_iff_integrableOn_Ioc_of_le h2π]
+  show MeasureTheory.Integrable (fun θ => (Complex.re ∘ herglotzRieszKernel c w) (circleMap c R θ) *
+      F (circleMap c R θ)) (MeasureTheory.volume.restrict (Set.Ioc 0 (2 * Real.pi)))
+  exact MeasureTheory.Integrable.bdd_mul
+    ((intervalIntegrable_iff_integrableOn_Ioc_of_le h2π).mp hFint)
+    hKcont.aestronglyMeasurable hKbdd
+
+/-- Circle integrability is closed under finite sums (B1, step 4d helper). -/
+lemma circleIntegrable_finset_sum {ι : Type*} [DecidableEq ι] {s : Finset ι}
+    {F : ι → ℂ → ℝ} {c : ℂ} {R : ℝ} (h : ∀ i ∈ s, CircleIntegrable (F i) c R) :
+    CircleIntegrable (∑ i ∈ s, F i) c R := by
+  induction s using Finset.induction with
+  | empty =>
+    rw [Finset.sum_empty]
+    show IntervalIntegrable (fun θ => (0 : ℂ → ℝ) (circleMap c R θ)) MeasureTheory.volume 0 (2 * Real.pi)
+    exact intervalIntegrable_const
+  | @insert a s ha ih =>
+    rw [Finset.sum_insert ha]
+    exact (h a (Finset.mem_insert_self a s)).add (ih (fun i hi => h i (Finset.mem_insert_of_mem hi)))
+
+/-- Evaluating the divisor product function at a point (B1, step 4b helper):
+the finprod of functions, evaluated at `z`, is the finprod of the values. -/
+lemma finprod_fun_apply {D : ℂ → ℤ} (hfin : D.support.Finite) (z : ℂ) :
+    (∏ᶠ u, (· - u) ^ D u) z = ∏ᶠ u, (z - u) ^ D u := by
+  have hFeq : (∏ᶠ u, (· - u) ^ D u) = ∏ u ∈ hfin.toFinset, (· - u) ^ D u := by
+    apply finprod_eq_prod_of_mulSupport_subset
+    rw [Function.FactorizedRational.mulSupport]
+    exact fun u hu => hfin.mem_toFinset.mpr hu
+  have hsupp : Function.mulSupport (fun u => (z - u) ^ D u) ⊆ ↑hfin.toFinset := by
+    intro u hu
+    rw [Function.mem_mulSupport] at hu
+    rw [Finset.mem_coe, hfin.mem_toFinset, Function.mem_support]
+    by_contra h0
+    apply hu
+    rw [h0]
+    simp
+  rw [hFeq, Finset.prod_apply, finprod_eq_prod_of_mulSupport_subset _ hsupp]
+  rfl
+
+/-- Poisson–Jensen value formula (B1, step 4): for `w` in the open disc
+with `f w ≠ 0`, `log ‖f w‖` is the Poisson integral of `log ‖f‖` plus the
+finite Blaschke sum over the divisor. -/
+lemma poissonJensen_value {R : ℝ} (hR : 0 < R) {c : ℂ} {f : ℂ → ℂ}
+    (hf : AnalyticOnNhd ℂ f (Metric.closedBall c R)) (hfc : f c ≠ 0)
+    {w : ℂ} (hw : w ∈ Metric.ball c R) (hfw : f w ≠ 0) :
+    Real.log ‖f w‖ = (poissonIntegralHol f c R w).re
+      + ∑ᶠ u, ((MeromorphicOn.divisor f (Metric.closedBall c R)) u : ℝ)
+          * Real.log ‖R * (w - u) / (R^2 - conj (u - c) * (w - c))‖ := by
+  set CB := Metric.closedBall c R with hCB
+  set D := MeromorphicOn.divisor f CB with hD
+  have hmero : MeromorphicOn f CB := hf.meromorphicOn
+  have hfin : D.support.Finite := D.finiteSupport (isCompact_closedBall c R)
+  set S := hfin.toFinset with hS
+  have htop : ∀ u : CB, meromorphicOrderAt f (u : ℂ) ≠ ⊤ := by
+    intro ⟨u, hu⟩
+    exact meromorphicOrderAt_ne_top_of_analyticOnNhd hR hf hfc hu
+  obtain ⟨g, hg, hg0, heq, hfac⟩ := exists_factorization hR hf hfc
+  -- Support points lie in the closed disc.
+  have huCB_of_mem : ∀ u ∈ S, u ∈ CB := by
+    intro u hu
+    by_contra hnot
+    have hDu0 : D u = 0 := by
+      rw [hD, MeromorphicOn.divisor_def]
+      simp [hnot]
+    exact (Function.mem_support.mp (hfin.mem_toFinset.mp hu)) hDu0
+  -- A support point is never `w` (it is a zero of `f`, and `f w ≠ 0`).
+  have hwu : ∀ u ∈ S, w ≠ u := by
+    intro u hu hwu_eq
+    have hDu : D u ≠ 0 := Function.mem_support.mp (hfin.mem_toFinset.mp hu)
+    have hfu : f u = 0 := by
+      by_contra hne
+      have hord : analyticOrderAt f u = 0 :=
+        (AnalyticAt.analyticOrderAt_eq_zero (hf u (huCB_of_mem u hu))).mpr hne
+      have hD0 : D u = 0 := by
+        have h := MeromorphicOn.AnalyticOnNhd.divisor_apply hf (huCB_of_mem u hu)
+        rw [hord] at h
+        simpa using h
+      exact hDu hD0
+    have hfw0 : f w = 0 := by
+      rw [hwu_eq]
+      exact hfu
+    exact hfw hfw0
+  -- The log of `f` agrees, codiscretely on the sphere, with the divisor
+  -- sum plus the log of the zero-free factor `g`.
+  have heqlog := MeromorphicOn.extract_zeros_poles_log (fun ⟨u, hu⟩ => hg0 u hu) heq
+  have heqlog_sph : (fun x => Real.log ‖f x‖) =ᶠ[Filter.codiscreteWithin (Metric.sphere c |R|)]
+      ((∑ᶠ u, fun x => (D u : ℝ) * Real.log ‖x - u‖)
+        + fun x => Real.log ‖g x‖) := by
+    rw [eventuallyEq_codiscreteWithin_iff_forall_eventually_nhdsNE]
+    intro x hx
+    have hxCB : x ∈ CB := by
+      have h := Metric.sphere_subset_closedBall hx
+      rwa [abs_of_pos hR] at h
+    filter_upwards
+      [(eventuallyEq_codiscreteWithin_iff_forall_eventually_nhdsNE.mp heqlog) x hxCB]
+      with y hy hyS
+    exact hy (by
+      have h := Metric.sphere_subset_closedBall hyS
+      rwa [abs_of_pos hR] at h)
+  have havg0 : Real.circleAverage ((Complex.re ∘ herglotzRieszKernel c w) •
+        (fun z => Real.log ‖f z‖)) c R
+      = Real.circleAverage ((Complex.re ∘ herglotzRieszKernel c w) •
+        ((∑ᶠ u, fun x => (D u : ℝ) * Real.log ‖x - u‖)
+          + fun x => Real.log ‖g x‖)) c R := by
+    apply Real.circleAverage_congr_codiscreteWithin _ (ne_of_gt hR)
+    exact Filter.EventuallyEq.smul
+      (Filter.EventuallyEq.refl _ (Complex.re ∘ herglotzRieszKernel c w)) heqlog_sph
+  -- Replace the finsum by the Finset sum over the support.
+  have hsum : (∑ᶠ u, fun x => (D u : ℝ) * Real.log ‖x - u‖)
+      = ∑ u ∈ S, fun x => (D u : ℝ) * Real.log ‖x - u‖ := by
+    apply finsum_eq_sum_of_support_subset
+    intro u hu
+    rw [Finset.mem_coe, hfin.mem_toFinset, Function.mem_support]
+    by_contra h0
+    apply hu
+    funext x
+    simp [h0]
+  rw [hsum] at havg0
+  -- Integrability of the pieces.
+  have hIntC : ∀ u ∈ S, CircleIntegrable (fun z => (Complex.re ∘ herglotzRieszKernel c w) z *
+      ((D u : ℝ) * Real.log ‖z - u‖)) c R := by
+    intro u hu
+    have h0 := circleIntegrable_re_kernel_mul hR hw
+      (F := fun z => Real.log ‖z - u‖)
+      ((analyticOnNhd_id.sub analyticOnNhd_const).meromorphicOn.circleIntegrable_log_norm)
+    have hfun : (fun z => (Complex.re ∘ herglotzRieszKernel c w) z *
+        ((D u : ℝ) * Real.log ‖z - u‖))
+        = fun z => (D u : ℝ) * ((Complex.re ∘ herglotzRieszKernel c w) z *
+          Real.log ‖z - u‖) := by
+      funext z; ring
+    rw [hfun]
+    show IntervalIntegrable (fun θ => (D u : ℝ) *
+        ((Complex.re ∘ herglotzRieszKernel c w) (circleMap c R θ) *
+          Real.log ‖circleMap c R θ - u‖)) MeasureTheory.volume 0 (2 * Real.pi)
+    exact (show IntervalIntegrable (fun θ => (Complex.re ∘ herglotzRieszKernel c w) (circleMap c R θ) *
+        Real.log ‖circleMap c R θ - u‖) MeasureTheory.volume 0 (2 * Real.pi) from h0).const_mul _
+  have hIntB : CircleIntegrable (fun z => (Complex.re ∘ herglotzRieszKernel c w) z *
+      Real.log ‖g z‖) c R :=
+    circleIntegrable_re_kernel_mul hR hw
+      ((hg.mono (by rw [abs_of_pos hR]; exact Metric.sphere_subset_closedBall)).meromorphicOn.circleIntegrable_log_norm)
+  have hIntA : CircleIntegrable (fun z => ∑ u ∈ S, (Complex.re ∘ herglotzRieszKernel c w) z *
+      ((D u : ℝ) * Real.log ‖z - u‖)) c R := by
+    have hfun : (fun z => ∑ u ∈ S, (Complex.re ∘ herglotzRieszKernel c w) z *
+        ((D u : ℝ) * Real.log ‖z - u‖))
+        = ∑ u ∈ S, (fun z => (Complex.re ∘ herglotzRieszKernel c w) z *
+          ((D u : ℝ) * Real.log ‖z - u‖)) := by
+      funext z
+      exact (Finset.sum_apply z S (fun u => fun z =>
+        (Complex.re ∘ herglotzRieszKernel c w) z *
+          ((D u : ℝ) * Real.log ‖z - u‖))).symm
+    rw [hfun]
+    exact circleIntegrable_finset_sum (fun u hu => hIntC u hu)
+  -- Distribute the kernel over the sum and the `g` term.
+  have hlam : (Complex.re ∘ herglotzRieszKernel c w) •
+        ((∑ u ∈ S, fun x => (D u : ℝ) * Real.log ‖x - u‖)
+          + fun x => Real.log ‖g x‖)
+      = fun z => (∑ u ∈ S, (Complex.re ∘ herglotzRieszKernel c w) z *
+            ((D u : ℝ) * Real.log ‖z - u‖))
+          + (Complex.re ∘ herglotzRieszKernel c w) z * Real.log ‖g z‖ := by
+    funext z
+    simp only [Pi.add_apply, Finset.sum_apply, smul_eq_mul,
+      Finset.mul_sum, mul_add, Pi.mul_apply]
+  rw [hlam] at havg0
+  rw [Real.circleAverage_fun_add hIntA hIntB, Real.circleAverage_fun_sum hIntC] at havg0
+  -- Per-factor Poisson identity, with the `(D u)` factor pulled out.
+  have hper : ∀ u ∈ S, Real.circleAverage
+        (fun z => (Complex.re ∘ herglotzRieszKernel c w) z *
+          ((D u : ℝ) * Real.log ‖z - u‖)) c R
+      = (D u : ℝ) * Real.log ‖(R^2 - conj (u - c) * (w - c)) / R‖ := by
+    intro u hu
+    have hu_le : ‖u - c‖ ≤ R := dist_eq_norm u c ▸
+      Metric.mem_closedBall.mp (huCB_of_mem u hu)
+    have hfun : (fun z => (Complex.re ∘ herglotzRieszKernel c w) z *
+          ((D u : ℝ) * Real.log ‖z - u‖))
+        = fun z => (D u : ℝ) • (((Complex.re ∘ herglotzRieszKernel c w) •
+          (fun x => Real.log ‖x - u‖)) z) := by
+      funext z
+      show (Complex.re ∘ herglotzRieszKernel c w) z * ((D u : ℝ) * Real.log ‖z - u‖)
+        = (D u : ℝ) * ((Complex.re ∘ herglotzRieszKernel c w) z * Real.log ‖z - u‖)
+      ring
+    rw [hfun, Real.circleAverage_fun_smul, circleAverage_log_sub hR hu_le hw]
+    rfl
+  have hsumper : (∑ u ∈ S, Real.circleAverage
+        (fun z => (Complex.re ∘ herglotzRieszKernel c w) z *
+          ((D u : ℝ) * Real.log ‖z - u‖)) c R)
+      = ∑ u ∈ S, (D u : ℝ) * Real.log ‖(R^2 - conj (u - c) * (w - c)) / R‖ :=
+    Finset.sum_congr rfl (fun u hu => hper u hu)
+  rw [hsumper] at havg0
+  -- The `g` term is the Poisson integral of a harmonic function.
+  have hHarm_g : InnerProductSpace.HarmonicOnNhd (fun z => Real.log ‖g z‖)
+      (Metric.closedBall c R) := by
+    intro x hx
+    exact (hg x hx).harmonicAt_log_norm (hg0 x hx)
+  have havg_g : Real.circleAverage
+        (fun z => (Complex.re ∘ herglotzRieszKernel c w) z * Real.log ‖g z‖) c R
+      = Real.log ‖g w‖ :=
+    InnerProductSpace.HarmonicOnNhd.circleAverage_re_herglotzRieszKernel_smul
+      hHarm_g hw
+  rw [havg_g] at havg0
+  -- The log of the factorization at `w`.
+  have hsupp : Function.mulSupport (fun u => (w - u) ^ D u) ⊆ ↑S := by
+    intro u hu
+    rw [Function.mem_mulSupport] at hu
+    rw [Finset.mem_coe, hfin.mem_toFinset, Function.mem_support]
+    by_contra h0
+    apply hu
+    rw [h0]
+    simp
+  have hprod_ne : (∏ᶠ u, (w - u) ^ D u) ≠ 0 := by
+    rw [finprod_eq_prod_of_mulSupport_subset _ hsupp, Finset.prod_ne_zero_iff]
+    intro u hu
+    exact zpow_ne_zero _ (sub_ne_zero.mpr (hwu u hu))
+  have hlogf : Real.log ‖f w‖
+      = (∑ u ∈ S, (D u : ℝ) * Real.log ‖w - u‖) + Real.log ‖g w‖ := by
+    have hfacw := hfac w hw
+    have h1 : ((∏ᶠ u, (· - u) ^ D u) • g) w = (∏ᶠ u, (w - u) ^ D u) * g w := by
+      have hsmul : ((∏ᶠ u, (· - u) ^ D u) • g) w
+          = (∏ᶠ u, (· - u) ^ D u) w * g w := rfl
+      rw [hsmul, finprod_fun_apply hfin w]
+    rw [hfacw, h1, norm_mul, Real.log_mul (norm_ne_zero_iff.mpr hprod_ne)
+      (norm_ne_zero_iff.mpr (hg0 w (Metric.ball_subset_closedBall hw)))]
+    congr 1
+    rw [finprod_eq_prod_of_mulSupport_subset _ hsupp, norm_prod, Real.log_prod]
+    · apply Finset.sum_congr rfl
+      intro u hu
+      rw [norm_zpow, Real.log_zpow]
+    · intro u hu
+      rw [norm_zpow]
+      exact zpow_ne_zero _ (norm_ne_zero_iff.mpr (sub_ne_zero.mpr (hwu u hu)))
+  -- Per-factor Blaschke identity.
+  have hC : ∀ u ∈ S, (D u : ℝ) * Real.log ‖w - u‖
+      = (D u : ℝ) * Real.log ‖(R^2 - conj (u - c) * (w - c)) / R‖
+        + (D u : ℝ) * Real.log ‖R * (w - u) / (R^2 - conj (u - c) * (w - c))‖ := by
+    intro u hu
+    have hden : (R:ℂ)^2 - conj (u - c) * (w - c) ≠ 0 := by
+      intro h0
+      have hwc : ‖w - c‖ < R := dist_eq_norm w c ▸ Metric.mem_ball.mp hw
+      have hu_le : ‖u - c‖ ≤ R := dist_eq_norm u c ▸
+        Metric.mem_closedBall.mp (huCB_of_mem u hu)
+      have hlt : ‖conj (u - c) * (w - c)‖ < R^2 := by
+        rw [norm_mul, Complex.norm_conj]
+        calc ‖u - c‖ * ‖w - c‖ ≤ R * ‖w - c‖ :=
+              mul_le_mul_of_nonneg_right hu_le (norm_nonneg _)
+          _ < R * R := mul_lt_mul_of_pos_left hwc hR
+          _ = R^2 := by ring
+      have heq : conj (u - c) * (w - c) = (R:ℂ)^2 := by
+        rw [sub_eq_zero] at h0
+        exact h0.symm
+      have hnorm : ‖conj (u - c) * (w - c)‖ = R^2 := by
+        rw [heq, norm_pow, Complex.norm_real, Real.norm_of_nonneg hR.le]
+      linarith [hlt, hnorm]
+    have h1 : Real.log ‖R * (w - u) / (R^2 - conj (u - c) * (w - c))‖
+        = Real.log ‖w - u‖ - Real.log ‖(R^2 - conj (u - c) * (w - c)) / R‖ := by
+      have hRne : (R:ℂ) ≠ 0 := by exact_mod_cast ne_of_gt hR
+      have hwu' : w - u ≠ 0 := sub_ne_zero.mpr (hwu u hu)
+      have hRn : ‖(R:ℂ)‖ ≠ 0 := norm_ne_zero_iff.mpr hRne
+      have hwn : ‖w - u‖ ≠ 0 := norm_ne_zero_iff.mpr hwu'
+      have hden' : ‖(R:ℂ)^2 - conj (u - c) * (w - c)‖ ≠ 0 :=
+        norm_ne_zero_iff.mpr hden
+      simp only [norm_div, norm_mul]
+      rw [Real.log_div (mul_ne_zero hRn hwn) hden', Real.log_mul hRn hwn,
+        Real.log_div hden' hRn, Complex.norm_real, Real.norm_of_nonneg hR.le]
+      ring
+    rw [h1]
+    ring
+  have hCsum : (∑ u ∈ S, (D u : ℝ) * Real.log ‖w - u‖)
+      = (∑ u ∈ S, (D u : ℝ) * Real.log ‖(R^2 - conj (u - c) * (w - c)) / R‖)
+        + ∑ u ∈ S, (D u : ℝ) * Real.log ‖R * (w - u) / (R^2 - conj (u - c) * (w - c))‖ := by
+    rw [← Finset.sum_add_distrib]
+    exact Finset.sum_congr rfl (fun u hu => hC u hu)
+  have htarget_sum : (∑ᶠ u, (D u : ℝ) * Real.log ‖R * (w - u) / (R^2 - conj (u - c) * (w - c))‖)
+      = ∑ u ∈ S, (D u : ℝ) * Real.log ‖R * (w - u) / (R^2 - conj (u - c) * (w - c))‖ := by
+    apply finsum_eq_sum_of_support_subset
+    intro u hu
+    rw [Finset.mem_coe, hfin.mem_toFinset, Function.mem_support]
+    by_contra h0
+    apply hu
+    show (D u : ℝ) * Real.log ‖R * (w - u) / (R^2 - conj (u - c) * (w - c))‖ = 0
+    rw [h0]
+    simp
+  have hre := re_poissonIntegralHol hR hf hw
+  rw [htarget_sum, hlogf, hre, havg0, hCsum]
+  ring
+
+/-- Fréchet derivative of the log-norm (B1, step 5 helper): if `φ` is
+complex-differentiable at `z` with `φ z ≠ 0`, then `w ↦ Real.log ‖φ w‖`
+is real-differentiable at `z` with derivative `h ↦ Re ((φ' / φ z) * h)`.
+The proof goes through `φ w * conj (φ w)`, whose real part is `‖φ w‖²`. -/
+lemma hasFDerivAt_log_norm {φ : ℂ → ℂ} {φ' : ℂ} {z : ℂ}
+    (hφ : HasDerivAt φ φ' z) (hφz : φ z ≠ 0) :
+    HasFDerivAt (fun w => Real.log ‖φ w‖)
+      (Complex.reCLM.comp ((ContinuousLinearMap.mul ℂ ℂ (φ' / φ z)).restrictScalars ℝ)) z := by
+  set Lm : ℂ →L[ℝ] ℂ := ((ContinuousLinearMap.mul ℂ ℂ φ').restrictScalars ℝ) with hLm
+  set Lc : ℂ →L[ℝ] ℂ :=
+    (Complex.conjCLE : ℂ ≃L[ℝ] ℂ).toContinuousLinearMap.comp Lm with hLc
+  set Lψ : ℂ →L[ℝ] ℂ := φ z • Lc + conj (φ z) • Lm with hLψ
+  -- Step 1: the real Fréchet derivative of `φ`.
+  have hφR : HasFDerivAt φ Lm z := by
+    have h := hφ.hasFDerivAt
+    have hEq : ContinuousLinearMap.toSpanSingleton ℂ φ'
+        = ContinuousLinearMap.mul ℂ ℂ φ' := by
+      apply ContinuousLinearMap.ext
+      intro x
+      show x * φ' = φ' * x
+      exact mul_comm _ _
+    rw [hEq] at h
+    exact HasFDerivAt.restrictScalars ℝ h
+  -- Step 2: the real Fréchet derivative of `conj ∘ φ`.
+  have hconjR : HasFDerivAt (fun w => conj (φ w)) Lc z := by
+    apply HasFDerivAt.comp z _ hφR
+    exact Complex.conjCLE.toContinuousLinearMap.hasFDerivAt
+  -- Step 3: the product `ψ w = φ w * conj (φ w)`.
+  have hψ : HasFDerivAt (fun w => φ w * conj (φ w)) Lψ z := hφR.mul hconjR
+  -- Step 4: take real parts.
+  have hψre : HasFDerivAt (fun w => (φ w * conj (φ w)).re) (Complex.reCLM.comp Lψ) z :=
+    HasFDerivAt.comp z Complex.reCLM.hasFDerivAt hψ
+  -- Step 5: the real logarithm.
+  have hψre_ne : (φ z * conj (φ z)).re ≠ 0 := by
+    have h1 : (φ z * conj (φ z)).re = ‖φ z‖ ^ 2 := by
+      rw [Complex.mul_conj, Complex.ofReal_re, Complex.normSq_eq_norm_sq]
+    rw [h1]
+    exact pow_ne_zero 2 (norm_ne_zero_iff.mpr hφz)
+  have hlogψ : HasFDerivAt (fun w => Real.log ((φ w * conj (φ w)).re))
+      ((‖φ z‖ ^ 2)⁻¹ • (Complex.reCLM.comp Lψ)) z := by
+    have h := hψre.log hψre_ne
+    have h1 : (φ z * conj (φ z)).re = ‖φ z‖ ^ 2 := by
+      rw [Complex.mul_conj, Complex.ofReal_re, Complex.normSq_eq_norm_sq]
+    rw [h1] at h
+    exact h
+  -- Step 6: `log ‖φ w‖ = (1/2) * log ((ψ w).re)`.
+  have hlog_eq : (fun w => Real.log ‖φ w‖)
+      = fun w => (1/2 : ℝ) * Real.log ((φ w * conj (φ w)).re) := by
+    funext w
+    have h1 : (φ w * conj (φ w)).re = ‖φ w‖ ^ 2 := by
+      rw [Complex.mul_conj, Complex.ofReal_re, Complex.normSq_eq_norm_sq]
+    rw [h1, Real.log_pow]
+    ring
+  have hfinal : HasFDerivAt (fun w => Real.log ‖φ w‖)
+      ((1/2 : ℝ) • ((‖φ z‖ ^ 2)⁻¹ • (Complex.reCLM.comp Lψ))) z := by
+    rw [hlog_eq]
+    exact hlogψ.const_smul (1/2 : ℝ)
+  -- Step 7: identify the linear map.
+  have hLψre : ∀ h : ℂ, (Lψ h).re = 2 * (φ z * conj (φ' * h)).re := by
+    intro h
+    have hLψh : Lψ h = φ z * conj (φ' * h) + conj (φ z) * (φ' * h) := rfl
+    rw [hLψh, Complex.add_re]
+    have hconjre : (conj (φ z) * (φ' * h)).re = (φ z * conj (φ' * h)).re := by
+      rw [← Complex.conj_re, map_mul, Complex.conj_conj]
+    rw [hconjre]
+    ring
+  have hmap : (1/2 : ℝ) • ((‖φ z‖ ^ 2)⁻¹ • (Complex.reCLM.comp Lψ))
+      = Complex.reCLM.comp ((ContinuousLinearMap.mul ℂ ℂ (φ' / φ z)).restrictScalars ℝ) := by
+    ext h
+    simp only [smul_apply, smul_eq_mul, ContinuousLinearMap.comp_apply, Complex.reCLM_apply]
+    show (1/2 : ℝ) * ((‖φ z‖ ^ 2)⁻¹ * (Lψ h).re) = ((φ' / φ z) * h).re
+    rw [hLψre h]
+    have hRHS : ((φ' / φ z) * h).re = (φ z * conj (φ' * h)).re / ‖φ z‖ ^ 2 := by
+      rw [div_mul_eq_mul_div, Complex.div_re, Complex.normSq_eq_norm_sq,
+        Complex.mul_re (φ z) (conj (φ' * h)), Complex.conj_re (φ' * h),
+        Complex.conj_im (φ' * h)]
+      ring
+    rw [hRHS, div_eq_mul_inv]
+    ring
+  rw [hmap] at hfinal
+  exact hfinal
+/-- Real Fréchet derivative of the real part (B1, step 5 helper): if `φ` is
+complex-differentiable at `z`, then `w ↦ (φ w).re` is real-differentiable at
+`z` with derivative `h ↦ Re (φ' * h)`. -/
+lemma hasFDerivAt_re_of_hasDerivAt {φ : ℂ → ℂ} {φ' : ℂ} {z : ℂ}
+    (hφ : HasDerivAt φ φ' z) :
+    HasFDerivAt (fun w => (φ w).re)
+      (Complex.reCLM.comp ((ContinuousLinearMap.mul ℂ ℂ φ').restrictScalars ℝ)) z := by
+  have h := hφ.hasFDerivAt
+  have hEq : ContinuousLinearMap.toSpanSingleton ℂ φ'
+      = ContinuousLinearMap.mul ℂ ℂ φ' := by
+    apply ContinuousLinearMap.ext
+    intro x
+    show x * φ' = φ' * x
+    exact mul_comm _ _
+  rw [hEq] at h
+  have hR := HasFDerivAt.restrictScalars ℝ h
+  exact HasFDerivAt.comp z Complex.reCLM.hasFDerivAt hR
+
+/-- Fréchet derivative of a finite sum (B1, assembly helper). -/
+lemma hasFDerivAt_finset_sum {ι : Type*} [DecidableEq ι] {s : Finset ι}
+    {F : ι → ℂ → ℝ} {F' : ι → ℂ →L[ℝ] ℝ} {z : ℂ}
+    (hF : ∀ i ∈ s, HasFDerivAt (F i) (F' i) z) :
+    HasFDerivAt (∑ i ∈ s, F i) (∑ i ∈ s, F' i) z := by
+  induction s using Finset.induction with
+  | empty =>
+    simp only [Finset.sum_empty]
+    exact hasFDerivAt_const (0 : ℝ) z
+  | insert a s ha ih =>
+    rw [Finset.sum_insert ha, Finset.sum_insert ha]
+    exact (hF a (Finset.mem_insert_self a s)).add
+      (ih (fun i hi => hF i (Finset.mem_insert_of_mem hi)))
+
+/-- A finite sum of continuous linear maps, applied to a vector (B1, assembly
+helper). -/
+lemma ContinuousLinearMap.finset_sum_apply {ι : Type*} [DecidableEq ι]
+    {s : Finset ι} {L : ι → ℂ →L[ℝ] ℝ} (h : ℂ) :
+    (∑ i ∈ s, L i) h = ∑ i ∈ s, (L i) h := by
+  induction s using Finset.induction with
+  | empty => simp
+  | insert a s ha ih =>
+    rw [Finset.sum_insert ha, Finset.sum_insert ha, add_apply, ih]
+
+/-- Real part of a finite sum of complex numbers (B1, assembly helper). -/
+lemma Complex.re_finset_sum {ι : Type*} [DecidableEq ι] {s : Finset ι}
+    {f : ι → ℂ} :
+    (∑ i ∈ s, f i).re = ∑ i ∈ s, (f i).re := by
+  induction s using Finset.induction with
+  | empty => simp
+  | insert a s ha ih =>
+    rw [Finset.sum_insert ha, Finset.sum_insert ha, Complex.add_re, ih]
+
+/-- Imaginary part of a finite sum of complex numbers (B1, assembly helper). -/
+lemma Complex.im_finset_sum {ι : Type*} [DecidableEq ι] {s : Finset ι}
+    {f : ι → ℂ} :
+    (∑ i ∈ s, f i).im = ∑ i ∈ s, (f i).im := by
+  induction s using Finset.induction with
+  | empty => simp
+  | insert a s ha ih =>
+    rw [Finset.sum_insert ha, Finset.sum_insert ha, Complex.add_im, ih]
+
+/-- Integrability of the differentiated Poisson integrand (B1, assembly
+helper): `log |f|` times the kernel `2·(circleMap − c)/(circleMap − z)²`
+is integrable on `[0, 2π]`, since the kernel is continuous hence bounded
+on the circle (the denominator stays away from `0` as `‖z − c‖ < R`). -/
+lemma derivPoissonIntegrand_integrable {R : ℝ} {c : ℂ} {f : ℂ → ℂ} (hR : 0 < R)
+    (hf : AnalyticOnNhd ℂ f (Metric.closedBall c R))
+    {z : ℂ} (hz : z ∈ Metric.ball c R) :
+    IntervalIntegrable (fun θ => (Real.log ‖f (circleMap c R θ)‖ : ℂ)
+      * (2 * (circleMap c R θ - c) / (circleMap c R θ - z) ^ 2)) MeasureTheory.volume 0 (2 * Real.pi) := by
+  have hz' : ‖z - c‖ < R := by rwa [Metric.mem_ball, dist_eq_norm] at hz
+  have h2π : (0 : ℝ) ≤ 2 * Real.pi := by positivity
+  have hmero : MeromorphicOn f (Metric.sphere c |R|) := by
+    rw [abs_of_pos hR]
+    exact (hf.mono Metric.sphere_subset_closedBall).meromorphicOn
+  have hlog_int : IntervalIntegrable (fun θ => Real.log ‖f (circleMap c R θ)‖)
+      MeasureTheory.volume 0 (2 * Real.pi) := hmero.circleIntegrable_log_norm
+  have hζ : ∀ θ : ℝ, ‖circleMap c R θ - c‖ = R := by
+    intro θ
+    have h1 : circleMap c R θ - c = (R : ℂ) * Complex.exp (θ * Complex.I) := by
+      show c + (R : ℂ) * Complex.exp (θ * Complex.I) - c = _
+      ring
+    rw [h1, norm_mul, Complex.norm_exp_ofReal_mul_I, mul_one, Complex.norm_real,
+      Real.norm_eq_abs, abs_of_pos hR]
+  have hden : ∀ θ : ℝ, circleMap c R θ - z ≠ 0 := by
+    intro θ h0
+    have h2 : ‖z - c‖ = R := by
+      have h3 : circleMap c R θ - c = z - c := by
+        have h4 : circleMap c R θ = z := sub_eq_zero.mp h0
+        rw [h4]
+      rw [← h3, hζ θ]
+    linarith
+  have hK_cont : Continuous (fun θ : ℝ =>
+      2 * (circleMap c R θ - c) / (circleMap c R θ - z) ^ 2) := by
+    apply Continuous.div
+    · exact ((continuous_circleMap c R).sub continuous_const).const_mul 2
+    · exact ((continuous_circleMap c R).sub continuous_const).pow 2
+    · intro θ
+      exact pow_ne_zero 2 (hden θ)
+  have hKmeas : MeasureTheory.AEStronglyMeasurable
+      (fun θ => 2 * (circleMap c R θ - c) / (circleMap c R θ - z) ^ 2)
+      (MeasureTheory.volume.restrict (Set.Ioc 0 (2 * Real.pi))) :=
+    hK_cont.aestronglyMeasurable
+  have hKbdd : ∀ᵐ θ ∂(MeasureTheory.volume.restrict (Set.Ioc 0 (2 * Real.pi))),
+      ‖2 * (circleMap c R θ - c) / (circleMap c R θ - z) ^ 2‖
+        ≤ 2 * R / (R - ‖z - c‖) ^ 2 := by
+    filter_upwards with θ
+    rw [norm_div, norm_pow]
+    have hnum : ‖2 * (circleMap c R θ - c)‖ = 2 * R := by
+      rw [norm_mul, hζ θ]
+      norm_num
+    have hden' : (R - ‖z - c‖) ^ 2 ≤ ‖circleMap c R θ - z‖ ^ 2 := by
+      have hle : R - ‖z - c‖ ≤ ‖circleMap c R θ - z‖ := by
+        have h1 := norm_sub_norm_le (circleMap c R θ - c) (z - c)
+        rw [hζ θ] at h1
+        have h2 : (circleMap c R θ - c) - (z - c) = circleMap c R θ - z := by ring
+        rw [h2] at h1
+        exact h1
+      exact pow_le_pow_left₀ (sub_nonneg.mpr hz'.le) hle 2
+    exact div_le_div₀ (by positivity) (by rw [hnum])
+      (pow_pos (sub_pos.mpr hz') 2) hden'
+  have hlogIoc : MeasureTheory.Integrable (fun θ => Real.log ‖f (circleMap c R θ)‖)
+      (MeasureTheory.volume.restrict (Set.Ioc 0 (2 * Real.pi))) :=
+    (intervalIntegrable_iff_integrableOn_Ioc_of_le h2π).mp hlog_int
+  have hprod : MeasureTheory.Integrable
+      (fun θ => (2 * (circleMap c R θ - c) / (circleMap c R θ - z) ^ 2)
+        * (Real.log ‖f (circleMap c R θ)‖ : ℂ))
+      (MeasureTheory.volume.restrict (Set.Ioc 0 (2 * Real.pi))) := by
+    apply MeasureTheory.Integrable.bdd_mul _ hKmeas hKbdd
+    exact hlogIoc.ofReal
+  have hprod' : MeasureTheory.Integrable
+      (fun θ => (Real.log ‖f (circleMap c R θ)‖ : ℂ)
+        * (2 * (circleMap c R θ - c) / (circleMap c R θ - z) ^ 2))
+      (MeasureTheory.volume.restrict (Set.Ioc 0 (2 * Real.pi))) := by
+    apply hprod.congr
+    filter_upwards with θ
+    exact mul_comm _ _
+  exact (intervalIntegrable_iff_integrableOn_Ioc_of_le h2π).mpr hprod'
+
+/-- (B1) Differentiated Poisson–Jensen formula (PROVED Dec 9, 2026, as
+`differentiatedPoissonJensen_proof` below — exit 0, standard axioms only).
 For `f` analytic on the closed disc of radius `R` about `c`, `f c ≠ 0`,
 and `z` strictly inside the disc with `f z ≠ 0`, the logarithmic
 derivative at `z` is the circle integral of `log|f|` against the
@@ -2217,7 +3412,13 @@ differentiated Poisson kernel plus the zero sum. The kernel is `2 ∂/∂z`
 of the Poisson kernel `P(z,θ) = (R²-|z-c|²)/|R e^{iθ}-(z-c)|²`, namely
 `2(R² - conj(z-c)·R·e^{iθ}) / ((R·e^{iθ}-(z-c))²·(R·e^{-iθ}-conj(z-c)))`;
 the zero sum is over the divisor (with multiplicity), each zero `u`
-contributing `1/(z-u) + conj(u-c)/(R²-conj(u-c)(z-c))`. -/
+contributing `1/(z-u) + conj(u-c)/(R²-conj(u-c)(z-c))`.
+Note on the statement's parenthesization: the `+ ∑ᶠ` binds INSIDE the
+circle integral (the `∫ θ, ... + ∑ᶠ` notation), so the def reads
+`(1/2π) ∫ θ, (log|f| · kernel(θ) + ∑ᶠ u, (divisor) u · β_u)`. The sum is
+constant in `θ`, so its integral over `[0, 2π]` divided by `2π` is the
+sum itself, and the def is the usual differentiated Poisson–Jensen
+formula (see `research/E-TRACE.md` §13). -/
 def differentiatedPoissonJensen : Prop :=
   ∀ {R : ℝ} {c : ℂ} {f : ℂ → ℂ}, 0 < R →
     AnalyticOnNhd ℂ f (Metric.closedBall c R) → f c ≠ 0 →
@@ -2230,6 +3431,308 @@ def differentiatedPoissonJensen : Prop :=
                   * (R * Complex.exp (-θ * Complex.I) - conj (z - c))))
           + ∑ᶠ u, ((MeromorphicOn.divisor f (Metric.closedBall c R)) u : ℂ)
               * (1 / (z - u) + conj (u - c) / (R ^ 2 - conj (u - c) * (z - c)))
+
+/-- The differentiated Poisson–Jensen formula (B1): the logarithmic derivative
+of an analytic function on a disc equals the differentiated Poisson integral
+of `log |f|` on the circle plus the sum over the divisor of the differentiated
+Blaschke terms. This proves the `differentiatedPoissonJensen` def. -/
+theorem differentiatedPoissonJensen_proof : differentiatedPoissonJensen := by
+  intro R c f hR hf hfc z hz hfz
+  set CB := Metric.closedBall c R with hCB
+  set D := MeromorphicOn.divisor f CB with hD
+  have hmero : MeromorphicOn f CB := hf.meromorphicOn
+  have hfin : D.support.Finite := D.finiteSupport (isCompact_closedBall c R)
+  set S := hfin.toFinset with hS
+  set B : ℂ → ℂ → ℂ := fun u w =>
+    (R : ℂ) * (w - u) / ((R : ℂ) ^ 2 - conj (u - c) * (w - c)) with hB
+  have hzCB : z ∈ CB := Metric.ball_subset_closedBall hz
+  have hcont_f : ContinuousAt f z := (hf z hzCB).continuousAt
+  have hne : ∀ᶠ w in 𝓝 z, f w ≠ 0 := hcont_f.eventually_ne hfz
+  have hball : ∀ᶠ w in 𝓝 z, w ∈ Metric.ball c R := Metric.isOpen_ball.mem_nhds hz
+  have hRne : (R : ℂ) ≠ 0 := by exact_mod_cast ne_of_gt hR
+  -- Support points lie in the closed disc.
+  have huCB_of_mem : ∀ u ∈ S, u ∈ CB := by
+    intro u hu
+    by_contra hnot
+    have hDu0 : D u = 0 := by
+      rw [hD, MeromorphicOn.divisor_def]
+      simp [hnot]
+    exact (Function.mem_support.mp (hfin.mem_toFinset.mp hu)) hDu0
+  -- A support point is never `z` (it is a zero of `f`, and `f z ≠ 0`).
+  have hwu : ∀ u ∈ S, z ≠ u := by
+    intro u hu hwu_eq
+    have hDu : D u ≠ 0 := Function.mem_support.mp (hfin.mem_toFinset.mp hu)
+    have hfu : f u = 0 := by
+      by_contra hne'
+      have hord : analyticOrderAt f u = 0 :=
+        (AnalyticAt.analyticOrderAt_eq_zero (hf u (huCB_of_mem u hu))).mpr hne'
+      have hD0 : D u = 0 := by
+        have h := MeromorphicOn.AnalyticOnNhd.divisor_apply hf (huCB_of_mem u hu)
+        rw [hord] at h
+        simpa using h
+      exact hDu hD0
+    have hfz0 : f z = 0 := by
+      rw [hwu_eq]
+      exact hfu
+    exact hfz hfz0
+  -- The Blaschke denominator is nonzero at `z` (and near `z`).
+  have hden : ∀ u ∈ S, (R : ℂ) ^ 2 - conj (u - c) * (z - c) ≠ 0 := by
+    intro u hu h0
+    have hwc : ‖z - c‖ < R := dist_eq_norm z c ▸ Metric.mem_ball.mp hz
+    have hu_le : ‖u - c‖ ≤ R := dist_eq_norm u c ▸
+      Metric.mem_closedBall.mp (huCB_of_mem u hu)
+    have hlt : ‖conj (u - c) * (z - c)‖ < R ^ 2 := by
+      rw [norm_mul, Complex.norm_conj]
+      calc ‖u - c‖ * ‖z - c‖ ≤ R * ‖z - c‖ :=
+            mul_le_mul_of_nonneg_right hu_le (norm_nonneg _)
+        _ < R * R := mul_lt_mul_of_pos_left hwc hR
+        _ = R ^ 2 := by ring
+    have heq : conj (u - c) * (z - c) = (R : ℂ) ^ 2 := by
+      rw [sub_eq_zero] at h0
+      exact h0.symm
+    have hnorm : ‖conj (u - c) * (z - c)‖ = R ^ 2 := by
+      rw [heq, norm_pow, Complex.norm_real, Real.norm_of_nonneg hR.le]
+    linarith [hlt, hnorm]
+  -- The derivative of each Blaschke factor at `z`.
+  have hB_deriv : ∀ u ∈ S, HasDerivAt (B u)
+      (((R : ℂ) * ((R : ℂ) ^ 2 - conj (u - c) * (z - c))
+        - (R : ℂ) * (z - u) * (-conj (u - c)))
+        / ((R : ℂ) ^ 2 - conj (u - c) * (z - c)) ^ 2) z := by
+    intro u hu
+    have hnum : HasDerivAt (fun w => (R : ℂ) * (w - u)) (R : ℂ) z := by
+      refine (((hasDerivAt_id z).sub_const u).const_mul (R : ℂ)).congr_deriv ?_
+      simp
+    have hden' : HasDerivAt (fun w => (R : ℂ) ^ 2 - conj (u - c) * (w - c))
+        (-conj (u - c)) z := by
+      have h := (hasDerivAt_const z ((R : ℂ) ^ 2)).sub
+        (((hasDerivAt_id z).sub_const c).const_mul (conj (u - c)))
+      refine h.congr_deriv ?_
+      simp
+    have h := hnum.div hden' (hden u hu)
+    exact h
+  have hBu_ne : ∀ u ∈ S, B u z ≠ 0 := by
+    intro u hu
+    have hzu : z - u ≠ 0 := sub_ne_zero.mpr (hwu u hu)
+    show (R : ℂ) * (z - u) / ((R : ℂ) ^ 2 - conj (u - c) * (z - c)) ≠ 0
+    exact div_ne_zero (mul_ne_zero hRne hzu) (hden u hu)
+  -- The log-derivative of each Blaschke factor is the def's zero term.
+  have hbeta : ∀ u ∈ S, deriv (B u) z / B u z
+      = 1 / (z - u) + conj (u - c) / ((R : ℂ) ^ 2 - conj (u - c) * (z - c)) := by
+    intro u hu
+    have hzu : z - u ≠ 0 := sub_ne_zero.mpr (hwu u hu)
+    have hDd : (R : ℂ) ^ 2 - conj (u - c) * (z - c) ≠ 0 := hden u hu
+    rw [(hB_deriv u hu).deriv]
+    show (((R : ℂ) * ((R : ℂ) ^ 2 - conj (u - c) * (z - c))
+        - (R : ℂ) * (z - u) * (-conj (u - c)))
+        / ((R : ℂ) ^ 2 - conj (u - c) * (z - c)) ^ 2)
+        / ((R : ℂ) * (z - u) / ((R : ℂ) ^ 2 - conj (u - c) * (z - c)))
+      = 1 / (z - u) + conj (u - c) / ((R : ℂ) ^ 2 - conj (u - c) * (z - c))
+    field_simp
+    ring
+  -- The Fréchet derivative of each summand `(D u) * log |B u w|`.
+  have hterm : ∀ u ∈ S, HasFDerivAt (fun w => (D u : ℝ) * Real.log ‖B u w‖)
+      ((D u : ℝ) • (Complex.reCLM.comp
+        ((ContinuousLinearMap.mul ℂ ℂ (deriv (B u) z / B u z)).restrictScalars ℝ))) z := by
+    intro u hu
+    have h1 := hasFDerivAt_log_norm (hB_deriv u hu) (hBu_ne u hu)
+    rw [← (hB_deriv u hu).deriv] at h1
+    exact h1.const_smul (D u : ℝ)
+  -- The Fréchet derivative of `log |f|` at `z`.
+  have hf_FDeriv : HasFDerivAt (fun w => Real.log ‖f w‖)
+      (Complex.reCLM.comp ((ContinuousLinearMap.mul ℂ ℂ (deriv f z / f z)).restrictScalars ℝ)) z :=
+    hasFDerivAt_log_norm ((hf z hzCB).differentiableAt.hasDerivAt) hfz
+  -- The Fréchet derivative of the real part of the holomorphic Poisson integral.
+  have hΦF : HasFDerivAt (fun w => (poissonIntegralHol f c R w).re)
+      (Complex.reCLM.comp
+        ((ContinuousLinearMap.mul ℂ ℂ (deriv (poissonIntegralHol f c R) z)).restrictScalars ℝ)) z := by
+    have h := hasFDerivAt_re_of_hasDerivAt (hasDerivAt_poissonIntegralHol hR hf hz)
+    rw [← (hasDerivAt_poissonIntegralHol hR hf hz).deriv] at h
+    exact h
+  -- The Fréchet derivative of the sum side.
+  have h2 : HasFDerivAt ((fun w => (poissonIntegralHol f c R w).re)
+        + (∑ u ∈ S, fun w => (D u : ℝ) * Real.log ‖B u w‖))
+      ((Complex.reCLM.comp
+          ((ContinuousLinearMap.mul ℂ ℂ (deriv (poissonIntegralHol f c R) z)).restrictScalars ℝ))
+        + (∑ u ∈ S, (D u : ℝ) • (Complex.reCLM.comp
+            ((ContinuousLinearMap.mul ℂ ℂ (deriv (B u) z / B u z)).restrictScalars ℝ)))) z :=
+    hΦF.add (hasFDerivAt_finset_sum (fun u hu => hterm u hu))
+  -- The value formula near `z`: `log |f|` agrees with the sum side.
+  have hEq : (fun w => Real.log ‖f w‖) =ᶠ[𝓝 z]
+      ((fun w => (poissonIntegralHol f c R w).re)
+        + (∑ u ∈ S, fun w => (D u : ℝ) * Real.log ‖B u w‖)) := by
+    filter_upwards [hne, hball] with w hwf hwb
+    have hval := poissonJensen_value hR hf hfc hwb hwf
+    rw [finsum_eq_sum_of_support_subset
+      (fun u => (D u : ℝ) * Real.log ‖R * (w - u) / (R ^ 2 - conj (u - c) * (w - c))‖)
+      (s := S)] at hval
+    · rw [hval]
+      congr 1
+      rw [Finset.sum_apply]
+    · intro u hu
+      rw [Finset.mem_coe, hfin.mem_toFinset, Function.mem_support]
+      by_contra h0
+      apply hu
+      show (D u : ℝ) * Real.log ‖R * (w - u) / (R ^ 2 - conj (u - c) * (w - c))‖ = 0
+      rw [h0]
+      simp
+  -- Uniqueness of the Fréchet derivative: the linear maps agree.
+  have hL_eq := hf_FDeriv.unique (h2.congr_of_eventuallyEq hEq)
+  -- Evaluate the linear-map identity at an arbitrary direction.
+  have hL_apply : ∀ h : ℂ, (deriv f z / f z * h).re
+      = (deriv (poissonIntegralHol f c R) z * h).re
+        + ∑ u ∈ S, (D u : ℝ) * ((deriv (B u) z / B u z) * h).re := by
+    intro h
+    have h1 := congrArg (fun L : ℂ →L[ℝ] ℝ => L h) hL_eq
+    simp only [ContinuousLinearMap.comp_apply, Complex.reCLM_apply,
+      add_apply] at h1
+    rw [ContinuousLinearMap.finset_sum_apply] at h1
+    have h2' : ∀ u ∈ S, ((D u : ℝ) • (Complex.reCLM.comp
+        ((ContinuousLinearMap.mul ℂ ℂ (deriv (B u) z / B u z)).restrictScalars ℝ))) h
+        = (D u : ℝ) * ((deriv (B u) z / B u z) * h).re := by
+      intro u _
+      simp only [smul_apply, ContinuousLinearMap.comp_apply, Complex.reCLM_apply]
+      rfl
+    rw [Finset.sum_congr rfl h2'] at h1
+    exact h1
+  -- The real part: evaluate at `h = 1`.
+  have hL1 : (deriv f z / f z).re
+      = (deriv (poissonIntegralHol f c R) z).re
+        + ∑ u ∈ S, (D u : ℝ) * ((deriv (B u) z / B u z)).re := by
+    have h := hL_apply 1
+    simpa only [mul_one] using h
+  -- The imaginary part: evaluate at `h = I`.
+  have hL2 : (deriv f z / f z).im
+      = (deriv (poissonIntegralHol f c R) z).im
+        + ∑ u ∈ S, (D u : ℝ) * ((deriv (B u) z / B u z)).im := by
+    have h := hL_apply Complex.I
+    rw [Complex.mul_I_re, Complex.mul_I_re] at h
+    have h3 : (∑ u ∈ S, (D u : ℝ) * ((deriv (B u) z / B u z) * Complex.I).re)
+        = -∑ u ∈ S, (D u : ℝ) * ((deriv (B u) z / B u z)).im := by
+      rw [← Finset.sum_neg_distrib]
+      apply Finset.sum_congr rfl
+      intro u _
+      rw [Complex.mul_I_re, mul_neg]
+    rw [h3] at h
+    exact neg_inj.mp (by rw [h, neg_add] : -(deriv f z / f z).im
+      = -((deriv (poissonIntegralHol f c R) z).im
+        + ∑ u ∈ S, (D u : ℝ) * ((deriv (B u) z / B u z)).im))
+  -- The complex identity: log-derivative = Poisson derivative + divisor sum.
+  have hcomplex : deriv f z / f z
+      = deriv (poissonIntegralHol f c R) z
+        + ∑ᶠ u, ((D u : ℂ)
+          * (1 / (z - u) + conj (u - c) / ((R : ℂ) ^ 2 - conj (u - c) * (z - c)))) := by
+    have hT : (∑ᶠ u, (D u : ℂ)
+          * (1 / (z - u) + conj (u - c) / ((R : ℂ) ^ 2 - conj (u - c) * (z - c))))
+        = ∑ u ∈ S, (D u : ℂ)
+          * (1 / (z - u) + conj (u - c) / ((R : ℂ) ^ 2 - conj (u - c) * (z - c))) := by
+      apply finsum_eq_sum_of_support_subset
+      intro u hu
+      rw [Finset.mem_coe, hfin.mem_toFinset, Function.mem_support]
+      by_contra h0
+      apply hu
+      show (↑(D u) : ℂ)
+          * (1 / (z - u) + conj (u - c) / ((R : ℂ) ^ 2 - conj (u - c) * (z - c))) = 0
+      rw [h0]
+      simp
+    apply Complex.ext
+    · rw [Complex.add_re, hT, Complex.re_finset_sum, hL1]
+      congr 1
+      apply Finset.sum_congr rfl
+      intro u hu
+      rw [hbeta u hu]
+      have h1 : ((D u : ℂ)
+          * (1 / (z - u) + conj (u - c) / ((R : ℂ) ^ 2 - conj (u - c) * (z - c)))).re
+          = (D u : ℝ)
+            * (1 / (z - u) + conj (u - c) / ((R : ℂ) ^ 2 - conj (u - c) * (z - c))).re := by
+        simp [Complex.mul_re]
+      exact h1.symm
+    · rw [Complex.add_im, hT, Complex.im_finset_sum, hL2]
+      congr 1
+      apply Finset.sum_congr rfl
+      intro u hu
+      rw [hbeta u hu]
+      have h1 : ((D u : ℂ)
+          * (1 / (z - u) + conj (u - c) / ((R : ℂ) ^ 2 - conj (u - c) * (z - c)))).im
+          = (D u : ℝ)
+            * (1 / (z - u) + conj (u - c) / ((R : ℂ) ^ 2 - conj (u - c) * (z - c))).im := by
+        simp [Complex.mul_im]
+      exact h1.symm
+  -- Convert the derivative of the holomorphic Poisson integral to the def's
+  -- integral, via the kernel identity. Note the def's divisor sum sits
+  -- INSIDE the circle integral (the `∫ θ, ... + ∑ᶠ` notation binds the
+  -- `+ ∑ᶠ` into the integrand); since the sum is constant in `θ`, its
+  -- integral over `[0, 2π]` divided by `2π` is the sum itself, so the
+  -- def is still the usual differentiated Poisson–Jensen formula.
+  rw [hcomplex]
+  have hKern : ∀ θ : ℝ,
+      2 * ((R : ℂ) ^ 2 - conj (z - c) * (R : ℂ) * Complex.exp (θ * Complex.I))
+        / (((R : ℂ) * Complex.exp (θ * Complex.I) - (z - c)) ^ 2
+          * ((R : ℂ) * Complex.exp (-θ * Complex.I) - conj (z - c)))
+      = 2 * (circleMap c R θ - c) / (circleMap c R θ - z) ^ 2 := by
+    intro θ
+    have hζ : circleMap c R θ - c = (R : ℂ) * Complex.exp (θ * Complex.I) := by
+      show c + (R : ℂ) * Complex.exp (θ * Complex.I) - c = _
+      ring
+    have hζnorm : ‖(R : ℂ) * Complex.exp (θ * Complex.I)‖ = R := by
+      rw [norm_mul, Complex.norm_exp_ofReal_mul_I, mul_one, Complex.norm_real,
+        Real.norm_eq_abs, abs_of_pos hR]
+    have hv : ‖z - c‖ < R := by
+      have h := Metric.mem_ball.mp hz
+      rwa [dist_eq_norm] at h
+    have hconj : conj ((R : ℂ) * Complex.exp (θ * Complex.I))
+        = (R : ℂ) * Complex.exp (-θ * Complex.I) := by
+      rw [map_mul, Complex.conj_ofReal, ← Complex.exp_conj, map_mul,
+        Complex.conj_ofReal, Complex.conj_I]
+      ring_nf
+    have h2 : circleMap c R θ - z
+        = (R : ℂ) * Complex.exp (θ * Complex.I) - (z - c) := by
+      rw [show circleMap c R θ - z = (circleMap c R θ - c) - (z - c) by ring, hζ]
+    rw [mul_assoc (conj (z - c)) (R : ℂ) (Complex.exp (θ * Complex.I)),
+      ← hconj, diffPoissonKernel_eq hR hζnorm hv, hζ, h2]
+  have hK : ∀ θ : ℝ,
+      (Real.log ‖f (c + (R : ℂ) * Complex.exp (θ * Complex.I))‖ : ℂ)
+        * (2 * ((R : ℂ) ^ 2 - conj (z - c) * (R : ℂ) * Complex.exp (θ * Complex.I))
+          / (((R : ℂ) * Complex.exp (θ * Complex.I) - (z - c)) ^ 2
+            * ((R : ℂ) * Complex.exp (-θ * Complex.I) - conj (z - c))))
+      = (Real.log ‖f (circleMap c R θ)‖ : ℂ)
+        * (2 * (circleMap c R θ - c) / (circleMap c R θ - z) ^ 2) := by
+    intro θ
+    rw [hKern θ]
+    rfl
+  have hEqOn : Set.EqOn
+      (fun θ : ℝ => (Real.log ‖f (c + (R : ℂ) * Complex.exp (θ * Complex.I))‖ : ℂ)
+        * (2 * ((R : ℂ) ^ 2 - conj (z - c) * (R : ℂ) * Complex.exp (θ * Complex.I))
+          / (((R : ℂ) * Complex.exp (θ * Complex.I) - (z - c)) ^ 2
+            * ((R : ℂ) * Complex.exp (-θ * Complex.I) - conj (z - c))))
+        + ∑ᶠ u, ((D u : ℂ)
+          * (1 / (z - u) + conj (u - c) / ((R : ℂ) ^ 2 - conj (u - c) * (z - c)))))
+      (fun θ : ℝ => (Real.log ‖f (circleMap c R θ)‖ : ℂ)
+        * (2 * (circleMap c R θ - c) / (circleMap c R θ - z) ^ 2)
+        + ∑ᶠ u, ((D u : ℂ)
+          * (1 / (z - u) + conj (u - c) / ((R : ℂ) ^ 2 - conj (u - c) * (z - c)))))
+      (Set.uIcc 0 (2 * Real.pi)) := by
+    intro θ _
+    dsimp only
+    rw [hK θ]
+  rw [(hasDerivAt_poissonIntegralHol hR hf hz).deriv,
+    intervalIntegral.integral_congr hEqOn,
+    intervalIntegral.integral_add
+      (derivPoissonIntegrand_integrable hR hf hz) intervalIntegrable_const,
+    intervalIntegral.integral_const]
+  have hpi : (Real.pi : ℂ) ≠ 0 := by exact_mod_cast Real.pi_ne_zero
+  simp only [sub_zero]
+  rw [show ((2 * Real.pi : ℝ) • (∑ᶠ u, ((D u : ℂ)
+      * (1 / (z - u) + conj (u - c) / ((R : ℂ) ^ 2 - conj (u - c) * (z - c))))))
+      = ((2 * Real.pi : ℝ) : ℂ) * (∑ᶠ u, ((D u : ℂ)
+        * (1 / (z - u) + conj (u - c) / ((R : ℂ) ^ 2 - conj (u - c) * (z - c))))) from rfl]
+  rw [mul_add]
+  congr 1
+  rw [← mul_assoc]
+  have h2π : (2 * (Real.pi : ℂ)) ≠ 0 :=
+    mul_ne_zero (by norm_num) (by exact_mod_cast Real.pi_ne_zero)
+  rw [show ((2 * Real.pi : ℝ) : ℂ) = 2 * (Real.pi : ℂ) by simp,
+    div_mul_cancel₀ 1 h2π, one_mul]
+
 
 /-- The off-line bound (B), the target of this file (not proved here):
 the uniform `C₀/ε` bound the exponent-3 assembly

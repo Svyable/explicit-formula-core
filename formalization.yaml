@@ -80,8 +80,9 @@ status:
     reflection formula + three-lines, NOT the digamma-series
     split-sum) and proved FALSE for chi = 1 (pole at s = 1);
     (D1) short-interval zero count is now unconditional for
-    chi != 1; remaining sub-blocker is (B1) differentiated
-    Poisson-Jensen ONLY), with an
+    chi != 1; (B1) differentiated Poisson-Jensen PROVED Dec 9
+    (differentiatedPoissonJensen_proof, def statement unchanged);
+    (B) now assembles from (B1)+(D1)+(C3)+circle_bound+(C4)), with an
     exponent-3 conditional assembly already proved. The (log Nx)^2
     exponent via the line-bound route is dead; recovering it needs
     a residue-sum route or a Spec weakening to (log Nx)^3 (decision
@@ -344,7 +345,7 @@ alignment:
       lean: "ExplicitFormulaCore.logDeriv_offLine_of_circle_bound"
       module: "ExplicitFormulaCore"
       status: "pending"
-      note: "Exact blocker proposition (E-TRACE.md section 9.3): GRH + digamma bound + circle_bound imply the uniform off-line bound with C <= C0/eps. REDUCED Dec 9 (LogDeriv.lean): (C1)-(C4) + the conditional theorem (B)-for-L-from-xi-bound proved; (B2) PROVED Dec 9 for chi != 1 and FALSE for chi = 1; remaining sub-blocker is (B1) differentiatedPoissonJensen ONLY."
+      note: "Exact blocker proposition (E-TRACE.md section 9.3): GRH + digamma bound + circle_bound imply the uniform off-line bound with C <= C0/eps. REDUCED Dec 9 (LogDeriv.lean): (C1)-(C4) + the conditional theorem (B)-for-L-from-xi-bound proved; (B2) PROVED Dec 9 for chi != 1 and FALSE for chi = 1; (B1) PROVED Dec 9 (differentiatedPoissonJensen_proof). The assembly (B1)+(D1)+(C3)+circle_bound+(C4) is next — prove the xi-bound, then apply logDeriv_offLine_of_completed_bound to get logDerivOffLineBound."
     - source: "Off-line (L'/L) bound for L from the same bound for the completed function (LogDeriv.lean)"
       lean: "ExplicitFormulaCore.logDeriv_offLine_of_completed_bound"
       module: "ExplicitFormulaCore"
@@ -368,8 +369,13 @@ alignment:
     - source: "Differentiated Poisson-Jensen formula (E sub-blocker B1) (LogDeriv.lean)"
       lean: "ExplicitFormulaCore.differentiatedPoissonJensen"
       module: "ExplicitFormulaCore"
-      status: "pending"
-      note: "Stated as a Prop def in LogDeriv.lean; not proved. Kernel derived firsthand in E-TRACE.md section 11. (B2) DONE Dec 9; (B1) is the LAST blocker for (B) — attack by differentiating Jensen/Poisson-Jensen under the integral sign; assembly path (B1) + (D1) + (C3) + circle_bound + (C4) gives the xi-bound, and the proved conditional theorem converts it to (B)."
+      status: "proved"
+      note: "PROVED Dec 9 (differentiatedPoissonJensen_proof), sorry-free, standard axioms. Def statement unchanged. Parenthesization trap (recorded in the def's doc comment and E-TRACE §13.2): the divisor sum sits INSIDE the circle integral as elaborated — the sum is constant in theta, so (1/2pi)∫(A+S) = (1/2pi)∫A + S; do NOT 'fix' the parentheses."
+    - source: "Proof of the differentiated Poisson-Jensen formula (LogDeriv.lean)"
+      lean: "ExplicitFormulaCore.differentiatedPoissonJensen_proof"
+      module: "ExplicitFormulaCore"
+      status: "proved"
+      note: "Proved Dec 9, sorry-free, standard axioms. Via kernel identity diffPoissonKernel_eq, holomorphic Poisson integral + differentiation under the integral sign (poissonIntegralHol, hasDerivAt_poissonIntegralHol), Poisson-Jensen value formula (poissonJensen_value), and Frechet-derivative uniqueness evaluated at h = 1 and h = i."
     - source: "Convexity bound for L in the strip -1 <= Re z <= 2 (E sub-blocker B2) (LogDeriv.lean)"
       lean: "ExplicitFormulaCore.LFunctionConvexityBound"
       module: "ExplicitFormulaCore"
