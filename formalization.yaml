@@ -142,7 +142,9 @@ status:
     assembly can be wired back in. The corrected assembly
     (zetaSmoothedAssemblyGapCorrected, (log x + 1)^2) is reduced
     to two gaps in ZetaRectangle.lean, with the pole-subtracted
-    vertical/horizontal estimates proved. NOTE (Dec 9):
+    vertical/horizontal estimates proved; the zero-sum gap is
+    PROVED Dec 9 in ZetaZeroSum.lean, so the corrected assembly
+    now needs only zetaResidueGapCorrected. NOTE (Dec 9):
     SmoothedBound.lean imports Spec.lean
     (the one exception to lanes-never-import-Spec) since its purpose
     is Spec wiring; if Spec later imports SmoothedBound to discharge
@@ -644,13 +646,23 @@ alignment:
     - source: "Corrected zeta multiplicity-weighted zero sum (ZetaRectangle.lean)"
       lean: "ExplicitFormulaCore.zetaZeroSumMultiplicityBoundGapCorrected"
       module: "ExplicitFormulaCore"
-      status: "pending"
-      note: "Stated as a Prop def in ZetaRectangle.lean; not proved. The multiplicity-weighted zero sum for zeta is << sqrt(x)*(log x + 1)^2 under GRH. Route: multiplicity m_rho << log(|gamma|+2) from the proved zetaPoleRemoved_interval_zero_count, then the Multiplicity.lean dyadic replay at level 1 with (log x + 1) replacing log (N*x) (the chi != 1 proof's log (N*x) >= log 2 step uses N >= 2 and must be re-derived)."
+      status: "proved"
+      note: "Stated as a Prop def in ZetaRectangle.lean; not proved. The multiplicity-weighted zero sum for zeta is << sqrt(x)*(log x + 1)^2 under GRH. PROVED Dec 9 (zetaZeroSumMultiplicityBoundGapCorrected_of_GRH in ZetaZeroSum.lean, GRH, sorry-free, standard axioms): zeta multiplicity bound m_rho << log(|gamma|+2) from the proved zetaPoleRemoved_interval_zero_count (transfer zetaLZeroMultiplicity_eq_divisor_ball), then the Multiplicity.lean dyadic replay at level 1 with L := log x + 1 in place of log (N*x); the log 2 <= L step (log 2 <= 1 <= L) replaces the N >= 2 step. Constant C = 56*CN*KM + 2*S_0."
     - source: "Corrected zeta assembly from the two corrected gaps (ZetaRectangle.lean)"
       lean: "ExplicitFormulaCore.zetaSmoothedAssemblyGapCorrected_of_gaps"
       module: "ExplicitFormulaCore"
       status: "proved"
       note: "Proved Dec 9, sorry-free, standard axioms. The two corrected zeta gaps together imply the corrected assembly ||psi_smooth(1,x) - x/2|| <= C*sqrt(x)*(log x + 1)^2; the O(log x + 1) residue error is absorbed since log x + 1 <= sqrt(x)*(log x + 1)^2 for x >= 1."
+    - source: "Corrected zeta multiplicity-weighted zero sum under GRH (ZetaZeroSum.lean)"
+      lean: "ExplicitFormulaCore.zetaZeroSumMultiplicityBoundGapCorrected_of_GRH"
+      module: "ExplicitFormulaCore"
+      status: "proved"
+      note: "Proved Dec 9, sorry-free, standard axioms. GRH -> zetaZeroSumMultiplicityBoundGapCorrected. The zeta zero-sum gap is closed; the corrected assembly now needs only zetaResidueGapCorrected."
+    - source: "Zeta multiplicity bound m_rho << log(|gamma|+2) (ZetaZeroSum.lean)"
+      lean: "ExplicitFormulaCore.zetaZeroMultiplicity_bound"
+      module: "ExplicitFormulaCore"
+      status: "proved"
+      note: "Proved Dec 9, sorry-free, standard axioms. Via zetaLZeroMultiplicity_eq_divisor_ball (zeta-multiplicity = zetaPoleRemoved-divisor on the disc of radius 2 about 2+i*gamma) + the proved zetaPoleRemoved_interval_zero_count. Supporting lemmas in the same file: meromorphicAt_riemannZeta_one, meromorphicOn_LFunction_one (via the n = 2 witness: (z-1)^2*zeta(z) analytic at 1), zetaLZeroMultiplicity_nonneg, divisor_single_le_finsum_zetaPoleRemoved, zeroMultTerm_norm_zeta, zeroMultTerm_norm_le_zeta — all proved Dec 9, sorry-free, standard axioms."
     - source: "Pole-subtracted vertical estimate for the zeta Perron integrand (ZetaRectangle.lean)"
       lean: "ExplicitFormulaCore.perronIntegrand_zeta_norm_le_of_re_half_eps"
       module: "ExplicitFormulaCore"

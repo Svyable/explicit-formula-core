@@ -98,7 +98,9 @@ lines is nothing; we have done millions.
   corrected assembly (log x + 1)² can be wired back in; the
   corrected assembly is reduced to two gaps in
   `ZetaRectangle.lean`, with pole-subtracted vertical/horizontal
-  estimates proved.
+  estimates proved; the zero-sum gap is PROVED Dec 9 in
+  `ZetaZeroSum.lean`, so the corrected assembly now needs only
+  `zetaResidueGapCorrected`.
   with an exponent-3
   conditional assembly already proved — and the unconditional
   exponent-3 theorem for χ ≠ 1 proved Dec 9 in
