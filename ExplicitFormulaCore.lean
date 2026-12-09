@@ -27,3 +27,4 @@ import ExplicitFormulaCore.RectanglePoles
 import ExplicitFormulaCore.GoodHeight
 import ExplicitFormulaCore.TrivialZeros
 import ExplicitFormulaCore.ResidueCorrected
+import ExplicitFormulaCore.PoleData

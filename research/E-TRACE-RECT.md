@@ -379,3 +379,143 @@ New file `ExplicitFormulaCore/TrivialZeros.lean` (imports
   coefficients; trivial zeros via Stage D (m = 1) + kernel
   analytic) and F3 assembly (`g` from the F2 `h`s as sketched
   above) → `perronPoleData_of_primitive`.
+
+### Stage F — continuation burner 3CORE-2 (Dec 9, ~15:00 CST, session 251a87eb)
+
+New file `ExplicitFormulaCore/PoleData.lean` (imports `TrivialZeros`).
+
+- **F2 simple poles PROVED (Dec 9, ~15:06 CST).** `lake build
+  ExplicitFormulaCore.PoleData` exit 0 (log `/tmp/pd8.log`), 0 sorry
+  text. Proved: `analyticAt_dslope` (slope of an analytic function
+  is analytic, via `HasFPowerSeriesAt.has_fpower_series_dslope_fslope`),
+  `dslope_eq_div`, `logDeriv_corrected_analyticAt` (Stage D in analytic
+  form: `deriv g / g` with `g` analytic, `g ρ ≠ 0`),
+  `analyticAt_perronKernel`, `perronIntegrand_eq_neg_mul_kernel`,
+  `poleFactor_simple` (unified: order-`m` zero at `ρ ≠ 0, -1`,
+  residue `-m·K ρ`, double coeff `0` ⇒ `f - pp ρ =ᶠ[≠] h`,
+  `h` differentiable at `ρ`, via `h₁` + `dslope K ρ`),
+  `poleFactor_nontrivialZero` (bridge `m` + E2 residue),
+  `poleFactor_trivial_even/odd` (F1d order 1 + E2 uniform residue).
+  Lessons: `has_fpower_series_dslope_fslope` lives in the
+  `HasFPowerSeriesAt` namespace; `slope` uses `-ᵥ` (`vsub_eq_sub`);
+  `-(a) * b` parses as `-(a * b)` (use `ring` for the kernel factor);
+  `filter_upwards` on `𝓝[≠]` needs `self_mem_nhdsWithin` for the
+  `z ≠ ρ` hypothesis; `χ.Even`/`χ.Odd` are defs (`χ(-1) = 1` /
+  `= -1`) — extract the equation before `ite_eq_left/right`;
+  `perronDoubleCoeff` unfolds to conjunctions — use `if_neg`
+  with `h.1`, not `simp [hρ0, hρ1]` (simp rewrites the point
+  equations into arithmetic); the trivial-zero order statements
+  use `-((2k:ℕ):ℂ)` while the pole points are `-(2*(k:ℤ):ℂ)` —
+  rewrite with the cast identity `hρeq` first.
+- Next: F2 at `s = 0` / `s = -1` (four cases: double poles
+  even-0 / odd-(-1) via two dslope steps + `h₁(0) = a₀` /
+  `h₁(-1) = b₀` identifications; simple kernel poles odd-0 /
+  even-(-1) via one dslope step), then F3 assembly.
+
+- **F2 double + simple kernel poles PROVED (Dec 9, ~15:15 CST).**
+  `lake build ExplicitFormulaCore.PoleData` exit 0 (logs `/tmp/pd14.log`,
+  `/tmp/pd17.log`, `/tmp/pd20.log`, `/tmp/pd22.log`), 0 sorry text.
+  Proved: `LFunction_ne_zero_zero_of_odd`,
+  `LFunction_ne_zero_neg_one_of_even`, `analyticAt_logDeriv`,
+  `poleFactor_zero_of_odd` (`f - pp 0 = -dslope (H·A) 0`,
+  `A(z) = x^z/(z+1)`), `poleFactor_neg_one_of_even`
+  (`f - pp (-1) = -dslope (H·B) (-1)`, `B(z) = x^z/z`,
+  `B(-1) = -(x:ℂ)⁻¹` via `Complex.cpow_neg_one`, `div_neg`, `div_one`;
+  `div_neg_one` does NOT exist in this rev),
+  `correctedLogDeriv_zero_of_even` (∃ `h₁` analytic at 0,
+  `h₁ 0 = logDerivConstTermZero χ`,
+  `(L'/L - 1/(·-0)) =ᶠ[𝓝[≠] 0] h₁`; regularized function agrees near 0
+  with `1 + s·h₁ s`; derivative via `HasDerivAt`
+  (`hasDerivAt_id.mul`, `hasDerivAt_const.add`, Pi-add equality by
+  `funext fun s => rfl`, `zero_add`),
+  `deriv_kernelA_zero` (`deriv (x^z/(z+1)) 0 = log x - 1`, via
+  `HasDerivAt.const_cpow` + `HasDerivAt.div`;
+  `Complex.ofReal_log` direction is `.symm`),
+  `poleFactor_zero_of_even` (double pole at 0 for even χ;
+  `N(z) = dslope A 0 z + h₁ z·A z + R`, `N(0) = 0` since
+  `A'(0) = log x - 1`, `h₁(0) = a₀`; `f - pp 0 = -dslope N 0`),
+  `correctedLogDeriv_neg_one_of_odd`, `deriv_kernelB_neg_one`
+  (`deriv (x^z/z) (-1) = -(x:ℂ)⁻¹·(log x + 1)`),
+  `poleFactor_neg_one_of_odd` (mirror at -1; the `z = 0` point inside
+  `𝓝[≠] (-1)` needed a case split, `z = 0` branch closed by
+  `simp [hB1, dslope_eq_div, hB0] <;> ring` with `hB0 : B 0 = 0`).
+  F2 is now COMPLETE: every pole kind has a proved factorization.
+  Lessons: `Metric.eventually_nhdsWithin_iff` does NOT exist — use
+  `eventually_nhdsWithin_iff` + `Metric.eventually_nhds_iff_ball`;
+  `rw` cannot find patterns under unapplied lambdas; `set`-defined
+  functions are not unfolded by `show` — use `rw [hNdef]` then
+  `simp only []` to beta-reduce; `field_simp` sometimes closes the
+  goal alone (a following `ring` then errors "no goals"), and can
+  leave compound inverses `ring` cannot factor — case-split on the
+  vanishing denominator point instead; `Nat.cast_one` may be needed
+  at `h₁eq` (`↑1` vs literal `1`).
+- **F3a PROVED (Dec 9, ~15:20 CST).** `lake build` exit 0
+  (log `/tmp/pd24.log`). `LFunction_ne_zero_of_rect_not_pole`
+  (L ≠ 0 at a point of the closed rectangle not in `perronPoles`,
+  needs `havoid`, rect bounds, `z ∉ perronPoles`; cases: Re ≤ 0 via
+  F1c — trivial zeros in the rect are exactly trivial poles or 0/-1,
+  integer bounds `2n ≤ M` / `2n+1 ≤ M` from `Re ≥ -(M+1/2)` via
+  real-cast + `exact_mod_cast` + omega; 0 < Re < 1 via LZeros +
+  `havoid` (gives `|z.im| < T`, hence in `zerosInRect`); Re ≥ 1 via
+  `LFunction_ne_zero_of_one_le_re`) and `poleFactor_of_mem`
+  (per-pole factorization at every `ρ ∈ perronPoles χ M T`, by case
+  split: nontrivial image / trivial poles even-odd / {0,-1} ×
+  even-odd). Lessons: `perronPoles = (image ∪ trivial) ∪ {0,-1}`,
+  so trivial-pole membership is
+  `mem_union_left _ (mem_union_right _ hmem)`; `Complex.neg_zero`
+  / `Complex.neg_one` do NOT exist — use `neg_zero` / drop;
+  `zerosInRect` membership is `(⟨z, hLZ⟩ : LZeros χ) ∈ zerosInRect χ T`.
+- **F3b assembly PROVED — `perronPoleData_of_primitive` (Dec 9,
+  ~15:27 CST).** `lake build ExplicitFormulaCore.PoleData` exit 0
+  (log `/tmp/pd32.log`), 0 sorry text in the file
+  (`grep -c sorry` = 0). Assembled `g z = if hz : z ∈ S then
+  f z hz z - ∑ σ ∈ S.erase z, pp σ z else f z - ∑ ρ ∈ S, pp ρ z`
+  (`S = perronPoles χ M T`, `f` the per-pole `F2` function chosen by
+  `Classical.choose` via a `let` + `have hf`), and proved the three
+  `perronPoleData` components: continuity on the closed rectangle
+  (at a pole, `g =ᶠ[𝓝 ρ] (f_ρ - Σ_{σ≠ρ} pp σ)` via a ball avoiding
+  `S.erase ρ` + the F2 eventuallyEq + `Finset.add_sum_erase` +
+  `linear_combination -hFw - hsum`; off poles, `g =ᶠ f - Σ pp` and
+  `f` differentiable via the classification lemma),
+  differentiability on the open rectangle minus poles (same local
+  identity + `differentiableAt_perronIntegrand` +
+  `differentiableAt_sum_perronPrincipalPart`), and the identity
+  `f z = g z + Σ pp z` off poles (`sub_add_cancel`).
+  Helpers proved: `differentiableAt_perronPrincipalPart` (pp σ
+  differentiable at `z ≠ σ`, via `DifferentiableAt.zpow` with the
+  exponent implicit — do NOT pass it explicitly),
+  `differentiableAt_sum_perronPrincipalPart` (via
+  `DifferentiableAt.fun_sum`, NOT `DifferentiableAt.sum` — the
+  latter's Pi-sum form does not unify with the lambda form).
+  Axiom probe (`/tmp/probe2.log`, `lake env lean /tmp/probe2.lean`,
+  exit 0): ALL 25 theorems in `PoleData.lean` depend only on
+  `[propext, Classical.choice, Quot.sound]`, zero sorryAx —
+  including `perronPoleData_of_primitive`.
+  Lessons: `choose` introduces the function as an inaccessible
+  fvar (`f✝`) that does NOT match source references to the name —
+  use an explicit `let f := fun ρ hρ => Classical.choose ...` +
+  `have hf := Classical.choose_spec ...` instead; `set` does NOT
+  abstract occurrences hidden inside an unfolded def
+  (`perronPoleData χ x M T` contains no syntactic `perronPoles`),
+  but after `refine` unfolds the def the goal already shows `S`;
+  `ContinuousAt`/`DifferentiableAt` `.sub` in term mode produce the
+  Pi-sub form, which does not match the lambda form — use
+  `refine ContinuousAt.sub ?_ ?_` / `DifferentiableAt.sub ?_ ?_`
+  in tactic mode so `?f`/`?g` unify from the goal;
+  `DifferentiableAt.congr` does not exist — use
+  `DifferentiableAt.congr_of_eventuallyEq` (note the eventuallyEq
+  direction: `f₁ =ᶠ f`); `ContinuousAt.congr` exists;
+  `subst h` with `h : w = z₀` eliminates `z₀`, not `w` — use
+  `subst w`; `Metric.eventually_nhds_iff_ball` gives
+  `∀ y, y ∈ ball → p y` with `y` EXPLICIT;
+  `Finset.add_sum_erase` takes the Finset first
+  (`Finset.add_sum_erase S f h`);
+  `dif_neg`/`dif_pos`/`Set.mem_diff` are deprecated — use
+  `dite_eq_right`/`dite_eq_left`/`Set.mem_sdiff`.
+  **Stage F DONE. `perronPoleData` is now proved for primitive
+  `χ ≠ 1` (scope: primitive only; false for χ = 1 / imprimitive).**
+  Downstream: `rectangleResidueIdentity_of_poleData` (already in
+  `RectanglePoles.lean`) now applies unconditionally for primitive
+  `χ ≠ 1` given `havoid`; the remaining explicit-formula work is
+  the Perron assembly in `ExplicitFormula.lean` / `Residue.lean`
+  (parallel burner).

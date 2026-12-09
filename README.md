@@ -172,7 +172,16 @@ lines is nothing; we have done millions.
   the far-left integral vanishes by splitting at ±n, using
   the sharp ‖s‖‖s+1‖ ≥ M²/2 decay). Exactly one input
   remains: (R). Imprimitive extension NOT proved. Certified
-  theorems 285 → 292.
+  theorems 285 → 292. CORRECTION Dec 9 (18): `perronPoleData`
+  is PROVED in `PoleData.lean` (`perronPoleData_of_primitive`,
+  primitive χ ≠ 1, standard axioms, no GRH) — 25 theorems:
+  F2 per-pole factorizations for all kinds + F3 assembly of
+  `g`. CONSEQUENCE: (R) is now PROVED for primitive χ ≠ 1,
+  hence the corrected residue gap is proved, and the
+  exponent-2 smoothed bound for primitive χ ≠ 1 under GRH is
+  one short assembly away
+  (`smoothed_explicit_bound_exp2_of_corrected_gaps`). Certified
+  theorems 292 → 317.
   with an exponent-3
   conditional assembly already proved — and the unconditional
   exponent-3 theorem for χ ≠ 1 proved Dec 9 in
