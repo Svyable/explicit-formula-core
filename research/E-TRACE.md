@@ -1883,3 +1883,243 @@ the `3/ε²` kernel estimate by the blocker's `Cint/ε`) gives
    `smoothed_explicit_bound_of_logDeriv_bound_offLine`.
 3. The ξ-route of §11.10 item 4 is superseded for (B) — do not
    resurrect it (the Γ-decay obstruction in §14.2 stands).
+
+## §15 — Full-ε blocker repair + transplant (Dec 9, 2026; repair burner)
+
+### 15.1 Salvage
+
+The previous full-ε burner died mid-flight (killed by the runtime),
+leaving an almost-complete proof in scratch `fcheck.lean` (1580 lines)
+with 13 localized Lean errors (`research/FCHECK-2026-12-09.log`,
+EXIT:1; 4 of the 10 results already clean on standard axioms). This
+session repaired that file, verified it, and transplanted it into
+`ExplicitFormulaCore/LogDeriv.lean`. No proof was restarted from
+scratch and no statement was changed — only proof bodies. One further
+error, hidden behind the original blockage, surfaced during the repair
+(§15.3 item 13).
+
+### 15.2 Route as actually proved (from the doc comments in the file)
+
+* Stage 1 `log_LFunction_ge_of_poisson`: lower bound for
+  `log ‖L χ s‖` via Poisson–Jensen on the big disc. The zero sum
+  vanishes (only the boundary zero `1/2 + it` can contribute, and its
+  Blaschke factor is `1`), and the Poisson kernel is `≤ 3/ε` on the
+  circle, so the negative part of the circle average is controlled by
+  the proved `∫ |log ‖L‖|` bound.
+* Stage 2 `interval_zero_count_two_explicit`: radius-`2` disc zero
+  count with an explicit constant. `LFunction_log_le_of_convexity_small`:
+  sup bound for `log ‖L‖` on the small circle `|ζ - s| = 1/2`, from
+  convexity (for `Re ζ ≤ 2`) and the Dirichlet-series bound (for
+  `Re ζ > 2`); points of the circle have `|Im ζ| ≤ |s.im| + 1/2`, so
+  the log factor grows by at most `log (5/4) ≤ 1`.
+* Stage 3 `integral_abs_log_LFunction_small`: `∫ |log ‖L‖|` on the
+  small circle `|ζ - s| = 1/2`, from the Jensen average at `s` (whose
+  zero sum is nonnegative, so the average is at least `log ‖L χ s‖`)
+  and the lower bound `log_LFunction_ge_of_poisson`; write
+  `|g| = 2·max(g,0) - g`, bound `∫ max(g,0)` by the sup bound.
+* Stage 4a `LFunction_zero_re_half_of_mem_ball_small`: GRH trichotomy
+  for a zero of `L` in the small disc `|u - s| ≤ 1/2`: if `L χ u = 0`
+  then `u.re = 1/2`.
+* Stage 4b `divisor_sum_le_small`: the multiplicity-weighted zero
+  count in the small disc `|u - s| ≤ 1/2`, with the explicit constant
+  from `interval_zero_count_two_explicit`.
+* Stage 4c `logDeriv_offLine_small_disc`: the off-line bound for
+  `(L'/L)(s)` from (B1) on the small disc centred at `s` itself,
+  radius `1/2`: the kernel is the constant `4·e^{-iθ}`, so the
+  integral term is bounded by `∫ |log ‖L‖|` on that circle (Stage 3),
+  and the zero sum is bounded by the count in `|u - s| ≤ 1/2`
+  (Stage 4b).
+* Stage 5, helper `logDeriv_eq_big_integral`: the (B1) identity on the
+  big disc, in circleMap form: `(L'/L)(s)` is `(1/2π)` times the
+  big-disc integral plus the zero sum.
+* Stage 5 `logDerivOffLineBound_full_eps_blocker_proof`: proves the def
+  `logDerivOffLineBound_full_eps_blocker` (LogDeriv.lean ~4849): the
+  big-disc integral is `2π·((L'/L)(s) − S_big)` by the helper
+  identity, and both pieces are `O((1/ε)·log)` — `(L'/L)(s)` by the
+  small-disc bound (Stage 4c) and the zero sum by `zero_sum_bound`.
+* Full (B) `logDeriv_offLine_of_circle_bound`: proves
+  `logDerivOffLineBound χ` for all `ε ∈ (0,1]`, from the blocker
+  (Stage 5) plus the helper identity and `zero_sum_bound`, upgrading
+  `log` to `log²` via `log ≥ 1`.
+
+Per-stage status: all 10 results CLEAN, standard axioms only (§15.4).
+The §14.8 next steps 1–2 (prove the blocker, replay the assembly for
+full (B)) are DONE in this file; what remains is the coordinator's
+verify + commit, and feeding `logDerivOffLineBound χ` to
+`smoothed_explicit_bound_of_logDeriv_bound_offLine`.
+
+### 15.3 Errors and fixes (original `fcheck.lean` line numbers)
+
+1. `:421` `linarith failed` in `LFunction_log_le_of_convexity_small`
+   (`hXpos`): goal `0 < (N : ℝ)`, but `hN2 : 2 ≤ N` is a `ℕ`
+   inequality and `linarith` does not cast. Fix: a separate
+   `have hNpos : (0 : ℝ) < (N : ℝ)` proved by `exact_mod_cast hN2`
+   to `(2 : ℝ) ≤ (N : ℝ)` then `linarith`, and `mul_pos hNpos ...`.
+   (First attempt — an inline
+   `by have h2 ... := by exact_mod_cast hN2; linarith` — mis-parsed:
+   the `; linarith` bound inside the `have`'s own `by` block, giving
+   "No goals to be solved" plus unsolved `0 < ↑N`. The separate
+   `have` is the fix.)
+2. `:656` type mismatch in `integral_abs_log_LFunction_small`
+   (`hDs` about the divisor at `s` vs expected at `u`): `rw [hsu] at
+   hDs` rewrote *every* `s`, including the `closedBall s (1/2)`
+   centre. Fix: `exact hDu (by rw [← hsu]; exact hDs)` — rewrite
+   `u → s` in the goal instead.
+3. `:722` application type mismatch + `linarith failed` in
+   `integral_abs_log_LFunction_small` (`hA0`): the nesting
+   `mul_nonneg (mul_nonneg (by positivity) hCsup0) (by linarith)`
+   elaborated the inner `mul_nonneg` against `0 ≤ 2 * Real.pi`,
+   splitting it as `a = 2, b = π`, so `hCsup0` was expected at
+   `0 ≤ Real.pi`; the outer `by linarith` then faced the whole
+   product `0 ≤ Csup * log`, which `linarith` cannot multiply. Fix:
+   re-nest as `mul_nonneg (by positivity)
+   (mul_nonneg hCsup0 (by linarith))` — the inner `linarith` now
+   proves `0 ≤ Real.log …` from `hlog1`.
+4. `:739` application type mismatch in `add_le_add hA hB`:
+   `hB : -2 * π * log ≤ …` (i.e. `((-2)*π)*log`) vs expected
+   `-(2 * π * log) ≤ …`. Fix: state `hB` with the negated product
+   `-(2 * Real.pi * Real.log …)` and adjust its internal `show`
+   rewrite to the same form (proved `by ring`).
+5. `:796` `error(lean.invalidField)`: `Function.Finite` does not
+   exist. Cause: in
+   `Function.support (fun u => …).Finite`, dot notation binds to the
+   lambda, not to the `support` application. Fix: the whole `hmono`
+   block was restructured (item 6); the `.Finite` statements are gone.
+6. `:867` application type mismatch in `le_trans hmono …`:
+   `interval_zero_count_two_explicit` (and the goal of
+   `divisor_sum_le_small`) carry the cast *outside* the finsum,
+   `((∑ᶠ u, divisor … u : ℤ) : ℝ)`, while `hmono` had the cast
+   inside, `∑ᶠ u, ((divisor … u : ℤ) : ℝ)`. There is no
+   `Int.cast_finsum` in this Mathlib rev (checked firsthand; only
+   `Nat.cast_finsum`, which also needs `[Finite ι]`). Fix: prove the
+   integer finsum inequality directly as `hmonoℤ` with
+   `finsum_le_finsum hfin1 hfin2` (support finiteness of the divisor
+   itself via `finiteSupport`), reusing the pointwise argument
+   unchanged except `le_of_eq hEq` / `exact hD2nn` in place of the
+   cast versions, then `exact_mod_cast hmonoℤ`. Verified firsthand
+   (`apicheck.lean`): `finsum_le_finsum` takes
+   `Function.HasFiniteSupport` arguments and a Pi-order `f ≤ g`;
+   `Function.HasFiniteSupport f` is *defined* as
+   `(Function.support f).Finite`, so `Set.Finite` arguments pass
+   directly (the anonymous constructor `⟨h⟩` does NOT work — it
+   elaborates to `Finite.intro`).
+7. `:937` `rewrite` failed in `logDeriv_offLine_small_disc`
+   (`hKern`): after `hζ` rewrote `circleMap s (1/2) θ - s` to
+   `↑(1/2) * exp …` everywhere, the trailing `h2` in the `rw` chain
+   found no occurrence of its LHS pattern. Fix: drop `h2` from the
+   chain (and delete the now-unused `h2` have) and close the
+   remaining goal `2 * X / (X - (s - s))^2 = 2 * X / X^2` with
+   `simp only [sub_self, sub_zero]`.
+8. `:1055` `linarith failed` in `logDeriv_offLine_small_disc`
+   (`hβbound`, `1/ε + 2 ≤ 3/ε`): `linarith` cannot derive
+   `2 ≤ 2/ε` from `1 ≤ 1/ε`. Fix: explicit
+   `h2 : (2:ℝ) ≤ 2 / ε` via `le_div_iff₀ hε` plus
+   `mul_le_mul_of_nonneg_left hε1`, and
+   `h3 : (3:ℝ) / ε = 1 / ε + 2 / ε` via `← add_div`; then `linarith
+   [h1, h2]`.
+9. `:1075` and 10. `:1093` `simp` made no progress (two `hnn`
+   proofs in `logDeriv_offLine_small_disc`, negative branch after
+   `rw [hDdef, MeromorphicOn.divisor_def]`): `simp [huCB]` leaves
+   the goal `0 ≤ if MeromorphicOn … ∧ u ∈ closedBall s (1/2) then …
+   else 0` completely untouched, reporting `huCB` as an unused simp
+   argument. Reproduced firsthand in `apicheck.lean` with the exact
+   `set D` + concrete-ball shape (the abstract-`U` version closes
+   fine); the concrete `u ∈ Metric.closedBall` does not match simp's
+   normal form. Fix (both spots): `split_ifs with h`,
+   `exact absurd h.2 huCB`, `exact le_refl 0`.
+11. `:1139` unsolved goals, `case calc.step`, in `hKnorm`:
+   `4 * |…| ≤ 4 * |…|`. The calc's steps are all `=`, but the goal
+   is a `≤`, so calc leaves the final `≤` step unproved. Fix: change
+   the last step from `_ = 4 * |…| := by ring` to
+   `_ ≤ 4 * |…| := le_of_eq (by ring)`.
+12. `:1464` unsolved goals in
+   `logDerivOffLineBound_full_eps_blocker_proof` (assembly): after
+   `field_simp` the goal is the pure ring identity
+   `2 * (4 * (8 * Csup + 3 * Real.log 4) + 3 * K2 + 2 * Kcount) =
+   2 * (4 * (8 * Csup + 3 * Real.log 4) + 3 * K2) + 4 * Kcount`.
+   Fix: `field_simp; ring`.
+13. (Hidden — surfaced only once items 5–6 unblocked the
+   `divisor_sum_le_small` block; the original run never reached it.)
+   In `hD0`, `rw [MeromorphicOn.divisor_def]; simp [hu]` fails:
+   simp normalizes the `=`-goal into an implication
+   `MeromorphicOn … → dist u s ≤ 2⁻¹ → meromorphicOrderAt … = 0 ∨
+   meromorphicOrderAt … = ⊤` (note `1/2` rewritten to `2⁻¹`) and
+   cannot close it, again reporting `hu` unused. Fix: `split_ifs
+   with h`, `exact absurd h.2 hu`, `rfl`. (The sibling
+   `simp [hu2]` in `hD2nn`, on a `≤`-goal, was already fine and is
+   untouched.)
+
+### 15.4 Verification
+
+* `lake env lean fcheck.lean` (repaired scratch): exit 0, 37.5 s
+  wall, no errors/warnings; `#print axioms` on all 10 results =
+  `[propext, Classical.choice, Quot.sound]` only.
+  Log `research/FCHECK-REPAIR-2026-12-09.log`.
+* Transplant: `fcheck.lean` lines 10–1574 (doc comments + the 10
+  results, without import/opens/namespace/variable/`end`) inserted
+  into `ExplicitFormulaCore/LogDeriv.lean` before the trailing
+  `#print axioms` block (after the `logDerivOffLineBound` def, which
+  the new theorems reference); 10 `#print axioms` lines appended to
+  that block. `git diff --numstat`: `1577 0` — insertions only.
+* `lake env lean ExplicitFormulaCore/LogDeriv.lean` (transplanted,
+  6545 lines): exit 0, 2m01 s wall, no errors; all 31 `#print axioms`
+  lines (21 pre-existing + 10 new) standard.
+  Log `research/LOGDERIV-REPAIR-2026-12-09.log`.
+* `lake build ExplicitFormulaCore.LogDeriv`: exit 0, 2m27 s, "Build
+  completed successfully (3731 jobs)". Olean refreshed.
+  Log `research/BUILD-REPAIR-2026-12-09.log`. (Two pre-existing
+  unused-section-variable linter warnings in `ZeroCounting.lean`, an
+  untouched file.)
+* Temp-file `#print axioms` check (`axiomcheck.lean`, after the build
+  refreshed the olean): exit 0, all 10 new results standard axioms
+  only. (First attempt was interrupted by a service restart; the
+  re-run completed, 365 s wall under load.)
+* `grep -c sorry/admit/^axiom ExplicitFormulaCore/LogDeriv.lean`:
+  0 / 0 / 0.
+* No name collisions: all 10 names were fresh in `LogDeriv.lean`
+  (the single grep hit for `logDeriv_offLine_of_circle_bound` was a
+  header doc-comment mention at line 17, not a declaration).
+
+### 15.5 Axioms (`#print axioms`, verbatim, temp-file check)
+
+```
+'ExplicitFormulaCore.log_LFunction_ge_of_poisson' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ExplicitFormulaCore.interval_zero_count_two_explicit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ExplicitFormulaCore.LFunction_log_le_of_convexity_small' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ExplicitFormulaCore.integral_abs_log_LFunction_small' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ExplicitFormulaCore.LFunction_zero_re_half_of_mem_ball_small' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ExplicitFormulaCore.divisor_sum_le_small' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ExplicitFormulaCore.logDeriv_offLine_small_disc' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ExplicitFormulaCore.logDeriv_eq_big_integral' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ExplicitFormulaCore.logDerivOffLineBound_full_eps_blocker_proof' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ExplicitFormulaCore.logDeriv_offLine_of_circle_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+```
+
+### 15.6 Files
+
+* `ExplicitFormulaCore/LogDeriv.lean` — the deliverable (6545
+  lines, was 4968). New content between the end of
+  `logDeriv_offLine_of_completed_bound` and the trailing
+  `#print axioms` block; the `logDerivOffLineBound` def is untouched.
+* Scratch files `fcheck.lean`, `stage05.lean`, `stage2.lean`,
+  `stage3.lean`, `stage4.lean`, `stage5.lean`, `apicheck.lean`,
+  `axiomcheck.lean` (repo root) — DELETED after transplant
+  verification.
+* Logs kept in `research/`: `FCHECK-2026-12-09.log` (the dead
+  burner's run), `FCHECK-REPAIR-2026-12-09.log`,
+  `LOGDERIV-REPAIR-2026-12-09.log`, `BUILD-REPAIR-2026-12-09.log`.
+
+### 15.7 Next steps (for the coordinator)
+
+1. Verify + commit: `git status` should show only
+   `ExplicitFormulaCore/LogDeriv.lean` and `research/E-TRACE.md`
+   modified (plus the four untracked `research/*.log` evidence files).
+   Nothing was committed, pushed, or PR'd by this session, per the
+   brief.
+2. Full (B) is now proved in this file
+   (`logDeriv_offLine_of_circle_bound : logDerivOffLineBound χ`).
+   Feed it to `smoothed_explicit_bound_of_logDeriv_bound_offLine`
+   (the §14.2 assembly's consumer).
+3. Cosmetic: the file-header roadmap at `LogDeriv.lean:17` still
+   lists `logDeriv_offLine_of_circle_bound` as a planned result; it
+   is now proved — update the header when convenient.

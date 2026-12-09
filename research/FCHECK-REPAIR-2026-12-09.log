@@ -1,0 +1,16 @@
+warning: manifest out of date: git revision of dependency 'mathlib' changed; use `lake update mathlib` to update it
+'ExplicitFormulaCore.log_LFunction_ge_of_poisson' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ExplicitFormulaCore.interval_zero_count_two_explicit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ExplicitFormulaCore.LFunction_log_le_of_convexity_small' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ExplicitFormulaCore.integral_abs_log_LFunction_small' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ExplicitFormulaCore.LFunction_zero_re_half_of_mem_ball_small' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'ExplicitFormulaCore.divisor_sum_le_small' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ExplicitFormulaCore.logDeriv_offLine_small_disc' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ExplicitFormulaCore.logDeriv_eq_big_integral' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ExplicitFormulaCore.logDerivOffLineBound_full_eps_blocker_proof' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'ExplicitFormulaCore.logDeriv_offLine_of_circle_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+EXIT:0
