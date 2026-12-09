@@ -86,19 +86,8 @@ open Classical in
 noncomputable def mainTerm (χ : DirichletCharacter ℂ N) (x : ℝ) : ℂ :=
   if χ = 1 then (x : ℂ) else 0
 
-/-- (P) Smoothed Perron formula (Bach (A), MTT16 Lemma 1 input). For
-`x ≥ 1`, the smoothed sum is the vertical integral of `-(L'/L)` against
-the Mellin kernel `x^s / (s(s+1))` on `Re s = 2`. The factor `1/(2π)`
-is `(1/2πi)·i` from `ds = i·dt` on the vertical line. Route to proof:
-Mellin inversion (`Complex.mellinInv_mellin_eq`, in Mathlib) applied to
-the Dirichlet series via `hasSum_mellin` — no residue theorem needed.
-TARGET. -/
-theorem smoothedPerron (χ : DirichletCharacter ℂ N) {x : ℝ} (hx : 1 ≤ x) :
-    chebPsiSmooth χ x = (1 / (2 * Real.pi)) * ∫ t : ℝ,
-      (-(deriv (DirichletCharacter.LFunction χ) (2 + t * Complex.I)
-        / DirichletCharacter.LFunction χ (2 + t * Complex.I))) *
-        (x : ℂ) ^ (2 + t * Complex.I) / ((2 + t * Complex.I) * (3 + t * Complex.I)) := by
-  sorry
+-- (P) Smoothed Perron formula: PROVED in `ExplicitFormulaCore/Perron.lean`
+-- (unconditional `smoothedPerron`, Lean green Dec 9, 2026).
 
 /-- (N) Zero counting, unconditional (needs no GRH): `N(T, χ) ≪ T log (qT)`.
 Route to proof: Jensen's formula (`AnalyticOnNhd.circleAverage_log_norm`,

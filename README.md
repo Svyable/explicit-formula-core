@@ -16,17 +16,23 @@ lines is nothing; we have done millions.
   `zero_abs_pow` with `|x^ρ| = √x`; `neg_logDeriv_LFunction_eq`),
   `Chebyshev.lean` (`‖ψ(x, χ)‖ ≤ x·log x`, the P2 Mellin-convergence
   input), `Continuity.lean` (smoothed `ψ` is continuous, the P4 Mellin
-  inversion input).
+  inversion input), `Perron.lean` (Dec 9: smoothed Perron formula
+  `smoothedPerron` proved unconditionally — P1′ Mellin identity at
+  `Re s < -1`, P3′ vertical integrability at `σ = -2`, P2′ Mellin
+  convergence at `σ = -2`, assembly by Mellin inversion at `σ = -2`
+  plus the `t ↦ -t` substitution).
 - **Spec, sorry-marked:** `ExplicitFormulaCore/Spec.lean` — the target
-  theorems (smoothed Perron, zero counting, truncated + smoothed
+  theorems (zero counting, truncated + smoothed
   explicit formula, Bach Lemma 1 parts (3)(4)), each with its exact
-  hypotheses. 8 `sorry`s, all in `Spec` by design. When a theorem is
+  hypotheses. 7 `sorry`s, all in `Spec` by design. When a theorem is
   proved it moves to a proved file and the `sorry` disappears.
-- **Next, in order:** (P1) Mellin transform of the smoothed sum,
-  (P3) `VerticalIntegrable` on `Re s = 2`, then the smoothed Perron
-  assembly, then (N) zero counting via Jensen, then (Z) the zero-sum
+- **Next, in order:** (N) zero counting via Jensen, then (Z) the zero-sum
   bound, then (E) the explicit formula, then Bach / LLS / Fan–Pollack
-  inputs. See `research/` for the decompositions.
+  inputs. (P1′), (P2′), (P3′) and the smoothed Perron assembly are
+  DONE and proved in `Perron.lean` — the `Re s > 1` / `s(s+1)` / `σ = 2`
+  forms in the old decomposition doc are false for Mathlib's `mellin`;
+  the corrected forms live at `σ = -2`, see `research/PERRON-ASSEMBLY-NOTES.md`.
+  See `research/` for the decompositions.
 - **No Palomar submission, no formal-conjectures PRs from this repo.**
   It is a library: downstream lanes import the proved files.
 - **Repo layout (Dec 9, 2026, burner 3CORE-2):** `lakefile.toml`
@@ -35,7 +41,7 @@ lines is nothing; we have done millions.
   same rev + toolchain; see the comment in `lakefile.toml`),
   `formalization.yaml`, `comparator.json`,
   `.github/workflows/verify.yml` (build + sorry gate: 0 sorries in the
-  proved files, 8 by-design sorries in `Spec.lean`), and
+  proved files, 7 by-design sorries in `Spec.lean`), and
   `.github/ISSUE_TEMPLATE/batch.md`. Files prepared, manifest pending
   regeneration where Lake works; no Lean build has been run from this
   layout yet.
@@ -49,6 +55,7 @@ lines is nothing; we have done millions.
 - `ExplicitFormulaCore/Basic.lean` — definitions + proved lemmas
 - `ExplicitFormulaCore/Chebyshev.lean` — Chebyshev bound (P2)
 - `ExplicitFormulaCore/Continuity.lean` — continuity (P4)
+- `ExplicitFormulaCore/Perron.lean` — smoothed Perron formula (P1′ + P2′ + P3′ + assembly)
 - `ExplicitFormulaCore/Spec.lean` — specification, sorry-marked work list
 - `ExplicitFormulaCore.lean` — root module (proved files only)
 - `research/CORE-INVENTORY.md` — what Mathlib has vs what is missing,

@@ -9,8 +9,8 @@ project:
     for Erdos 770, 985, 695, 820 and Goldbach short intervals. LIBRARY, not a
     single-theorem Palomar submission: downstream lanes import the proved
     files. GRH enters only as explicit hypotheses; Perron at Re s = 2 and zero
-    counting are unconditional. sorry_count 8, all in Spec.lean by design (the
-    work list); the proved files Basic/Chebyshev/Continuity are sorry-free.
+    counting are unconditional. sorry_count 7, all in Spec.lean by design (the
+    work list); the proved files Basic/Chebyshev/Continuity/Perron are sorry-free.
   authors:
     - "Sven Hardy Benson"
   license: "Apache-2.0"
@@ -41,19 +41,22 @@ sources:
 # where Lake materialization works.
 #
 # sorry_count counts tactic `sorry` lines (grep -E '^\s*sorry\s*$'):
-# 0 in Basic/Chebyshev/Continuity (proved files), 8 in Spec.lean by design.
+# 0 in Basic/Chebyshev/Continuity/Perron (proved files), 7 in Spec.lean by design.
 # When a Spec theorem is proved, move it to a proved file and update this
 # count AND the workflow gate together.
 status:
   scope: >-
-    Proved, Lean green (exit 0, Dec 8, 2026), sorry-free: the definitions
+    Proved, Lean green (exit 0, Dec 8–9, 2026), sorry-free: the definitions
     chebPsi / chebPsiSmooth, (C1) |x^rho| = sqrt x, the -L'/L = LSeries(Lambda
     chi) identity, the Chebyshev bound ||psi(x, chi)|| <= x * log x (and the
-    smoothed form), and continuity of the smoothed sum. Pending (sorry-marked
-    in Spec.lean, the work list, not a dependency): smoothed Perron, zero
+    smoothed form), continuity of the smoothed sum, and the smoothed Perron
+    formula (Perron.lean, Dec 9: P1' Mellin identity at Re s < -1, P3'
+    vertical integrability at sigma = -2, P2' Mellin convergence at
+    sigma = -2, assembly by Mellin inversion). Pending (sorry-marked
+    in Spec.lean, the work list, not a dependency): zero
     counting N(T, chi) << T log (qT), the zero-sum bound, the truncated and
     smoothed explicit formulas, and Bach Lemma 1 parts (3) and (4).
-  sorry_count: 8
+  sorry_count: 7
   sorry_in_definitions: 0
   axioms: ["propext", "Classical.choice", "Quot.sound"]
 
@@ -170,11 +173,26 @@ alignment:
       module: "ExplicitFormulaCore"
       status: "pending"
       note: "Sorry-marked target in Spec.lean; not proved, not certified."
-    - source: "Smoothed Perron formula (P) (Spec.lean, target; ChatGPT Batch 1)"
+    - source: "Smoothed Perron formula (P) (Perron.lean; was Spec.lean target)"
       lean: "ExplicitFormulaCore.smoothedPerron"
       module: "ExplicitFormulaCore"
-      status: "pending"
-      note: "Sorry-marked target in Spec.lean; not proved, not certified."
+      status: "proved"
+      note: "Proved Dec 9, sorry-free (Perron.lean: P1' + P3' + P2' + assembly)."
+    - source: "Mellin transform of the smoothed sum at Re s < -1 (P1') (Perron.lean)"
+      lean: "ExplicitFormulaCore.mellin_chebPsiSmooth_of_re_lt_neg_one"
+      module: "ExplicitFormulaCore"
+      status: "proved"
+      note: "Proved Dec 9, sorry-free."
+    - source: "Vertical integrability of the Mellin transform at sigma = -2 (P3') (Perron.lean)"
+      lean: "ExplicitFormulaCore.verticalIntegrable_mellin_chebPsiSmooth_neg_two"
+      module: "ExplicitFormulaCore"
+      status: "proved"
+      note: "Proved Dec 9, sorry-free."
+    - source: "Mellin convergence of the smoothed sum at sigma = -2 (P2') (Perron.lean)"
+      lean: "ExplicitFormulaCore.mellinConvergent_chebPsiSmooth_neg_two"
+      module: "ExplicitFormulaCore"
+      status: "proved"
+      note: "Proved Dec 9, sorry-free."
     - source: "Zero counting N(T, chi) << T log (qT) (N) (Spec.lean, target)"
       lean: "ExplicitFormulaCore.zeroCount_bound"
       module: "ExplicitFormulaCore"
