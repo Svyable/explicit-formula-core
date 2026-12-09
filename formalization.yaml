@@ -15,7 +15,7 @@ project:
     Digamma/LogDeriv/SmoothedBound/Multiplicity/ZetaBound/ZetaInterval/
     ZetaAssembly/Residue/ZetaRectangle/ZetaZeroSum/LeftHalfPlane/ZetaResidue/
     HorizontalBound/Rectangle/RectanglePoles/GoodHeight/TrivialZeros/
-    ResidueCorrected/PoleData are sorry-free.
+    ResidueCorrected/PoleData/Exp2Assembly are sorry-free.
   authors:
     - "Sven Hardy Benson"
   license: "Apache-2.0"
@@ -50,7 +50,8 @@ sources:
 # ZetaZeroCounting/ZeroSum/ExplicitFormula/Digamma/LogDeriv/SmoothedBound/
 # Multiplicity/ZetaBound/ZetaInterval/ZetaAssembly/Residue/ZetaRectangle/
 # ZetaZeroSum/LeftHalfPlane/ZetaResidue/HorizontalBound/Rectangle/
-# RectanglePoles/GoodHeight/TrivialZeros/ResidueCorrected/PoleData (proved
+# RectanglePoles/GoodHeight/TrivialZeros/ResidueCorrected/PoleData/
+# Exp2Assembly (proved
 # files), 4 in Spec.lean by design. When a Spec theorem is proved, move
 # it to a proved file and update this count AND the workflow gate together.
 status:

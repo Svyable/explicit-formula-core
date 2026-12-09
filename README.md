@@ -181,7 +181,15 @@ lines is nothing; we have done millions.
   exponent-2 smoothed bound for primitive χ ≠ 1 under GRH is
   one short assembly away
   (`smoothed_explicit_bound_exp2_of_corrected_gaps`). Certified
-  theorems 292 → 317.
+  theorems 292 → 317. CORRECTION Dec 9 (19): FIRST END-TO-END
+  (E) PAYOFF — `smoothed_explicit_bound_exp2_of_primitive` in
+  `Exp2Assembly.lean` (primitive χ ≠ 1, GRH, standard axioms):
+  `‖ψ_smooth(χ,x) − mainTerm‖ ≤ C·√x·(log Nx)²`. Pure assembly
+  of the proved pieces. This closes
+  `Spec.smoothed_explicit_bound` for primitive χ ≠ 1 under
+  GRH. Remaining for the full Spec statement: imprimitive χ
+  and χ = 1 (zeta: (Rζ)+(Gζ) open). Certified theorems
+  317 → 318.
   with an exponent-3
   conditional assembly already proved — and the unconditional
   exponent-3 theorem for χ ≠ 1 proved Dec 9 in
