@@ -68,9 +68,12 @@ lines is nothing; we have done millions.
   Dec 9. The live target is the off-line bound
   `logDerivStripBoundOffLine` (stated in `ExplicitFormula.lean`,
   not proved; (B) reduced Dec 9 in `LogDeriv.lean` to (B1)
-  differentiated Poisson–Jensen + (B2) convexity bound — attack
-  (B2) first, via the digamma-series split-sum estimate for the
-  sharp gamma ratio + three-lines), with an exponent-3
+  differentiated Poisson–Jensen + (B2) convexity bound — (B2)
+  is DONE Dec 9: proved for χ ≠ 1 (C = 8·∏_{p|N}(1+p), A = 7/2,
+  via the reflection formula + three-lines) and proved FALSE
+  for χ = 1 (pole at s = 1), so (D1) short-interval zero count
+  is now unconditional for χ ≠ 1 and (B1) is the ONLY remaining
+  blocker for (B)), with an exponent-3
   conditional assembly already proved.
   The `(log Nx)²` exponent
   via the line-bound route is dead; recovering it needs a

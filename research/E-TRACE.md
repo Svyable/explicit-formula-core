@@ -1229,3 +1229,253 @@ project; the two remaining blockers are (B1) and (B2) below.
    `(1/2π)∫ |log‖ξ‖‖ ≪ T·log(NT)` on the big circle (from
    `circle_bound` + circle-average Jensen + log‖ξ(2)‖ ≥ −4) and the
    kernel bound — neither attempted this session.
+
+## 12. Convexity bound (B2) PROVED (3CORE-2 convexity burner, Dec 9, 2026)
+
+### 12.0 Verdict: PROVED for χ ≠ 1; FALSE for χ = 1
+
+* `LFunctionConvexityBound_of_ne_one : ∀ {χ : DirichletCharacter ℂ N}, χ ≠ 1 →
+  LFunctionConvexityBound χ` — proved, exit 0, standard axioms only.
+  Witnesses: `C = 8 * ∏ p ∈ N.primeFactors, (1 + p)`, `A = 7/2`.
+* `not_LFunctionConvexityBound_one : ¬ LFunctionConvexityBound 1` — proved,
+  exit 0, standard axioms only. The def as stated is FALSE for the trivial
+  character: `L(1,·)` has a genuine pole at `s = 1`
+  (`DirichletCharacter.LFunctionTrivChar_residue_one`: `(s−1)·L(1,s) → ∏_{p|N}(1−p⁻¹) > 0`,
+  so `|L| ~ c/|s−1| → ∞` while the RHS stays bounded near `s = 1`).
+  Follows the §8/§9 precedent: prove the true fragment for χ ≠ 1 (the case
+  (D1)/(B) need — both assume `hχ : χ ≠ 1`) and prove the falsity for χ = 1.
+* Consequence: (D1) `interval_zero_count_of_convexity` is now UNCONDITIONAL
+  for χ ≠ 1 (feed it `LFunctionConvexityBound_of_ne_one hχ`). The only
+  remaining blocker for (B) is (B1) differentiated Poisson–Jensen.
+* Deliverable: `ExplicitFormulaCore/LogDeriv.lean` (~2320 lines, was 863).
+  Def `LFunctionConvexityBound` untouched (only its doc comment + the file
+  header updated to record the proved status). `lake env lean
+  ExplicitFormulaCore/LogDeriv.lean` exit 0, zero errors, zero warnings
+  (apart from the environmental manifest-out-of-date warning), zero `sorry`
+  in the whole file. `lake build ExplicitFormulaCore.LogDeriv` exit 0
+  (3731 jobs). Left UNCOMMITTED for the coordinator.
+
+### 12.1 Route (differs from the brief's suggested digamma-series route)
+
+The brief suggested the sharp gamma ratio via the digamma-series split-sum
+estimate. That was NOT used: the reflection formula gives exact
+norm-squared identities, so the ratio is polynomial with elementary real
+analysis only — no series, no cancellation argument needed.
+
+* Three-lines with a CONSTANT real exponent −3/2, not an interpolated
+  complex exponent: `f(z) = L(χ,z)·(z+2)^(-3/2:ℂ)`. On `Re z = 2`,
+  `‖f‖ ≤ π²/6`; on `Re z = −1`, `‖f‖ ≤ 2N²` (via the gamma ratio +
+  `(|t|+2)/‖z+2‖ ≤ 3` since `‖z+2‖² = 1+t²` there). Hence `‖L(z)‖ ≤
+  2N²·‖z+2‖^{3/2} ≤ 8·(N(|t|+2))^{7/2}` on the strip.
+* Growth condition for `vertical_strip` (c = 1 < π/3) from a crude strip
+  bound via the uniform `‖ξ‖ ≤ K` (`completedLFunction_norm_le_of_mem_strip`,
+  primitive case not needed — D2 uses only `hχ`) plus a gamma lower bound
+  via reflection + double shift.
+* Imprimitive χ ≠ 1 reduces to primitive `χ.primitiveCharacter` via
+  `DirichletCharacter.LFunction_changeLevel`; the Euler-factor product over
+  `N.primeFactors` is a constant depending only on `N`, absorbed into `C`
+  (no sharp Euler bound needed).
+
+### 12.2 What was proved (all exit 0, standard axioms)
+
+Stage A (helpers): `norm_cpow_ofReal` (`‖w^(c:ℂ)‖ = ‖w‖^c`, w ≠ 0),
+`sinh_nonneg_of_nonneg`, `sinh_nonpos_of_nonpos`, `norm_sin_le_exp_abs_im`
+(`‖sin z‖ ≤ exp|Im z|` via `Complex.sin_eq`), `cosh_div_sinh_le`
+(coth x ≤ 1+1/x, x > 0), `sinh_div_cosh_le_one` (tanh ≤ 1, x ≥ 0).
+
+Stage B (sharp gamma ratio): `gamma_one_sub_norm_sq` (t ≠ 0:
+`‖Γ(1−it/2)‖² = π|t|/(2 sinh(π|t|/2))`), `gamma_half_add_norm_sq`
+(`‖Γ(1/2+it/2)‖² = π/cosh(πt/2)`), `gamma_ratio_even`
+(`‖Γ(1−it/2)/Γ(−1/2+it/2)‖ ≤ (|t|+2)^(3/2)`),
+`gamma_ratio_odd` (t ≠ 0: `‖Γ(3/2−it/2)/Γ(it/2)‖ ≤ (|t|+2)^(3/2)`).
+
+Stage C (Re = −1 bound): `LFunction_norm_le_on_re_neg_one_of_primitive`
+(`‖L(χ,z)‖ ≤ (N²/3)·(|z.im|+2)^(3/2)` for primitive χ, `z.re = −1`).
+The `hχ : χ ≠ 1` hypothesis was DROPPED (linter-flagged unused; the bound
+holds for every primitive χ — χ ≠ 1 is only needed later, for
+differentiability of L on the strip). FE transfer
+(`completedLFunction_one_sub` at `1−z`), gamma ratio (B), `‖L(χ⁻¹,1−z)‖ ≤
+π²/6`, `‖rootNumber‖ ≤ √N`, `‖N^{(1−z)−1/2}‖ = N^{3/2}`. Odd case, t = 0
+handled via `Odd.LFunction_neg_two_mul_nat_sub_one 0` (`L(χ,−1) = 0`).
+Parity of χ⁻¹ via `MulChar.inv_apply_eq_inv'` (χ⁻¹(−1) = (χ(−1))⁻¹ is NOT
+`rfl`; `MulChar.inv_apply`/`Ring.inverse_eq_inv` do not apply — the domain
+is `ZMod N`, not `(ZMod N)ˣ`).
+
+Stage D1 (gamma lower bound): `gamma_norm_ge_of_mem_strip`
+(`1/(4·exp(π|u.im|)·(3R)^R) ≤ ‖Γ u‖` for `−1/2 < Re u < 3/2`,
+`1/2 ≤ |Im u|`, `|Im u|+5 ≤ R`). Reflection
+(`Gamma_mul_Gamma_one_sub`) + double shift (`Γ(3−u) = (2−u)(1−u)Γ(1−u)`,
+denominators `‖1−u‖, ‖2−u‖ ≥ 1/2` from `|Im u| ≥ 1/2`),
+`‖Γ(3−u)‖ ≤ 2(3R)^R` (`gamma_norm_le_of_one_le_re`),
+`‖sin(πu)‖ ≤ exp(π|Im u|)`.
+
+Stage D2 (crude strip bound): `LFunction_mul_cpow_norm_le_of_mem_strip`
+(`‖L(χ,z)·(z+2)^(-3/2:ℂ)‖ ≤ (K+1)·exp(200·exp|z.im|)` for `−1 < Re z < 2`,
+`1 ≤ |Im z|`). `hprim` dropped (linter-verified unused).
+
+Stage D3 (IsBigO): `LFunction_mul_cpow_isBigO_strip` (c = 1, B = 200),
+via the atTop/comap eventually pattern of
+`completedLFunction_isBigO_strip`.
+
+Stage E (three-lines): `LFunctionConvexityBound_of_primitive`
+(C = 8, A = 7/2). `DiffContOnCl` built manually:
+`DifferentiableOn` on the open strip + `ContinuousOn` on the closure
+(closure ⊆ closed strip via `closure_minimal`), both via
+`DifferentiableOn.cpow_const`/`ContinuousOn.cpow_const` with
+`z+2 ∈ Complex.slitPlane` (Re(z+2) > 1). Boundary constants `2N²` both
+lines. Final conversion: `‖L‖ = ‖f‖·‖z+2‖^{3/2}`, `‖z+2‖ ≤ 2(|t|+2)`,
+`2^{3/2} ≤ 4`, `N² ≤ N^{7/2}`, `(|t|+2)^{3/2} ≤ (|t|+2)^{7/2}`.
+
+Stage F (imprimitive reduction): `LFunctionConvexityBound_of_ne_one`
+(C = `P * C₀` with `P = ∏_{p|N}(1+p)`, A = 7/2).
+
+Stage G (falsity): `not_LFunctionConvexityBound_one`, via the residue
+(`(s−1)·L(1,s) → R ≠ 0`) against the squeeze `t·L(1+t) → 0` along
+`t ↦ 1+t`, `t ∈ (0,1)` (the `t < 1` restriction is ESSENTIAL: the bound
+only applies for `Re z ≤ 2`).
+
+### 12.3 `#print axioms` (verbatim, `axiomcheck.lean`, exit 0)
+
+```
+'ExplicitFormulaCore.LFunctionConvexityBound_of_ne_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ExplicitFormulaCore.not_LFunctionConvexityBound_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ExplicitFormulaCore.LFunctionConvexityBound_of_primitive' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ExplicitFormulaCore.LFunction_mul_cpow_isBigO_strip' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ExplicitFormulaCore.LFunction_norm_le_on_re_neg_one_of_primitive' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ExplicitFormulaCore.gamma_ratio_even' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ExplicitFormulaCore.gamma_ratio_odd' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ExplicitFormulaCore.gamma_norm_ge_of_mem_strip' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ExplicitFormulaCore.LFunction_mul_cpow_norm_le_of_mem_strip' depends on axioms: [propext, Classical.choice, Quot.sound]
+```
+
+### 12.4 Errors and fixes (this session)
+
+* D2 one-div chains (both parities): `mul_le_mul_of_nonneg_left` does not
+  unify against `(4*exp1)*P ≤ (4*exp2)*P` — the common factor `P` is on the
+  RIGHT, so `mul_le_mul_of_nonneg_right _ hPnn` must come FIRST, then
+  `mul_le_mul_of_nonneg_left`. (The two applies were in the wrong order.)
+* D2 single-step `calc` in `hLbound`: Lean reports "invalid 'calc' step,
+  relation expected" at the following `have` — a single-step calc whose
+  step proof is a `by` block does not parse cleanly here. Replaced by a
+  direct proof (`apply mul_le_mul ...; have h1 ...; rwa ...`).
+* D2 parse confusion: the file's parens were balanced; the EOF parse error
+  was a cascade of the single-step calc above. Bisected with truncated
+  copies (`trunc_test.lean`, `trunc2.lean`, `trunc3.lean`).
+* D3: `IsBigO` is a def, not an inductive — `refine ⟨1, ..., 200, ?_⟩`
+  fails with "Invalid ⟨...⟩ notation". D3 proves the `=O[...]` directly;
+  the `∃ c < π/3, ∃ B` packaging belongs to the `vertical_strip` call site
+  (Stage E), as in `completedLFunction_norm_le_strip`.
+* Stage E `hdiff`: `continuousOn_const` takes `c` IMPLICITLY —
+  `continuousOn_const (2 : ℂ)` elaborates to a `ContinuousWithinAt`
+  term. Use `continuousOn_const (c := (2 : ℂ))`.
+* Stage E `hnorm2`: after `rw [h1, h2]`, `norm_num` leaves `t * t = t ^ 2`;
+  use `ring` (normSq gives `*`, not `^2`, on the nose).
+* Stage E `hprod`: trailing `rw [..., div_eq_mul_inv]` leaves
+  `X * Y⁻¹ = X / Y` unsolved — finish with `exact (div_eq_mul_inv _ _).symm`.
+* Stage E `vertical_strip` application: with a type ascription on `hfz`,
+  higher-order unification assigns `?f := HMul.hMul (LFunction χ z)` (wrong)
+  from the expected type. Drop the ascription (`have hfz :=
+  vertical_strip ...`) so `f` is inferred from `hdiff`.
+* Stage E `hcpow3`: `((3/2:ℝ):ℂ) = (3/2:ℂ)` is NOT proved by `norm_cast`
+  (leaves `↑(3/2) = 3/2` unsolved — verified in `probeE.lean`), but IS by
+  `simp`. (The `(-3/2)` version IS proved by `norm_cast`.)
+* Stage F `hχ₀`: `set` folds only pre-existing occurrences, so
+  `changeLevel_primitiveCharacter` elaborated after the `set` still shows
+  `χ.primitiveCharacter`, not `χ₀` — use `rw [← hχ₀def]` (not `rw [hχ₀def]`).
+* Stage F `hprim₀`: `primitiveCharacter_isPrimitive` takes χ EXPLICITLY
+  (`DirichletCharacter.primitiveCharacter_isPrimitive χ`); same for
+  `DirichletCharacter.norm_le_one χ₀ _`.
+* Stage F `hprod`: `Finset.prod_le_prod` in this rev requires
+  `[MulLeftMono N]` and takes only the `≤` hypothesis — `MulLeftMono ℝ`
+  does NOT exist (multiplication by negatives reverses order). Use
+  `Finset.prod_le_prod₀ (h0 : ∀ i ∈ s, 0 ≤ f i) (h1 : ∀ i ∈ s, f i ≤ g i)`.
+* Stage F `hpow`: `Complex.norm_cpow_eq_rpow_re_of_pos` expects the base
+  as `((p:ℝ):ℂ)` (double cast), but the goal has `(p:ℂ)` (direct cast) —
+  first `rw [← Complex.ofReal_natCast]`.
+* Stage F per-factor calc: `add_le_add_left h 1` in this rev gives
+  `a + 1 ≤ b + 1` (adds on the RIGHT), not `1 + a ≤ 1 + b` — replaced by
+  `linarith` from the `mul_le_mul` bound.
+* Stage G `hpc`: there is NO `LE ℂ` instance (ℂ is not ordered) —
+  `(2:ℂ) ≤ (p:ℂ)` is ill-typed, not just unproved. Use cast injectivity
+  (`exact_mod_cast h` gives `p = 1` in ℕ) + `omega`.
+* Stage G `hpath`: `add_left_eq_self` does not exist in this rev — use
+  `linear_combination hcon` to get `(t:ℂ) = 0` from `1 + (t:ℂ) = 1`.
+* Stage G `hlim0`: `tendsto_id` does not exist — use
+  `(continuous_id.mul_const K).tendsto 0` + `simpa` + `mono_left
+  nhdsWithin_le_nhds`.
+* Stage G `hto0`: the norm-tendsto lemma is
+  `tendsto_zero_iff_norm_tendsto_zero` (not `tendsto_iff_norm_tendsto_zero`).
+* Stage G squeeze: `ht : t ∈ Set.Ioi 0` is a MEMBERSHIP, and `linarith`
+  cannot use it as `0 < t` — extract `ht0 := Set.mem_Ioi.mp ht`.
+  REAL BUG caught here: the squeeze needs `Re(1+t) = 1+t ≤ 2`, i.e. `t ≤ 1`,
+  which fails for `t > 1` — restrict to `t ∈ (0,1)` via
+  `mem_nhdsWithin_of_mem_nhds (Iio_mem_nhds (show (0:ℝ) < 1 ...))`
+  (note: `Ioo_mem_nhdsWithin_Ioi` and `Set.Iio_mem_nhds` do NOT exist in
+  this rev — the un-namespaced `Iio_mem_nhds` does).
+* Stage G `hto0` squeeze: pass `hlim0` as the `g0` argument directly
+  (`refine squeeze_zero' _ ?_ hlim0`) so the bounding function `g` is fixed
+  upfront; otherwise the second bullet's expected type shows `g` unified
+  with the wrong function.
+* `squeeze_zero'` (eventually version) is the right squeeze lemma;
+  `squeeze_zero` needs the bound for ALL `t` (false for `t ≤ 0`).
+* `haveI` for the `NeZero χ.conductor` instance triggers a style linter
+  warning — plain `have` suffices (local class hypotheses are used by TC
+  synthesis).
+
+### 12.5 Verified Mathlib/repo facts (firsthand, Dec 9, 2026)
+
+* `PhragmenLindelof.vertical_strip` hB filter is
+  `comap (_root_.abs ∘ im) atTop ⊓ 𝓟 (re ⁻¹' Ioo a b)`; `expR` there is a
+  local notation for `Real.exp` (`PhragmenLindelof.lean:52`). A D3-style
+  IsBigO stated with `(fun z => |z.im|)` is accepted by `refine ⟨c, ?_, B,
+  hO⟩` (defeq with `_root_.abs ∘ Complex.im`).
+* `DiffContOnCl ℂ f s` is a structure with fields `differentiableOn` /
+  `continuousOn`; `Differentiable.diffContOnCl` needs global
+  differentiability (used for ξ in `ZeroCounting.lean:594`), NOT usable for
+  `L·(z+2)^(-3/2)` (branch cut) — build manually.
+* `DifferentiableOn.cpow_const (hf) (h0 : ∀ x ∈ s, f x ∈ slitPlane)`,
+  `ContinuousOn.cpow_const` similarly; `Complex.slitPlane = {z | 0 < z.re ∨
+  z.im ≠ 0}` (`Complex/Basic.lean:628`).
+* `Complex.cpow_add (y z : ℂ) (hx : x ≠ 0) : x^(y+z) = x^y * x^z` (RHS is
+  the product — use `←` to combine).
+* `sq_le_sq₀ (ha : 0 ≤ a) (hb : 0 ≤ b) : a^2 ≤ b^2 ↔ a ≤ b`.
+* `DirichletCharacter.changeLevel_primitiveCharacter :
+  (changeLevel χ.conductor_dvd_level) χ.primitiveCharacter = χ`;
+  `DirichletCharacter.conductor_dvd_level`, `conductor_ne_zero`,
+  `changeLevel_one (h : d ∣ n) : changeLevel h 1 = 1`,
+  `DirichletCharacter.norm_le_one (χ) (a : ZMod n) : ‖χ a‖ ≤ 1`
+  (Bounds.lean:37), `Finset.norm_prod_le` (product of norms),
+  `LFunction_changeLevel (hMN) (χ) (h : χ ≠ 1 ∨ s ≠ 1)`.
+* `DirichletCharacter.LFunctionTrivChar_residue_one :
+  Tendsto (fun s ↦ (s-1) * LFunctionTrivChar N s) (𝓝[≠] 1)
+  (𝓝 ∏ p ∈ N.primeFactors, (1 - (p:ℂ)⁻¹))`.
+* `tendsto_nhds_unique [T2Space] [NeBot l]` (Hausdorff.lean:181);
+  `squeeze_zero'` (Pseudo/Lemmas.lean:32);
+  `tendsto_zero_iff_norm_tendsto_zero`.
+* `-3/2: ℝ` parses as `(-3)/2`, not `-(3/2)` — `Real.rpow_neg`'s pattern
+  `x^(-?y)` does not match it; write `-(3/2:ℝ)` where `rpow_neg` must apply.
+  (Still in force from §11.8, plus: `norm_cast` proves the `(-3/2)` cast
+  identity but NOT the `(3/2)` one — use `simp` there.)
+
+### 12.6 Files
+
+* `ExplicitFormulaCore/LogDeriv.lean` — the deliverable (~2320 lines).
+  New content inserted after `interval_zero_count_of_convexity`, before
+  `differentiatedPoissonJensen` (line ~751); def at line 581 untouched.
+* Scratch files `b2check.lean`, `probeB.lean`, `probeB2.lean`,
+  `probeB3.lean`, `probeC.lean`, `probeC2.lean`, `probeC3.lean`,
+  `probeD.lean`, `probeE.lean`, `probeF.lean`, `trunc_test.lean`,
+  `trunc2.lean`, `trunc3.lean`, `axiomcheck.lean` (repo root) — DELETED after
+  transplant verification.
+
+### 12.7 Next steps (for the coordinator / next burner)
+
+1. (B2) is DONE. (D1) is unconditional for χ ≠ 1 — the coordinator can
+   feed `LFunctionConvexityBound_of_ne_one hχ` into
+   `interval_zero_count_of_convexity` wherever the interval count is needed.
+2. Attack (B1): differentiated Poisson–Jensen (§11.10 item 3, unchanged).
+3. Assemble (B): (B1) + (D1) + (C3) + `circle_bound` + (C4) as in §11.10
+   item 4.
+4. Note for the record: the sharp gamma ratio did NOT need the digamma
+   series — the reflection-formula route is shorter. If a future target
+   needs the digamma-series split-sum estimate, it remains unwritten.

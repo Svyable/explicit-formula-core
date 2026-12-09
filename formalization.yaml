@@ -75,8 +75,13 @@ status:
     Dec 9 (LogDeriv.lean: gamma-factor log-derivative bound (C1),
     (L'/L) = (xi'/xi) - (gamma'/gamma) (C2), Jensen disc count
     (C3), |L| >= 1/4 at Re = 2 (C4), and the conditional theorem
-    (B)-for-L-from-xi-bound proved; remaining (B1) differentiated
-    Poisson-Jensen + (B2) convexity bound), with an
+    (B)-for-L-from-xi-bound proved; (B2) convexity bound PROVED
+    Dec 9 for chi != 1 (C = 8 * prod_{p|N}(1+p), A = 7/2, via the
+    reflection formula + three-lines, NOT the digamma-series
+    split-sum) and proved FALSE for chi = 1 (pole at s = 1);
+    (D1) short-interval zero count is now unconditional for
+    chi != 1; remaining sub-blocker is (B1) differentiated
+    Poisson-Jensen ONLY), with an
     exponent-3 conditional assembly already proved. The (log Nx)^2
     exponent via the line-bound route is dead; recovering it needs
     a residue-sum route or a Spec weakening to (log Nx)^3 (decision
@@ -339,7 +344,7 @@ alignment:
       lean: "ExplicitFormulaCore.logDeriv_offLine_of_circle_bound"
       module: "ExplicitFormulaCore"
       status: "pending"
-      note: "Exact blocker proposition (E-TRACE.md section 9.3): GRH + digamma bound + circle_bound imply the uniform off-line bound with C <= C0/eps. REDUCED Dec 9 (LogDeriv.lean): (C1)-(C4) + the conditional theorem (B)-for-L-from-xi-bound proved; remaining sub-blockers (B1) differentiatedPoissonJensen + (B2) LFunctionConvexityBound, both stated as Prop defs in LogDeriv.lean."
+      note: "Exact blocker proposition (E-TRACE.md section 9.3): GRH + digamma bound + circle_bound imply the uniform off-line bound with C <= C0/eps. REDUCED Dec 9 (LogDeriv.lean): (C1)-(C4) + the conditional theorem (B)-for-L-from-xi-bound proved; (B2) PROVED Dec 9 for chi != 1 and FALSE for chi = 1; remaining sub-blocker is (B1) differentiatedPoissonJensen ONLY."
     - source: "Off-line (L'/L) bound for L from the same bound for the completed function (LogDeriv.lean)"
       lean: "ExplicitFormulaCore.logDeriv_offLine_of_completed_bound"
       module: "ExplicitFormulaCore"
@@ -359,17 +364,32 @@ alignment:
       lean: "ExplicitFormulaCore.interval_zero_count_of_convexity"
       module: "ExplicitFormulaCore"
       status: "proved"
-      note: "Proved Dec 9, sorry-free, CONDITIONAL on (B2) LFunctionConvexityBound."
+      note: "Proved Dec 9, sorry-free, CONDITIONAL on (B2) LFunctionConvexityBound as stated; the unconditional chi != 1 form is interval_zero_count_of_ne_one (proved Dec 9, see next entry)."
     - source: "Differentiated Poisson-Jensen formula (E sub-blocker B1) (LogDeriv.lean)"
       lean: "ExplicitFormulaCore.differentiatedPoissonJensen"
       module: "ExplicitFormulaCore"
       status: "pending"
-      note: "Stated as a Prop def in LogDeriv.lean; not proved. Kernel derived firsthand in E-TRACE.md section 11. Suggested order: attack (B2) first, then (B1) by differentiating Jensen/Poisson-Jensen under the integral sign."
+      note: "Stated as a Prop def in LogDeriv.lean; not proved. Kernel derived firsthand in E-TRACE.md section 11. (B2) DONE Dec 9; (B1) is the LAST blocker for (B) — attack by differentiating Jensen/Poisson-Jensen under the integral sign; assembly path (B1) + (D1) + (C3) + circle_bound + (C4) gives the xi-bound, and the proved conditional theorem converts it to (B)."
     - source: "Convexity bound for L in the strip -1 <= Re z <= 2 (E sub-blocker B2) (LogDeriv.lean)"
       lean: "ExplicitFormulaCore.LFunctionConvexityBound"
       module: "ExplicitFormulaCore"
-      status: "pending"
-      note: "Stated as a Prop def in LogDeriv.lean; not proved. Deepest remaining analytic input; sub-blocker is the sharp gamma ratio via the digamma-series split-sum estimate (crude digamma integral gives exp(O(|t| log |t|)), not polynomial; cancellation in Im psi along the segment is essential)."
+      status: "proved"
+      note: "SETTLED Dec 9, sorry-free: proved for chi != 1 (LFunctionConvexityBound_of_ne_one, C = 8 * prod_{p|N}(1+p), A = 7/2) and proved FALSE for chi = 1 (not_LFunctionConvexityBound_one, pole at s = 1 with nonzero residue). The def as a per-chi Prop is therefore decided in both cases; no further work on (B2). Route: sharp gamma ratio via the reflection formula (not the digamma-series split-sum), three-lines on L*(z+2)^(-3/2), primitive-character reduction."
+    - source: "Convexity bound for L, chi != 1 (LogDeriv.lean)"
+      lean: "ExplicitFormulaCore.LFunctionConvexityBound_of_ne_one"
+      module: "ExplicitFormulaCore"
+      status: "proved"
+      note: "Proved Dec 9, sorry-free, standard axioms. C = 8 * prod_{p|N}(1+p), A = 7/2."
+    - source: "Convexity bound is false for the trivial character (LogDeriv.lean)"
+      lean: "ExplicitFormulaCore.not_LFunctionConvexityBound_one"
+      module: "ExplicitFormulaCore"
+      status: "proved"
+      note: "Proved Dec 9, sorry-free, standard axioms. L(1, .) has a pole at s = 1 with nonzero residue, so no bound of the def's shape can hold near s = 1."
+    - source: "Short-interval zero count, unconditional for chi != 1 (LogDeriv.lean)"
+      lean: "ExplicitFormulaCore.interval_zero_count_of_ne_one"
+      module: "ExplicitFormulaCore"
+      status: "proved"
+      note: "Proved Dec 9, sorry-free, standard axioms. One-line application of interval_zero_count_of_convexity to LFunctionConvexityBound_of_ne_one; the shell count the differentiated Poisson-Jensen zero sum needs."
     - source: "Truncated explicit formula (E) (Spec.lean, target)"
       lean: "ExplicitFormulaCore.explicitFormula_truncated"
       module: "ExplicitFormulaCore"
