@@ -110,10 +110,17 @@ status:
     sufficient for the exponent-2 Spec statement for chi != 1.
     Exponent 2 for chi != 1 now needs ONLY the corrected residue
     identity (contour shift to Re s -> -inf). The chi = 1
-    gap is stated exactly (zetaLogDerivOffLineBound
-    pole-subtracted + zetaSmoothedAssemblyGap) with its combination
-    theorem proved. Next: the corrected residue identity, then
-    the zeta gaps. NOTE (Dec 9): SmoothedBound.lean imports Spec.lean
+    gap is half-reduced Dec 9 in ZetaBound.lean:
+    zetaLogDerivOffLineBound follows from GRH + the new def
+    zetaXiLogDerivOffLineBound (reduction proved), whose blocker is
+    the sharp interval count zetaIntervalZeroCountBound (stated
+    exactly; Jensen from the wide sup bound alone loses (pi/4)|t|);
+    and perronIntegrand_residue_one proves the s = 1 pole term
+    (residue x/2), the first step of the zeta assembly, which
+    otherwise needs a rectangle identity + the residue/zero-sum
+    route (the chi != 1 contour-shift route loses a log). Next:
+    the corrected residue identity, then the zeta interval count.
+    NOTE (Dec 9): SmoothedBound.lean imports Spec.lean
     (the one exception to lanes-never-import-Spec) since its purpose
     is Spec wiring; if Spec later imports SmoothedBound to discharge
     its sorry that is a cycle — the wiring must instead move
@@ -560,17 +567,77 @@ alignment:
       lean: "ExplicitFormulaCore.zetaLogDerivOffLineBound"
       module: "ExplicitFormulaCore"
       status: "pending"
-      note: "Stated as a Prop def in SmoothedBound.lean; not proved. The plain off-line bound is FALSE for chi = 1 (pole at s = 1); the bound is for (zeta'/zeta)(s) + 1/(s-1) at level 1."
+      note: "Stated as a Prop def in SmoothedBound.lean; not proved. The plain off-line bound is FALSE for chi = 1 (pole at s = 1); the bound is for (zeta'/zeta)(s) + 1/(s-1) at level 1. REDUCED Dec 9 (zetaLogDerivOffLineBound_of_zetaXiLogDerivBound in ZetaBound.lean, proved, sorry-free, standard axioms): GRH + zetaXiLogDerivOffLineBound (same-shaped bound for zetaXi'/zetaXi, stated exactly as a Prop def in ZetaBound.lean) implies it, via the transfer identity zetaXi_logDeriv_eq and the gamma bound gammaR_logDeriv_bound. Remaining blocker: zetaXiLogDerivOffLineBound, whose missing analytic input is the sharp interval count zetaIntervalZeroCountBound (also a Prop def in ZetaBound.lean; Jensen from the wide sup bound alone loses (pi/4)|t| because ||zetaXi (2+it)|| is exponentially small)."
     - source: "Zeta contour-shift assembly (chi = 1 gap, part 2) (SmoothedBound.lean)"
       lean: "ExplicitFormulaCore.zetaSmoothedAssemblyGap"
       module: "ExplicitFormulaCore"
       status: "pending"
-      note: "Stated as a Prop def in SmoothedBound.lean; not proved. From the pole-subtracted bound, the smoothed sum is x/2 up to O(sqrt(x)*(log x)^2); the chi != 1 assembly does not apply (s = 1 pole contributes residue x/2)."
+      note: "Stated as a Prop def in SmoothedBound.lean; not proved. From the pole-subtracted bound, the smoothed sum is x/2 up to O(sqrt(x)*(log x)^2); the chi != 1 assembly does not apply (s = 1 pole contributes residue x/2). PARTIALLY proved Dec 9 in ZetaBound.lean: perronIntegrand_residue_one proves (s-1)*perronIntegrand 1 x s -> x/2 as s -> 1 (the pole term), via the regularized zetaReg. The chi != 1 contour-shift route loses a log (exponent 3, not 2), so the assembly needs the residue/zero-sum route: a new rectangle identity with the s = 1 pole term plus pole-subtracted vertical/horizontal estimates."
     - source: "Chi = 1 Spec statement at level 1 from the two zeta gaps (SmoothedBound.lean)"
       lean: "ExplicitFormulaCore.smoothed_explicit_bound_one_of_zeta_gaps"
       module: "ExplicitFormulaCore"
       status: "proved"
       note: "Proved Dec 9, sorry-free, standard axioms. CONDITIONAL on the two zeta gap defs."
+    - source: "Pole-subtracted off-line bound for zeta, reduced to zetaXi (ZetaBound.lean)"
+      lean: "ExplicitFormulaCore.zetaLogDerivOffLineBound_of_zetaXiLogDerivBound"
+      module: "ExplicitFormulaCore"
+      status: "proved"
+      note: "Proved Dec 9, sorry-free, standard axioms. GRH + zetaXiLogDerivOffLineBound implies zetaLogDerivOffLineBound, via zetaXi_logDeriv_eq + gammaR_logDeriv_bound; s = 1 handled separately (finite constant absorbed into C_0)."
+    - source: "Same-shaped off-line bound for zetaXi'/zetaXi (ZetaBound.lean)"
+      lean: "ExplicitFormulaCore.zetaXiLogDerivOffLineBound"
+      module: "ExplicitFormulaCore"
+      status: "pending"
+      note: "Stated as a Prop def in ZetaBound.lean; not proved. The remaining blocker for zetaLogDerivOffLineBound. Its missing analytic input is zetaIntervalZeroCountBound (sharp interval count)."
+    - source: "Sharp interval zero count for zetaXi (ZetaBound.lean)"
+      lean: "ExplicitFormulaCore.zetaIntervalZeroCountBound"
+      module: "ExplicitFormulaCore"
+      status: "pending"
+      note: "Stated as a Prop def in ZetaBound.lean; not proved. Jensen divisor count on closedBall (2 + t*i) 2 <= K*log(|t|+2). Jensen from the wide sup bound (Z2) alone loses (pi/4)|t| because ||zetaXi (2+it)|| is exponentially small; a different disc placement or normalization is needed."
+    - source: "Weak interval zero count for zeta, O(T log T) (ZetaBound.lean)"
+      lean: "ExplicitFormulaCore.zeta_interval_zero_count_weak"
+      module: "ExplicitFormulaCore"
+      status: "proved"
+      note: "Proved Dec 9, sorry-free, standard axioms. Direct from zeroCount_bound_zeta; too weak by a factor T for the off-line bound."
+    - source: "Polynomial Gamma bound on 1 <= Re <= 3 (ZetaBound.lean)"
+      lean: "ExplicitFormulaCore.gamma_norm_le_poly_of_re_le_three"
+      module: "ExplicitFormulaCore"
+      status: "proved"
+      note: "Proved Dec 9, sorry-free, standard axioms."
+    - source: "Completed zeta sup bound on 2 <= Re <= 9/2 (ZetaBound.lean)"
+      lean: "ExplicitFormulaCore.completedRiemannZeta₀_norm_le_wide"
+      module: "ExplicitFormulaCore"
+      status: "proved"
+      note: "Proved Dec 9, sorry-free, standard axioms."
+    - source: "zetaXi sup bound <= 200*(|Im|+2)^4 on -1 <= Re <= 9/2 (ZetaBound.lean)"
+      lean: "ExplicitFormulaCore.zetaXi_norm_le_wide"
+      module: "ExplicitFormulaCore"
+      status: "proved"
+      note: "Proved Dec 9, sorry-free, standard axioms."
+    - source: "Conditional Jensen divisor count for zetaXi (ZetaBound.lean)"
+      lean: "ExplicitFormulaCore.divisor_sum_zetaXi_le_of_sup_bound"
+      module: "ExplicitFormulaCore"
+      status: "proved"
+      note: "Proved Dec 9, sorry-free, standard axioms."
+    - source: "Gamma-factor log-derivative bound at level 1 (ZetaBound.lean)"
+      lean: "ExplicitFormulaCore.gammaR_logDeriv_bound"
+      module: "ExplicitFormulaCore"
+      status: "proved"
+      note: "Proved Dec 9, sorry-free, standard axioms. ||(GammaR'/GammaR) s|| <= C*log(|s.im|+2) on 1/2 <= Re s <= 2."
+    - source: "Transfer identity zetaXi'/zetaXi (ZetaBound.lean)"
+      lean: "ExplicitFormulaCore.zetaXi_logDeriv_eq"
+      module: "ExplicitFormulaCore"
+      status: "proved"
+      note: "Proved Dec 9, sorry-free, standard axioms. zetaXi'/zetaXi = 1/s + 1/(s-1) + (GammaR'/GammaR) + zeta'/zeta."
+    - source: "Perron integrand residue x/2 at s = 1 (ZetaBound.lean)"
+      lean: "ExplicitFormulaCore.perronIntegrand_residue_one"
+      module: "ExplicitFormulaCore"
+      status: "proved"
+      note: "Proved Dec 9, sorry-free, standard axioms. (s-1)*perronIntegrand 1 x s -> x/2 as s -> 1, via the regularized zetaReg (analytic near 1)."
+    - source: "Regularized zeta is differentiable / analytic near 1 (ZetaBound.lean)"
+      lean: "ExplicitFormulaCore.differentiableAt_zetaReg"
+      module: "ExplicitFormulaCore"
+      status: "proved"
+      note: "Proved Dec 9, sorry-free, standard axioms. Sub-lemma for the s = 1 residue; zetaReg_analyticOnNhd_ball_one, continuousAt_deriv_zetaReg_one, gammaR_analyticOnNhd_ball_one, continuousAt_deriv_gammaR_one, zetaReg_eq, deriv_riemannZeta_eq_of_ne_one, deriv_one_div_mul_gammaR proved in the same file, same axioms."
     - source: "Bach Lemma 1 part (3), principal character (Spec.lean, target)"
       lean: "ExplicitFormulaCore.bach_lemma1_part3"
       module: "ExplicitFormulaCore"
