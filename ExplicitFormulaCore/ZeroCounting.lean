@@ -1,5 +1,4 @@
 import ExplicitFormulaCore.Basic
-import ExplicitFormulaCore.Spec
 import ExplicitFormulaCore.CompletedGrowth
 import Mathlib.Analysis.Complex.JensenFormula
 import Mathlib.Analysis.Complex.PhragmenLindelof
@@ -78,14 +77,13 @@ against `research/GAMMA-BOUNDS-AUDIT.md`:
 
 `zeroCount_bound_nonprincipal` is stated for `zeroCountN` (this file's
 own counting function, defined from the proved finiteness lemma) rather
-than `Spec.zeroCount`, because `Spec.zerosUpTo` is built on the
-sorry-marked `zeros_finite_of_isCompact` and any theorem about it would
-inherit `sorryAx` through the definition. Once `LZeros_finite_of_isCompact`
-is swapped into `Spec` (mechanical: same statement), `zeroCountN` and
-`Spec.zeroCount` coincide by proof irrelevance and
-`zeroCount_bound_nonprincipal` becomes `Spec.zeroCount_bound` for χ ≠ 1
-primitive. The imprimitive case and the ζ case (χ = 1) are TODOs, see the
-comments at the end of the file.
+than `Spec.zeroCount`. The swap into `Spec` is DONE (Dec 9, 2026):
+`Spec.zeros_finite_of_isCompact` is proved, `zeroCountN` and
+`Spec.zeroCount` coincide by `Finset.ext` (see `Spec.zeroCount_bound`),
+and `zeroCount_bound_nonprincipal` is `Spec.zeroCount_bound` for χ ≠ 1
+primitive. The imprimitive case and the ζ case (χ = 1) are done in
+`ExplicitFormulaCore/ZetaZeroCounting.lean`; see the comments at the end
+of this file.
 
 ## Hypotheses
 
@@ -1220,35 +1218,28 @@ theorem zeroCount_bound_nonprincipal (χ : DirichletCharacter ℂ N) (hχ : χ �
 end ExplicitFormulaCore
 
 /-!
-## TODOs not attempted in this file
+## TODOs not attempted in this file — DONE Dec 9, 2026 (see below)
 
-* **Imprimitive χ.** `Spec.zeroCount_bound` has no primitivity hypothesis.
-  The reduction: if `χ` is induced by the primitive character `χ₀` of
-  conductor `q | N`, then `L(s, χ) = L(s, χ₀) · ∏_{p | N, p ∤ q}
-  (1 - χ₀(p) p^{-s})` in the strip, and each Euler factor is nonzero for
-  `Re s > 0` (since `|χ₀(p) p^{-s}| = p^{-Re s} < 1`), so `L(s, χ)` and
-  `L(s, χ₀)` have the same zeros in the strip. The Euler-factor identity
-  for `LFunction` is the missing lemma; the zero-count bound for `χ`
-  then follows from the primitive case with `N` replaced by `q ≤ N`
-  (so `log (qT) ≤ log (NT)`).
-* **The ζ case (χ = 1, `N = 1`).** The completed function is
-  `completedRiemannZeta`, which is entire; the same Jensen argument
-  applies with centre `2` and `f(2) ≠ 0`, and the circle bound is the
-  `N = 1` case of the same strip bound. It does NOT fall out for free
-  from the lemmas above because they all assume `χ ≠ 1` (used for
-  `differentiable_completedLFunction` and for `LFunction`'s analyticity
-  on `univ`). What is needed: the `N = 1` analogues —
-  differentiability of `completedRiemannZeta`, nonvanishing of
-  `riemannZeta` at `2`, and the strip bound for `ζ` — each a short
-  variant of the corresponding lemma above, plus a separate finiteness
-  lemma for ζ-zeros (Mathlib already has
-  `IsCompact.inter_riemannZetaZeros_finite` in `ZetaZeros.lean`).
-* **The `Spec` swap.** Replace the sorry in `Spec.zeros_finite_of_isCompact`
-  by the proof of `LZeros_finite_of_isCompact` in this file (same
-  statement), delete `zerosUpToN`/`zeroCountN` in favour of
-  `Spec.zerosUpTo`/`Spec.zeroCount`, and replace the sorry in
-  `Spec.zeroCount_bound` by `zeroCount_bound_nonprincipal` (plus the
-  imprimitive reduction). Do NOT add this file to
-  `ExplicitFormulaCore.lean` (the proved-files root) until that swap
-  is done and the file elaborates green.
+* **Imprimitive χ — DONE.** `LZeros_eq_primitiveCharacter` in
+  `ExplicitFormulaCore/ZetaZeroCounting.lean`: `L(s, χ) = L(s, χ₀) ·
+  ∏_{p | N} (1 - χ₀(p) p^{-s})` (`LFunction_changeLevel`), each Euler
+  factor nonzero in the strip (`eulerFactor_ne_zero_of_mem_strip`),
+  so `L(s, χ)` and `L(s, χ₀)` have the same zeros in the strip; the
+  bound follows from the primitive case with `q ≤ N`.
+* **The ζ case (χ = 1) — DONE.** `ExplicitFormulaCore/ZetaZeroCounting.lean`:
+  Jensen on the entire `zetaXi s = s * (s - 1) * completedRiemannZeta₀ s + 1`
+  (`zetaXi 2 = π/3 ≠ 0`; strip bound via Phragmén–Lindelöf on
+  `completedRiemannZeta₀`, FE reflection, and the `Re > 2` bound), plus
+  finiteness via `IsCompact.inter_riemannZetaZeros_finite`. The
+  completed function used is `completedRiemannZeta₀` (entire), not
+  `completedRiemannZeta` (poles at 0 and 1) — see that file's header.
+* **The `Spec` swap — DONE.** `Spec.zeros_finite_of_isCompact` is proved
+  (cases on `χ = 1`); `Spec.zeroCount_bound` is proved for all `χ`
+  (ζ case via `zeroCount_bound_zeta`, `χ ≠ 1` via
+  `zeroCount_bound_nonprincipal` on the primitive character, bridged by
+  `zerosUpTo_mem` + the `LZeros` equalities). `zerosUpToN`/`zeroCountN`
+  are kept as the internal counting functions of this file; the bridge
+  to `Spec.zerosUpTo`/`Spec.zeroCount` is by `Finset.ext` in `Spec.lean`.
+  `Spec.lean` now imports this file (the import cycle was broken by
+  moving `LZeros` verbatim into `Basic.lean`).
 -/

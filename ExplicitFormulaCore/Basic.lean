@@ -41,6 +41,13 @@ namespace ExplicitFormulaCore
 
 variable {N : ℕ} [NeZero N]
 
+/-- The nontrivial zeros of `L(s, χ)`: zeros in the critical strip.
+(Moved verbatim from `Spec.lean`, Dec 9, 2026, to break the import cycle:
+`ZeroCounting.lean` needs `LZeros` but `Spec.lean` needs `ZeroCounting`.
+Same name, same namespace, same statement text.) -/
+def LZeros (χ : DirichletCharacter ℂ N) : Set ℂ :=
+  {ρ | DirichletCharacter.LFunction χ ρ = 0 ∧ 0 < ρ.re ∧ ρ.re < 1}
+
 omit [NeZero N] in
 /-- `ψ(x, χ) = 0` for `x < 1`: the sum is empty. -/
 theorem chebPsi_eq_zero_of_lt_one (χ : DirichletCharacter ℂ N) {x : ℝ} (hx : x < 1) :

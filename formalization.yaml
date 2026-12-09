@@ -9,8 +9,9 @@ project:
     for Erdos 770, 985, 695, 820 and Goldbach short intervals. LIBRARY, not a
     single-theorem Palomar submission: downstream lanes import the proved
     files. GRH enters only as explicit hypotheses; Perron at Re s = 2 and zero
-    counting are unconditional. sorry_count 7, all in Spec.lean by design (the
-    work list); the proved files Basic/Chebyshev/Continuity/Perron are sorry-free.
+    counting are unconditional. sorry_count 5, all in Spec.lean by design (the
+    work list); the proved files Basic/Chebyshev/Continuity/Perron/
+    CompletedGrowth/ZeroCounting/ZetaZeroCounting are sorry-free.
   authors:
     - "Sven Hardy Benson"
   license: "Apache-2.0"
@@ -41,7 +42,8 @@ sources:
 # where Lake materialization works.
 #
 # sorry_count counts tactic `sorry` lines (grep -E '^\s*sorry\s*$'):
-# 0 in Basic/Chebyshev/Continuity/Perron (proved files), 7 in Spec.lean by design.
+# 0 in Basic/Chebyshev/Continuity/Perron/CompletedGrowth/ZeroCounting/
+# ZetaZeroCounting (proved files), 5 in Spec.lean by design.
 # When a Spec theorem is proved, move it to a proved file and update this
 # count AND the workflow gate together.
 status:
@@ -52,11 +54,14 @@ status:
     smoothed form), continuity of the smoothed sum, and the smoothed Perron
     formula (Perron.lean, Dec 9: P1' Mellin identity at Re s < -1, P3'
     vertical integrability at sigma = -2, P2' Mellin convergence at
-    sigma = -2, assembly by Mellin inversion). Pending (sorry-marked
-    in Spec.lean, the work list, not a dependency): zero
-    counting N(T, chi) << T log (qT), the zero-sum bound, the truncated and
+    sigma = -2, assembly by Mellin inversion), and zero counting
+    N(T, chi) << T log (qT) for all characters (Spec.lean, Dec 9:
+    primitive non-principal case via Jensen + circle bound, zeta case
+    in ZetaZeroCounting.lean, imprimitive reduction, bridge to
+    Spec.zeroCount). Pending (sorry-marked in Spec.lean, the work
+    list, not a dependency): the zero-sum bound, the truncated and
     smoothed explicit formulas, and Bach Lemma 1 parts (3) and (4).
-  sorry_count: 7
+  sorry_count: 5
   sorry_in_definitions: 0
   axioms: ["propext", "Classical.choice", "Quot.sound"]
 
@@ -171,8 +176,8 @@ alignment:
     - source: "Finiteness of L-zeros in a compact set (Spec.lean, target)"
       lean: "ExplicitFormulaCore.zeros_finite_of_isCompact"
       module: "ExplicitFormulaCore"
-      status: "pending"
-      note: "Sorry-marked target in Spec.lean; not proved, not certified."
+      status: "proved"
+      note: "Proved Dec 9, sorry-free (cases: chi != 1 via ZeroCounting.lean, chi = 1 via ZetaZeroCounting.lean)."
     - source: "Smoothed Perron formula (P) (Perron.lean; was Spec.lean target)"
       lean: "ExplicitFormulaCore.smoothedPerron"
       module: "ExplicitFormulaCore"
@@ -231,8 +236,23 @@ alignment:
     - source: "Zero counting N(T, chi) << T log (qT) (N) (Spec.lean, target)"
       lean: "ExplicitFormulaCore.zeroCount_bound"
       module: "ExplicitFormulaCore"
-      status: "pending"
-      note: "Sorry-marked target in Spec.lean; not proved, not certified."
+      status: "proved"
+      note: "Proved Dec 9, sorry-free (all characters: chi = 1 via zeroCount_bound_zeta, chi != 1 via primitive reduction + zeroCount_bound_nonprincipal)."
+    - source: "Zero counting for zeta, N(T, zeta) << T log T (ZetaZeroCounting.lean)"
+      lean: "ExplicitFormulaCore.zeroCount_bound_zeta"
+      module: "ExplicitFormulaCore"
+      status: "proved"
+      note: "Proved Dec 9, sorry-free (Jensen on the entire zetaXi function)."
+    - source: "Finiteness of zeta-zeros in a compact set (ZetaZeroCounting.lean)"
+      lean: "ExplicitFormulaCore.LZeros_finite_of_isCompact_one"
+      module: "ExplicitFormulaCore"
+      status: "proved"
+      note: "Proved Dec 9, sorry-free (via Mathlib's riemannZeta zero finiteness)."
+    - source: "Zeros of L(s, chi) in the strip agree with those of its primitive character (ZetaZeroCounting.lean)"
+      lean: "ExplicitFormulaCore.LZeros_eq_primitiveCharacter"
+      module: "ExplicitFormulaCore"
+      status: "proved"
+      note: "Proved Dec 9, sorry-free (Euler factors nonvanishing in the strip)."
     - source: "Zero-sum estimate, Bach (4) (Z) (Spec.lean, target)"
       lean: "ExplicitFormulaCore.zeroSum_tsum_bound"
       module: "ExplicitFormulaCore"

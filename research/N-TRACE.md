@@ -725,3 +725,218 @@ needed for the zero-counting theorem.
 * Files changed by this burner (uncommitted, as instructed):
   `ExplicitFormulaCore/ZeroCounting.lean` only (1254 lines).
   `Spec.lean`, `CompletedGrowth.lean`, `Basic.lean` untouched.
+
+---
+
+# (N)-completion — all characters (Dec 9, 2026) — 3CORE-2 (N)-completion burner
+
+Target: `Spec.zeroCount_bound` and `Spec.zeros_finite_of_isCompact` for
+ALL characters (no primitivity, no `χ ≠ 1` hypothesis), replacing the
+last two (N)-related sorries in `Spec.lean`. Status after this burner:
+**DONE — `lake env lean ExplicitFormulaCore/Spec.lean` exit 0,
+`#print axioms` standard only on both theorems, 5 sorries left in
+`Spec.lean` (the (Z)/(E)/(Bach) targets, not (N)).** Nothing committed
+or pushed; work left uncommitted for the coordinator.
+
+## 0. Deliverables
+
+* `ExplicitFormulaCore/ZetaZeroCounting.lean` (NEW, 907 lines, 0 sorry
+  terms — the only two `sorry` mentions are doc text) — the ζ case and
+  the imprimitive reduction, plus the Jensen assembly for ζ.
+* `ExplicitFormulaCore/Spec.lean` — both (N) sorries replaced by proofs
+  (cases on `χ = 1` vs `χ ≠ 1`); new `zerosUpTo_mem` lemma; imports
+  `ZeroCounting` + `ZetaZeroCounting`; header updated.
+* `ExplicitFormulaCore/Basic.lean` — `LZeros` moved here verbatim
+  (same name/namespace/statement) to break the import cycle.
+* `ExplicitFormulaCore/ZeroCounting.lean` — `import ExplicitFormulaCore.Spec`
+  removed (1 line); header + end-of-file TODO comments updated to
+  record the done status. No proof changed in this file.
+* This trace (§4).
+
+## 1. Step 1 — import cycle (refactor)
+
+* Moved `LZeros` verbatim from `Spec.lean` into `Basic.lean` (inside
+  `namespace ExplicitFormulaCore`, after the `variable` line).
+  `zerosUpTo`/`zeroCount` stay in `Spec.lean` (they only *use*
+  `LZeros`, which now comes via `Basic`); nothing else needed to move
+  (grep: only `ZeroCounting.lean` imported `Spec`, and only for `LZeros`).
+* Removed `import ExplicitFormulaCore.Spec` from `ZeroCounting.lean`.
+* First check (`lake env lean ZeroCounting.lean`) FAILED with
+  `LZeros` unknown identifier at every use site: the `Basic.lean`
+  olean was stale (the edit had not been built). Fix: `lake build
+  ExplicitFormulaCore.Basic ExplicitFormulaCore.ZeroCounting` → exit 0
+  (3725 jobs; only the two pre-existing unused-section-variable
+  linter warnings). Lesson: after editing a dependency, build it
+  before `lake env lean`-checking a dependent — `lake env lean` does
+  not compile dependencies on the fly.
+
+## 2. Mathlib names verified firsthand (local checkout, before writing)
+
+* `DirichletCharacter.LFunction_modOne_eq` (`LFunction χ = riemannZeta`
+  for level 1, `@[simp]`), `completedLFunction_modOne_eq`,
+  `LFunctionTrivChar_eq_mul_riemannZeta` (`s ≠ 1`),
+  `LFunction_changeLevel` (level-change Euler-factor identity,
+  `DirichletContinuation.lean`), `differentiableAt_LFunction` /
+  `differentiableAt_completedLFunction` (punctured differentiability).
+* `DirichletCharacter.primitiveCharacter` / `changeLevel_primitiveCharacter` /
+  `primitiveCharacter_isPrimitive` / `primitiveCharacter_one` /
+  `conductor_dvd_level` / `conductor_ne_zero` / `conductor_one` /
+  `changeLevel_one` (`DirichletCharacter/Basic.lean`).
+* `completedRiemannZeta₀` / `completedRiemannZeta` defs,
+  `completedRiemannZeta_eq` (`Λ = Λ₀ - 1/s - 1/(1-s)`),
+  `differentiable_completedZeta₀`, `completedRiemannZeta₀_one_sub`,
+  `riemannZeta_def_of_ne_zero`, `riemannZeta_two_mul_nat`,
+  `riemannZeta_two` (**root namespace** — the file's
+  `namespace HurwitzZeta` ends at line 196, the theorem is at line
+  226; needs `import Mathlib.NumberTheory.LSeries.HurwitzZetaValues`),
+  `Complex.Gammaℝ_def`, `Complex.cpow_neg_one`, `Complex.Gamma_one`
+  (`RiemannZeta.lean`, `HurwitzZetaValues.lean`, `Gamma/Deligne.lean`).
+* `riemannZetaZeros`, `IsCompact.inter_riemannZetaZeros_finite`
+  (`ZetaZeros.lean`).
+* `Real.rpow_lt_one_of_one_lt_of_neg`, `one_div_le_one_div_of_le`
+  (used for the `|1/s|`, `|1/(1-s)|` bounds).
+
+## 3. Design decisions (why this shape)
+
+* **ζ via `completedRiemannZeta₀`, not `completedRiemannZeta`.**
+  `completedRiemannZeta` has poles at 0 and 1, both inside the
+  Phragmén–Lindelöf strip, so PL cannot be applied to it directly.
+  `completedRiemannZeta₀` is entire (`differentiable_completedZeta₀`),
+  has the FE `completedRiemannZeta₀_one_sub`, and is bounded by a
+  constant on the strip (CompletedGrowth's
+  `completedHurwitzZetaEven₀_norm_le_of_mem_strip` at `a = 0`).
+  The Jensen function is `zetaXi s = s * (s - 1) * completedRiemannZeta₀ s + 1`,
+  which equals `s * (s - 1) * completedRiemannZeta s` (the `+1`
+  cancels the pole terms exactly), so its zeros in the strip are
+  exactly the ζ-zeros there, and `zetaXi 2 = π/3` (from `ζ(2) = π²/6`
+  and `Gammaℝ 2 = 1/π`).
+* **Imprimitive via `LFunction_changeLevel`, not a custom Euler product.**
+  Mathlib has the identity; the only new input is the factorwise
+  nonvanishing `eulerFactor_ne_zero_of_mem_strip`
+  (`|χ₀(p) p^{-s}| = p^{-Re s} < 1` in the strip).
+* **Bridge via `Finset.ext`, not `toFinset` congruence.** The Spec and
+  N-file counting functions are `toFinset`s of the *same set* under
+  different finiteness proofs; equality is proved by `Finset.ext` +
+  the membership lemmas (`zerosUpTo_mem`, `zerosUpToN_mem`,
+  `zetaZerosUpTo_mem`), never by reasoning about `toFinset` itself.
+* **`NeZero χ.conductor` is an instance binder.** `LZeros`/`LFunction`
+  at level `χ.conductor` need a `NeZero` instance; lemmas about
+  `χ.primitiveCharacter` take `[NeZero χ.conductor]` as a binder and
+  callers supply it with
+  `have : NeZero χ.conductor := ⟨conductor_ne_zero χ⟩`.
+* **K = 30 again** for `zetaXi_circle_bound` (same numerology as
+  `circle_bound`: the `(T+4)·log(3(T+4))` gamma-shift term needs it;
+  the strip case needs only `211·T²`). The bound is stated with
+  `log T` (the `N = 1` case); `Spec` upgrades to `log (N·T)` via
+  `log T ≤ log (N·T)`.
+
+## 4. Scratch validation (all in `/tmp`, deleted-or-ephemeral, not deliverables)
+
+* `zeta-scratch1.lean` — 6 errors. Fixes, all applied:
+  - `Gammaℝ 2`: `norm_num` leaves `↑π ^ (-1) = (↑π)⁻¹` unsolved;
+    fix is `rw [e, Complex.cpow_neg_one]` with `e : -(2:ℂ)/2 = -1`.
+  - `riemannZeta_two` unknown: missing import (needs
+    `HurwitzZetaValues`, not transitively imported).
+  - `linarith` over ℂ fails (ℂ is not ordered): use
+    `linear_combination -h` for the `completedRiemannZeta₀ 2` value.
+  - `Complex.cpow_ne_zero_of_ne_zero` does not exist: prove
+    `0 < ‖p ^ (-ρ)‖` via `norm_cpow_eq_rpow_re_of_pos` + `rpow_pos`.
+  - `NeZero χ.conductor` must be an instance binder in the *statement*
+    (the statement itself mentions `LZeros χ.primitiveCharacter`).
+  - `rw [h] at hρ.2.2` is a parse error (location must be a single
+    hypothesis): destructure with `obtain` first.
+* `zeta-scratch2.lean` — 3 errors left, all in the `ζ(2)` value
+  computation: `HurwitzZeta.riemannZeta_two` is the wrong qualification
+  (root namespace, see §2); the `rw [← h]` for `completed₀ 2` must be
+  `linear_combination -h`. Probes 4 (Euler factor) and 5 (`LZeros`
+  equality with the primitive character) passed.
+* `zeta-scratch3.lean` — 5 errors. Fixes:
+  - `rw [eq_div_iff hγ] at h` must run *before* `rw [hγv] at h`
+    (after the value rewrite, `Gammaℝ 2` no longer occurs in `h`).
+  - `div_le_div_of_nonneg_left` gives `1/‖1-s‖ ≤ 1/1`, not `≤ 1`:
+    use `one_div_le_one_div_of_le` + `simpa`.
+  - `add_le_add_right` has the swapped argument order in this rev
+    (same trap as in the circle-bound burner): use `linarith` with the
+    `norm_add_le` facts.
+  - `fun_prop` cannot prove `Differentiable ℂ zetaXi` (no fun_prop
+    entry for `completedRiemannZeta₀`): explicit term with
+    `differentiable_id.mul/sub`, `differentiable_completedZeta₀`.
+  - Probe 7b (`zetaXi` zeros ↔ ζ zeros in the strip) passed.
+* `zeta-scratch4.lean` — 2 errors, both "`ring` after `field_simp`:
+  no goals" (field_simp already closes the `ζ(2)` computation):
+  drop the trailing `ring`. Everything else passed, including the
+  Phragmén–Lindelöf strip bound for `completedRiemannZeta₀` (probe 8).
+
+## 5. `ZetaZeroCounting.lean` — chunk-by-chunk checks
+
+* Chunk 1 (Euler factor, `LZeros_eq_primitiveCharacter`, ζ finiteness,
+  `zetaXi` + value + differentiability + zero-iff): first check failed
+  at `LZeros_finite_of_isCompact_one` — `rw [conductor_one] at h`
+  fails with "motive is not type correct": the `NeZero (conductor 1)`
+  instance in `h`'s type depends on the rewritten term. Fix:
+  never rewrite the conductor index; prove the value-level
+  `LFunction_one_eq_zero_iff_of_mem_strip` from
+  `LFunctionTrivChar_eq_mul_riemannZeta` + factor nonvanishing, then
+  `LZeros_one_eq` by `ext` + constructor. Re-check exit 0 (8 s).
+* Chunk 2 (`completedRiemannZeta₀` boundary/strip/`Re > 2` bounds):
+  exit 0 first try (13 s).
+* Chunk 3 (`zetaXi_circle_bound`, K = 30): 1 error — inner
+  `mul_le_mul`'s `0 ≤ Real.pi ^ 2` side goal is not provable by
+  `norm_num` (π is opaque); fix is `by positivity`. Re-check exit 0
+  (36 s).
+* Chunk 4 (ζ Jensen assembly: `zetaZerosUpTo`/`zetaZeroCount`,
+  divisor lemmas, `zetaZeroCount_le_of_circleBound`,
+  `zetaZeroCount_bound_of_circleBound`, `zeroCount_bound_zeta`):
+  exit 0 first try (26 s).
+
+## 6. `Spec.lean` assembly and final checks
+
+* `lake build ExplicitFormulaCore.ZetaZeroCounting ExplicitFormulaCore.ZeroCounting`
+  → exit 0 (3728 jobs).
+* `lake env lean ExplicitFormulaCore/Spec.lean` → **exit 0** (24 s).
+  Only warnings: the 5 remaining `declaration uses 'sorry'` warnings
+  for the (Z)/(E)/(Bach) targets, plus one `haveI` linter warning at
+  the `NeZero χ.conductor` line. Fixed by using `have` (the instance
+  is still found by typeclass search); `lake build ExplicitFormulaCore.Spec`
+  → exit 0, re-check → exit 0, no `haveI` warning.
+* `#print axioms` (via `/tmp/axioms-n.lean`, after the Spec build,
+  exit 0), verbatim:
+  ```
+  'ExplicitFormulaCore.zeros_finite_of_isCompact' depends on axioms: [propext, Classical.choice, Quot.sound]
+  'ExplicitFormulaCore.zeroCount_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+  'ExplicitFormulaCore.zeroCount_bound_zeta' depends on axioms: [propext, Classical.choice, Quot.sound]
+  'ExplicitFormulaCore.zetaXi_circle_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+  'ExplicitFormulaCore.LZeros_eq_primitiveCharacter' depends on axioms: [propext, Classical.choice, Quot.sound]
+  'ExplicitFormulaCore.LZeros_finite_of_isCompact_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+  'ExplicitFormulaCore.zeroCount_bound_nonprincipal' depends on axioms: [propext, Classical.choice, Quot.sound]
+  ```
+  No `sorryAx` anywhere.
+* `lake build` (full root) → exit 0 — the `Basic.lean` change
+  (added `LZeros`) did not break `Chebyshev`/`Continuity`/`Perron`.
+* Spec sorry count: **5 sorry terms remain**, at lines 171, 184, 195,
+  203, 214 (`zeroSum_tsum_bound`, `explicitFormula_truncated`,
+  `smoothed_explicit_bound`, `bach_lemma1_part3`,
+  `bach_lemma1_part4`). (`grep -c sorry` on `Spec.lean` is 9 because
+  it also counts the word in the header/doc comments.) No `admit`
+  anywhere in `Basic`/`Spec`/`ZeroCounting`/`ZetaZeroCounting`;
+  `ZetaZeroCounting.lean` has no sorry terms (its 2 `sorry` grep hits
+  are doc text: "Nothing here is a `sorry`" and "`sorryAx`-free").
+* `git status`: modified `Basic.lean` (+7), `Spec.lean` (+83/−13),
+  `ZeroCounting.lean` (−1 import + comment updates); new file
+  `ExplicitFormulaCore/ZetaZeroCounting.lean` (907 lines). All
+  uncommitted, as instructed. `ExplicitFormulaCore.lean` (root) NOT
+  modified — adding `ZetaZeroCounting` (and `Spec`) to the root is the
+  coordinator's wiring decision.
+
+## 7. What remains (not this burner)
+
+* The 5 remaining `Spec` sorries: (Z) `zeroSum_tsum_bound`,
+  (E) `explicitFormula_truncated` + `smoothed_explicit_bound`,
+  (Bach) `bach_lemma1_part3` + `bach_lemma1_part4` — all now have (N)
+  available as an input.
+* Root wiring: whether `ZetaZeroCounting` (and `Spec`) join
+  `ExplicitFormulaCore.lean`'s import list.
+* The `zetaXi` machinery is ζ-specific; a future sharpening (e.g. a
+  uniform `K = 3` via Stirling, or a shared Jensen-assembly
+  abstraction over `completedLFunction`/`zetaXi`) is not needed for
+  the core.

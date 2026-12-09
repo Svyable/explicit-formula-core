@@ -26,25 +26,26 @@ lines is nothing; we have done millions.
   for the Jensen circle bound; stronger than the polynomial form
   asked for), `ZeroCounting.lean` (Dec 9: zero counting (N) proved
   for primitive non-principal characters — `zeroCount_bound_nonprincipal`,
-  via Jensen + the `circle_bound` (K = 30) + the strip bound; 0 sorries).
+  via Jensen + the `circle_bound` (K = 30) + the strip bound; 0 sorries),
+  `ZetaZeroCounting.lean` (Dec 9: the ζ case — `zeroCount_bound_zeta`
+  via Jensen on the entire `zetaXi` function — plus the imprimitive
+  reduction and the χ = 1 finiteness case; 0 sorries). **(N) is now
+  complete for ALL characters**: `Spec.zeroCount_bound` and
+  `Spec.zeros_finite_of_isCompact` are proved, standard axioms only.
 - **Spec, sorry-marked:** `ExplicitFormulaCore/Spec.lean` — the target
   theorems (zero counting, truncated + smoothed
   explicit formula, Bach Lemma 1 parts (3)(4)), each with its exact
   hypotheses. 7 `sorry`s, all in `Spec` by design. When a theorem is
   proved it moves to a proved file and the `sorry` disappears.
-- **Next, in order:** (N) zero counting is DONE for primitive
-  non-principal characters (`ZeroCounting.lean`); completing
-  `Spec.zeroCount_bound` for ALL characters still needs the
-  principal/ζ case, the imprimitive reduction, and the
-  `zeroCountN = zeroCount` bridge — plus the χ = 1 case of
-  `Spec.zeros_finite_of_isCompact` (needs a `LZeros`-definition
-  refactor first: `ZeroCounting.lean` imports `Spec`, so `Spec`
-  cannot import it back). Then (Z) the zero-sum bound, then (E) the
-  explicit formula, then Bach / LLS / Fan–Pollack inputs. (P1′),
-  (P2′), (P3′) and the smoothed Perron assembly are DONE and proved
-  in `Perron.lean` — the `Re s > 1` / `s(s+1)` / `σ = 2` forms in the
-  old decomposition doc are false for Mathlib's `mellin`; the
-  corrected forms live at `σ = -2`, see `research/PERRON-ASSEMBLY-NOTES.md`.
+- **Next, in order:** (N) zero counting is DONE in full for all
+  characters (`Spec.zeroCount_bound`, `Spec.zeros_finite_of_isCompact`;
+  `LZeros` now lives in `Basic.lean`, breaking the old import cycle).
+  Next is (Z) the zero-sum bound, then (E) the explicit formula, then
+  Bach / LLS / Fan–Pollack inputs. (P1′), (P2′), (P3′) and the
+  smoothed Perron assembly are DONE and proved in `Perron.lean` — the
+  `Re s > 1` / `s(s+1)` / `σ = 2` forms in the old decomposition doc
+  are false for Mathlib's `mellin`; the corrected forms live at
+  `σ = -2`, see `research/PERRON-ASSEMBLY-NOTES.md`.
   See `research/` for the decompositions.
 - **No Palomar submission, no formal-conjectures PRs from this repo.**
   It is a library: downstream lanes import the proved files.
