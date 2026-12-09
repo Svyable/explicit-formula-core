@@ -82,13 +82,14 @@ lines is nothing; we have done millions.
   the ²-gap for χ ≠ 1 — the multiplicity-weighted zero sum is DONE
   Dec 9 in `Multiplicity.lean`, and the original residue gap is
   FALSE as stated for even χ, see below),
-  then the zeta gaps (χ = 1 — Dec 9 in `ZetaBound.lean`: the
-  pole-subtracted off-line bound is REDUCED to the zetaXi bound
-  (reduction proved); Dec 9 in `ZetaInterval.lean`: the sharp
-  interval count `zetaIntervalZeroCountBound` is PROVED, so zeta
-  gap part 1 needs only the differentiated Poisson–Jensen assembly
-  for zetaXi; and the s = 1 pole term (residue x/2) is proved as
-  `perronIntegrand_residue_one`),
+  then the zeta gaps (χ = 1 — Dec 9: the pole-subtracted off-line
+  bound is REDUCED to the zetaXi bound in `ZetaBound.lean`
+  (reduction proved); the sharp interval count
+  `zetaIntervalZeroCountBound` is PROVED in `ZetaInterval.lean`;
+  and the differentiated Poisson–Jensen assembly is PROVED in
+  `ZetaAssembly.lean` — **zeta gap part 1 CLOSED Dec 9**; the s = 1
+  pole term (residue x/2) is proved as
+  `perronIntegrand_residue_one`, first step of part 2),
   then Bach (3)/(4).),
   with an exponent-3
   conditional assembly already proved — and the unconditional

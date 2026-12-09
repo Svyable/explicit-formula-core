@@ -114,14 +114,18 @@ status:
     zetaLogDerivOffLineBound follows from GRH + the new def
     zetaXiLogDerivOffLineBound (reduction proved), whose analytic
     input, the sharp interval count zetaIntervalZeroCountBound, is
-    PROVED Dec 9 in ZetaInterval.lean — so zeta gap part 1 now
-    needs only the differentiated Poisson-Jensen assembly for
-    zetaXi; and perronIntegrand_residue_one proves the s = 1 pole
-    term (residue x/2), the first step of the zeta assembly, which
-    otherwise needs a rectangle identity + the residue/zero-sum
-    route (the chi != 1 contour-shift route loses a log). Next:
-    the corrected residue identity, then the zetaXi Poisson-Jensen
-    assembly. NOTE (Dec 9): SmoothedBound.lean imports Spec.lean
+    PROVED Dec 9 in ZetaInterval.lean, and the differentiated
+    Poisson-Jensen assembly is PROVED Dec 9 in ZetaAssembly.lean
+    (zetaXiLogDerivOffLineBound_of_GRH + zetaLogDerivOffLineBound_of_GRH,
+    GRH, mirrored for the pole-removed g since the direct mirror
+    for zetaXi is mathematically blocked) — **zeta gap part 1
+    CLOSED Dec 9**; and perronIntegrand_residue_one proves the s = 1
+    pole term (residue x/2), the first step of the zeta assembly
+    (part 2), which otherwise needs a rectangle identity + the
+    residue/zero-sum route (the chi != 1 contour-shift route loses
+    a log). Next: the corrected residue identity, then the zeta
+    assembly rectangle identity. NOTE (Dec 9): SmoothedBound.lean
+    imports Spec.lean
     (the one exception to lanes-never-import-Spec) since its purpose
     is Spec wiring; if Spec later imports SmoothedBound to discharge
     its sorry that is a cycle — the wiring must instead move
@@ -567,8 +571,8 @@ alignment:
     - source: "Pole-subtracted off-line bound for zeta (chi = 1 gap, part 1) (SmoothedBound.lean)"
       lean: "ExplicitFormulaCore.zetaLogDerivOffLineBound"
       module: "ExplicitFormulaCore"
-      status: "pending"
-      note: "Stated as a Prop def in SmoothedBound.lean; not proved. The plain off-line bound is FALSE for chi = 1 (pole at s = 1); the bound is for (zeta'/zeta)(s) + 1/(s-1) at level 1. REDUCED Dec 9 (zetaLogDerivOffLineBound_of_zetaXiLogDerivBound in ZetaBound.lean, proved, sorry-free, standard axioms): GRH + zetaXiLogDerivOffLineBound (same-shaped bound for zetaXi'/zetaXi, stated exactly as a Prop def in ZetaBound.lean) implies it, via the transfer identity zetaXi_logDeriv_eq and the gamma bound gammaR_logDeriv_bound. Remaining step: the differentiated Poisson-Jensen assembly for zetaXi from the wide sup bound (Z2) + the sharp interval count (zetaIntervalZeroCountBound, PROVED Dec 9) discharging zetaXiLogDerivOffLineBound."
+      status: "proved"
+      note: "Stated as a Prop def in SmoothedBound.lean; not proved. The plain off-line bound is FALSE for chi = 1 (pole at s = 1); the bound is for (zeta'/zeta)(s) + 1/(s-1) at level 1. REDUCED Dec 9 (zetaLogDerivOffLineBound_of_zetaXiLogDerivBound in ZetaBound.lean, proved, sorry-free, standard axioms): GRH + zetaXiLogDerivOffLineBound (same-shaped bound for zetaXi'/zetaXi, stated exactly as a Prop def in ZetaBound.lean) implies it, via the transfer identity zetaXi_logDeriv_eq and the gamma bound gammaR_logDeriv_bound. PROVED Dec 9 (zetaLogDerivOffLineBound_of_GRH in ZetaAssembly.lean, GRH, sorry-free, standard axioms): the differentiated Poisson-Jensen assembly for zetaXi, mirrored for the pole-removed g = (s-1)*zeta (the direct mirror for zetaXi is mathematically blocked: log||zetaXi|| ~ -(pi/4)|t| on the small circle) + transfer via (g'/g) = (zeta'/zeta) + 1/(s-1). Zeta gap part 1 CLOSED."
     - source: "Zeta contour-shift assembly (chi = 1 gap, part 2) (SmoothedBound.lean)"
       lean: "ExplicitFormulaCore.zetaSmoothedAssemblyGap"
       module: "ExplicitFormulaCore"
@@ -579,6 +583,21 @@ alignment:
       module: "ExplicitFormulaCore"
       status: "proved"
       note: "Proved Dec 9, sorry-free, standard axioms. CONDITIONAL on the two zeta gap defs."
+    - source: "Off-line bound for zetaXi'/zetaXi under GRH (ZetaAssembly.lean)"
+      lean: "ExplicitFormulaCore.zetaXiLogDerivOffLineBound_of_GRH"
+      module: "ExplicitFormulaCore"
+      status: "proved"
+      note: "Proved Dec 9, sorry-free, standard axioms. GRH -> zetaXiLogDerivOffLineBound. The differentiated Poisson-Jensen assembly mirrored for g = zetaPoleRemoved (sup bounds for g on big/small circles, Csup = 14; zero location under GRH; Jensen circle average + big-circle integral; Poisson lower bound with zero sum vanishing — every divisor point is 1/2+it, Blaschke factor exactly 1; divisor monotonicity + small-disc/3/2 counts; big-disc zero sum; small-disc log-deriv bound; big-disc identity; blocker; final g bound with log->log^2 upgrade dividing by log 2) + transfer via zetaPoleRemoved_logDeriv_eq and zetaXi_logDeriv_eq. Route decision (trace E-TRACE-ZASM.md §1): the direct mirror for zetaXi is mathematically blocked (log||zetaXi|| ~ -(pi/4)|t| on the small circle, so the Poisson lower bound and circle-integral bound are Theta(|t|), not O(log))."
+    - source: "Pole-subtracted off-line bound for zeta under GRH (ZetaAssembly.lean)"
+      lean: "ExplicitFormulaCore.zetaLogDerivOffLineBound_of_GRH"
+      module: "ExplicitFormulaCore"
+      status: "proved"
+      note: "Proved Dec 9, sorry-free, standard axioms. GRH -> zetaLogDerivOffLineBound, via the proved reduction + zetaXiLogDerivOffLineBound_of_GRH. Zeta gap part 1 CLOSED."
+    - source: "Off-line log-derivative bound for the pole-removed zeta function (ZetaAssembly.lean)"
+      lean: "ExplicitFormulaCore.logDeriv_g_offLine"
+      module: "ExplicitFormulaCore"
+      status: "proved"
+      note: "Proved Dec 9, sorry-free, standard axioms. The (B) assembly mirrored for g. Supporting lemmas in the same file: zetaPoleRemoved_norm_le_of_two_le_re, g_log_le_of_convexity (+_small), zetaPoleRemoved_zero_re_half_of_mem_ball (+_small, under GRH), zetaPoleRemoved_eq_zero_of_divisor_ne_zero, circleAverage_log_g_eq, integral_abs_log_g_le, zetaPoleRemoved_ne_zero_of_off_line, log_g_ge_of_poisson, integral_abs_log_g_small, divisor_finsum_le_of_subset_g, divisor_sum_le_small_g, divisor_sum_le_three_half_g, zero_sum_bound_g, logDeriv_offLine_small_disc_g, logDeriv_eq_big_integral_g, logDeriv_g_blocker, zetaPoleRemoved_logDeriv_eq, plus numeric log lemmas (log_two_gt/lt, log_216_le, log_74_le, log_54_le, log_pi_sq_div_six_le) — all proved Dec 9, sorry-free, standard axioms."
     - source: "Pole-subtracted off-line bound for zeta, reduced to zetaXi (ZetaBound.lean)"
       lean: "ExplicitFormulaCore.zetaLogDerivOffLineBound_of_zetaXiLogDerivBound"
       module: "ExplicitFormulaCore"
@@ -587,8 +606,8 @@ alignment:
     - source: "Same-shaped off-line bound for zetaXi'/zetaXi (ZetaBound.lean)"
       lean: "ExplicitFormulaCore.zetaXiLogDerivOffLineBound"
       module: "ExplicitFormulaCore"
-      status: "pending"
-      note: "Stated as a Prop def in ZetaBound.lean; not proved. The remaining step for zetaLogDerivOffLineBound. Its missing analytic input (zetaIntervalZeroCountBound) was PROVED Dec 9; what remains is the differentiated Poisson-Jensen assembly for zetaXi from the wide sup bound (Z2) + that count."
+      status: "proved"
+      note: "Stated as a Prop def in ZetaBound.lean; not proved. PROVED Dec 9 (zetaXiLogDerivOffLineBound_of_GRH in ZetaAssembly.lean, GRH, sorry-free, standard axioms): the differentiated Poisson-Jensen assembly for zetaXi, mirrored for the pole-removed g = (s-1)*zeta (the direct mirror is mathematically blocked: log||zetaXi|| ~ -(pi/4)|t| on the small circle) + transfer via (g'/g) = (zeta'/zeta) + 1/(s-1) and zetaXi_logDeriv_eq; inputs are the wide sup bound (Z2) + the sharp interval count (zetaIntervalZeroCountBound, proved Dec 9)."
     - source: "Sharp interval zero count for zetaXi (ZetaBound.lean)"
       lean: "ExplicitFormulaCore.zetaIntervalZeroCountBound"
       module: "ExplicitFormulaCore"
