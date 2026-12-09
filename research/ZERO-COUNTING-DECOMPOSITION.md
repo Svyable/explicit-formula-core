@@ -3,6 +3,36 @@
 Burner 3CORE (Dec 8, 2026). Target theorem: `zeroCount_bound` in
 `ExplicitFormulaCore/Spec.lean` — unconditional (needs no GRH).
 
+**CORRECTIONS Dec 9 (N burner, firsthand audit in
+`research/GAMMA-BOUNDS-AUDIT.md`; N0–N4 written-only in
+`ExplicitFormulaCore/ZeroCounting.lean`, 748 lines, exactly one `sorry`:
+`circle_bound`):**
+1. **The factorwise circle bound in (N3) below is FALSE.** `Γ(s/2)`
+   has poles at `s ∈ {0, -2, -4, …}` and the Jensen circle
+   `|s - 2| = 2T + 4` passes essentially through them, so no uniform
+   bound for `|gammaFactor|` on the circle exists. The trivial zeros
+   of `L` cancel the poles in the product, so the completed function
+   must be bounded **as a whole**, never factorwise. Correct
+   architecture: boundary bounds on `Re s = 2` and `Re s = -1` +
+   Phragmén–Lindelöf interpolation across the strip + functional-
+   equation reflection for `Re z < -1`.
+2. **Gamma bounds are NOT the only new analysis.** Mathlib has no
+   Stirling / `log|Γ|` / `|Γ|` bounds at all — but full Stirling is
+   not needed: the only gamma estimate the boundary bounds need is
+   `|Γ(w)| ≤ 2` for `1 ≤ Re w ≤ 2` (Euler integral, written as
+   `gamma_norm_le_two_of_re`). The real missing analysis is a **crude
+   a-priori growth bound for the completed function in the strip
+   `-1 ≤ Re s ≤ 2`** (to feed PL's `IsBigO` hypothesis) — it must come
+   from the completed function's own Hurwitz theta-kernel Mellin
+   definition, unscoped in detail (rough estimate: one burner,
+   several hundred lines). That is the next bottleneck; burner N5 is
+   on it.
+3. `PhragmenLindelof.vertical_strip` EXISTS in Mathlib and is the
+   right interpolation tool (three-lines needs boundedness on the
+   whole unbounded strip, so it is not). `‖rootNumber χ‖ = 1` is NOT
+   in Mathlib (only a doc comment); the file uses the crude
+   `‖rootNumber χ‖ ≤ √N` as a hypothesis.
+
 ## The key lemma already exists
 
 `AnalyticOnNhd.sum_divisor_le`
@@ -40,22 +70,34 @@ proving a new Jensen formula.
   bound counts multiplicity, which is fine (an upper bound on the
   count with multiplicity is an upper bound on the count).
 
-### (N3) The bound `M`: `log|completedLFunction χ|` on the circle
+### (N3) The bound `M`: `log|completedLFunction χ|` on the circle — CORRECTED ARCHITECTURE (Dec 9)
 
-This is the real work. On `Re s = 2` (the right side of the disc),
-`|LFunction χ s| ≤ ∑ 1/n² = π²/6` by absolute convergence
-(`LSeriesSummable` / `LFunction_eq_LSeries`). The gamma factor in
-`completedLFunction` needs Stirling-type bounds:
+This is the real work, and the first draft of it below is wrong — see
+the correction note at the top of this file. The completed function
+must be bounded **as a whole**: on `Re s = 2` (the right side of the
+disc), `|LFunction χ s| ≤ ∑ 1/n² = π²/6` by absolute convergence
+(`LSeriesSummable` / `LFunction_eq_LSeries`) and `|γ| ≤ 2` from the
+Euler-integral bound `|Γ(w)| ≤ 2` for `1 ≤ Re w ≤ 2` (no Stirling
+needed); on `Re s = -1` via the functional equation
+(`completedLFunction_one_sub`) from the `Re s = 2` bound for `χ⁻¹`
+plus the crude `‖rootNumber χ‖ ≤ √N`. Then interpolate across the
+strip `-1 ≤ Re s ≤ 2` with `PhragmenLindelof.vertical_strip`, and
+reflect with the functional equation for the part of the circle with
+`Re z < -1`. The one genuinely missing input is the crude a-priori
+growth bound for the completed function in the strip (to feed PL's
+`IsBigO` hypothesis) — burner N5's target.
+
+~~The gamma factor in `completedLFunction` needs Stirling-type bounds:
 `log|Γ(s/2 + a)| ≪ |s| log |s|` on the circle. Mathlib's gamma bounds:
 check `Complex.Gamma` estimates in
 `Analysis/SpecialFunctions/Gamma/` — a Stirling bound may need to be
 proved (standard: `log Γ(z)` via the integral representation or via
 `Complex.Gamma`'s existing bounds). The functional equation
 (`completedLFunction_one_sub`) transfers the bound from the right side
-to the left side of the disc.
+to the left side of the disc.~~
 
-Estimated: the gamma/Stirling bounds are the only genuinely new
-analysis in (4); everything else is assembly around `sum_divisor_le`.
+~~Estimated: the gamma/Stirling bounds are the only genuinely new
+analysis in (4); everything else is assembly around `sum_divisor_le`.~~
 
 ### (N4) Assembly: `N(T, χ) ≤ C * T * log (qT)`
 
