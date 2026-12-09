@@ -31,14 +31,14 @@ jobs:
         run: lake env lean ExplicitFormulaCore/Spec.lean
       # The proved files (Basic/Chebyshev/Continuity/Perron/CompletedGrowth/
       # ZeroCounting/ZetaZeroCounting/ZeroSum/ExplicitFormula/Digamma/
-      # LogDeriv/SmoothedBound/Multiplicity/ZetaBound/ZetaInterval/ZetaAssembly) must carry zero sorries. Spec.lean is the work list: its
+      # LogDeriv/SmoothedBound/Multiplicity/ZetaBound/ZetaInterval/ZetaAssembly/Residue) must carry zero sorries. Spec.lean is the work list: its
       # 4 sorries are by design. The total must match
       # formalization.yaml's sorry_count. When a Spec theorem is
       # legitimately proved (or a sorry added), update BOTH this number
       # and the yaml together.
       - name: Sorry gate matches formalization.yaml
         run: |
-          proved=$(grep -rhE '^\s*sorry\s*$' ExplicitFormulaCore/Basic.lean ExplicitFormulaCore/Chebyshev.lean ExplicitFormulaCore/Continuity.lean ExplicitFormulaCore/Perron.lean ExplicitFormulaCore/CompletedGrowth.lean ExplicitFormulaCore/ZeroCounting.lean ExplicitFormulaCore/ZetaZeroCounting.lean ExplicitFormulaCore/ZeroSum.lean ExplicitFormulaCore/ExplicitFormula.lean ExplicitFormulaCore/Digamma.lean ExplicitFormulaCore/LogDeriv.lean ExplicitFormulaCore/SmoothedBound.lean ExplicitFormulaCore/Multiplicity.lean ExplicitFormulaCore/ZetaBound.lean ExplicitFormulaCore/ZetaInterval.lean ExplicitFormulaCore/ZetaAssembly.lean | wc -l)
+          proved=$(grep -rhE '^\s*sorry\s*$' ExplicitFormulaCore/Basic.lean ExplicitFormulaCore/Chebyshev.lean ExplicitFormulaCore/Continuity.lean ExplicitFormulaCore/Perron.lean ExplicitFormulaCore/CompletedGrowth.lean ExplicitFormulaCore/ZeroCounting.lean ExplicitFormulaCore/ZetaZeroCounting.lean ExplicitFormulaCore/ZeroSum.lean ExplicitFormulaCore/ExplicitFormula.lean ExplicitFormulaCore/Digamma.lean ExplicitFormulaCore/LogDeriv.lean ExplicitFormulaCore/SmoothedBound.lean ExplicitFormulaCore/Multiplicity.lean ExplicitFormulaCore/ZetaBound.lean ExplicitFormulaCore/ZetaInterval.lean ExplicitFormulaCore/ZetaAssembly.lean ExplicitFormulaCore/Residue.lean | wc -l)
           spec=$(grep -cE '^\s*sorry\s*$' ExplicitFormulaCore/Spec.lean)
           echo "proved-file sorries: $proved (expected 0); Spec sorries: $spec (expected 4)"
           if [ "$proved" != "0" ] || [ "$spec" != "4" ]; then

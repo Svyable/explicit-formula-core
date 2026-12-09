@@ -16,3 +16,4 @@ import ExplicitFormulaCore.Multiplicity
 import ExplicitFormulaCore.ZetaBound
 import ExplicitFormulaCore.ZetaInterval
 import ExplicitFormulaCore.ZetaAssembly
+import ExplicitFormulaCore.Residue

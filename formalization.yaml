@@ -109,7 +109,15 @@ status:
     smoothed_explicit_bound_exp2_of_corrected_gaps proved
     sufficient for the exponent-2 Spec statement for chi != 1.
     Exponent 2 for chi != 1 now needs ONLY the corrected residue
-    identity (contour shift to Re s -> -inf). The chi = 1
+    identity (contour shift to Re s -> -inf). CONDITIONAL
+    REDUCTION proved Dec 9 in Residue.lean
+    (smoothedExplicitResidueGapCorrected_of_identities, GRH +
+    chi != 1): the corrected gap follows from the two exact
+    analytic inputs rectangleResidueIdentity (R) + logDerivLeftHalfPlaneBound
+    (G), both stated as Prop defs in Residue.lean and NOT yet proved;
+    the assembly (far-left + horizontal vanishing, archimedean
+    O(log Nx) bound, finite-zero-sum limit) is fully proved. The
+    chi = 1
     gap is half-reduced Dec 9 in ZetaBound.lean:
     zetaLogDerivOffLineBound follows from GRH + the new def
     zetaXiLogDerivOffLineBound (reduction proved), whose analytic
@@ -123,7 +131,7 @@ status:
     pole term (residue x/2), the first step of the zeta assembly
     (part 2), which otherwise needs a rectangle identity + the
     residue/zero-sum route (the chi != 1 contour-shift route loses
-    a log). Next: the corrected residue identity, then the zeta
+    a log). Next: the two residue inputs (R) + (G), then the zeta
     assembly rectangle identity. NOTE (Dec 9): SmoothedBound.lean
     imports Spec.lean
     (the one exception to lanes-never-import-Spec) since its purpose
@@ -532,7 +540,7 @@ alignment:
       lean: "ExplicitFormulaCore.smoothedExplicitResidueGap"
       module: "ExplicitFormulaCore"
       status: "pending"
-      note: "Stated as a Prop def in SmoothedBound.lean; FALSE as stated for even chi != 1 (mathematical falsity, trace research/E-TRACE-2MUL.md: trivial zero at s = 0, double pole residue log x - 1 + a_0, ||psi_smooth + sum_rho|| = log x + O(1); NOT a Lean refutation). Never to be proved as stated. The corrected form with error O(log Nx) is smoothedExplicitResidueGapCorrected in Multiplicity.lean (pending); it is TRUE for odd chi with O(1) and for even chi with O(log x)."
+      note: "Stated as a Prop def in SmoothedBound.lean; FALSE as stated for even chi != 1 (mathematical falsity, trace research/E-TRACE-2MUL.md: trivial zero at s = 0, double pole residue log x - 1 + a_0, ||psi_smooth + sum_rho|| = log x + O(1); NOT a Lean refutation). Never to be proved as stated. The corrected form with error O(log Nx) is smoothedExplicitResidueGapCorrected in Multiplicity.lean (pending); it is TRUE for odd chi with O(1) and for even chi with O(log x). CONDITIONAL REDUCTION proved Dec 9 (smoothedExplicitResidueGapCorrected_of_identities in Residue.lean, GRH + chi != 1, sorry-free, standard axioms): the corrected gap follows from rectangleResidueIdentity (R) + logDerivLeftHalfPlaneBound (G), both stated exactly as Prop defs in Residue.lean and NOT yet proved."
     - source: "Multiplicity-weighted zero sum is << sqrt(x)*(log Nx)^2 (2-gap, part 2) (SmoothedBound.lean)"
       lean: "ExplicitFormulaCore.zeroSumMultiplicityBoundGap"
       module: "ExplicitFormulaCore"
@@ -562,7 +570,22 @@ alignment:
       lean: "ExplicitFormulaCore.smoothedExplicitResidueGapCorrected"
       module: "ExplicitFormulaCore"
       status: "pending"
-      note: "Stated as a Prop def in Multiplicity.lean; not proved. The only remaining piece of the exponent-2 Spec statement for chi != 1. Needs the contour shift to Re s -> -inf (nontrivial-zero residues, the s = 0 double pole, trivial-zero residues, vanishing far-left integral; needs left-half-plane (L'/L) growth bounds from FE + digamma)."
+      note: "Stated as a Prop def in Multiplicity.lean; not proved. The only remaining piece of the exponent-2 Spec statement for chi != 1. Needs the contour shift to Re s -> -inf (nontrivial-zero residues, the s = 0 double pole, trivial-zero residues, vanishing far-left integral; needs left-half-plane (L'/L) growth bounds from FE + digamma). CONDITIONAL REDUCTION proved Dec 9 (smoothedExplicitResidueGapCorrected_of_identities in Residue.lean, GRH + chi != 1, sorry-free, standard axioms): the corrected gap follows from rectangleResidueIdentity (R) + logDerivLeftHalfPlaneBound (G), both stated exactly as Prop defs in Residue.lean and NOT yet proved. Assembly route: apply (R) at (M, T) = (n, T_n), take n -> inf, identify the two limits of the right vertical integral via tendsto_nhds_unique; summability from the proved zeroSumMultiplicityBoundGap_of_GRH."
+    - source: "Corrected residue gap from the rectangle identity + left-half-plane bound (Residue.lean)"
+      lean: "ExplicitFormulaCore.smoothedExplicitResidueGapCorrected_of_identities"
+      module: "ExplicitFormulaCore"
+      status: "proved"
+      note: "Proved Dec 9, sorry-free, standard axioms. GRH + chi != 1 + (R) + (G) -> smoothedExplicitResidueGapCorrected. Supporting pieces in the same file: kernel/integrand estimates (perronKernel_norm_le, perronIntegrand_norm_le_of_logDeriv_le, perronIntegrand_norm_le_re_neg (+_majorant, +_decay), perronIntegrand_norm_le_horizontal_left, perronIntegrand_norm_le_re_neg), trivial-zero terms (trivialZeroTerm_norm_le/summable, trivialZeroSum_norm_le, sum_range_one_div_sq_le), archimedean residues (archimedeanResidue_bound O(log Nx) uniform in M, archimedeanResidue_tendsto_limit, archimedeanLimit_bound), finite zero sum (finiteZeroSum_tendsto_tsum, zerosInRect_finite/mem), far-left vertical integral (integrability, bound, vanishing: farLeftIntegral_tendsto_zero, farLeftTruncIntegral_tendsto_zero, majorantTailIntegral_tendsto_zero, tendsto_log_sq_div_atTop), horizontal vanishing (horizontalIntegral_bound_left, horizontalIntegral_tendsto_zero_left), and intervalIntegral_trunc_tendsto_of_integrable_real (real-height truncation; the N-indexed Mathlib lemma does not apply) — all proved Dec 9, sorry-free, standard axioms."
+    - source: "Left-half-plane (L'/L) growth bound (Residue.lean)"
+      lean: "ExplicitFormulaCore.logDerivLeftHalfPlaneBound"
+      module: "ExplicitFormulaCore"
+      status: "pending"
+      note: "Stated as a Prop def in Residue.lean; not proved. The (L'/L) bound O(log^2(N(|t|+2))) on Re s = -(M+1/2), nonvanishing of L there, a zero-avoiding sequence T_n -> inf, and the horizontal bound. Route: functional equation + proved digamma bound (C = 10) + proved (L'/L) bound at Re s >= 2."
+    - source: "Finite-rectangle residue identity (Residue.lean)"
+      lean: "ExplicitFormulaCore.rectangleResidueIdentity"
+      module: "ExplicitFormulaCore"
+      status: "pending"
+      note: "Stated as a Prop def in Residue.lean; not proved. Finite-rectangle residue identity (archimedeanResidue - finite zero sum). Route: principal-part subtraction + rectangle Cauchy theorem (Complex.integral_boundary_rect_eq_zero_of_differentibleOn, exists) + proved boundary_rect_inv_sub_eq_two_pi_I. This Mathlib rev has no general residue theorem and no trivial-zero classification for Dirichlet L-functions."
     - source: "Exponent-2 Spec statement for chi != 1 from the corrected residue gap + sum bound (Multiplicity.lean)"
       lean: "ExplicitFormulaCore.smoothed_explicit_bound_exp2_of_corrected_gaps"
       module: "ExplicitFormulaCore"

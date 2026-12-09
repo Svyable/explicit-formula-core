@@ -78,13 +78,13 @@ lines is nothing; we have done millions.
   proved for χ ≠ 1 + GRH via Poisson–Jensen on the big disc
   (the previous full-ε burner died mid-flight; a repair burner
   fixed its 13 localized errors, no statements changed).
-  Next: the corrected residue identity (the only remaining piece of
-  the ²-gap for χ ≠ 1 — the multiplicity-weighted zero sum is DONE
-  Dec 9 in `Multiplicity.lean`, and the original residue gap is
-  FALSE as stated for even χ, see below),
-  then the zeta gaps (χ = 1 — Dec 9: the pole-subtracted off-line
-  bound is REDUCED to the zetaXi bound in `ZetaBound.lean`
-  (reduction proved); the sharp interval count
+  Next: the two residue inputs (R) rectangleResidueIdentity +
+  (G) logDerivLeftHalfPlaneBound (the corrected residue identity
+  is CONDITIONALLY proved Dec 9 in `Residue.lean` from (R) + (G)
+  + GRH — the assembly is fully proved, only the two inputs
+  remain), then the zeta gaps (χ = 1 — Dec 9: the pole-subtracted
+  off-line bound is REDUCED to the zetaXi bound in
+  `ZetaBound.lean` (reduction proved); the sharp interval count
   `zetaIntervalZeroCountBound` is PROVED in `ZetaInterval.lean`;
   and the differentiated Poisson–Jensen assembly is PROVED in
   `ZetaAssembly.lean` — **zeta gap part 1 CLOSED Dec 9**; the s = 1
