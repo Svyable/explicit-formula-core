@@ -163,7 +163,16 @@ lines is nothing; we have done millions.
   (`analyticOrderAt_LFunction_nontrivialZero`: order m > 0
   with `LZeroMultiplicity = m`). Full `perronPoleData` still
   open: F2 per-pole factorizations + F3 assembly. Certified
-  theorems 265 → 285.
+  theorems 265 → 285. CORRECTION Dec 9 (17): the Residue
+  rework is PROVED in `ResidueCorrected.lean`
+  (`smoothedExplicitResidueGapCorrected_of_corrected_identities`,
+  primitive χ ≠ 1 + GRH + (R), standard axioms) — the corrected
+  residue gap with the corrected (G) discharged inside the
+  proof (no (G) hypothesis taken, no dominated convergence:
+  the far-left integral vanishes by splitting at ±n, using
+  the sharp ‖s‖‖s+1‖ ≥ M²/2 decay). Exactly one input
+  remains: (R). Imprimitive extension NOT proved. Certified
+  theorems 285 → 292.
   with an exponent-3
   conditional assembly already proved — and the unconditional
   exponent-3 theorem for χ ≠ 1 proved Dec 9 in
