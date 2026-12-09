@@ -126,7 +126,19 @@ lines is nothing; we have done millions.
   remaining analytic input `logDerivBoundAtGoodHeight` is stated
   exactly as a Prop def. Once it is proved, the corrected (G)
   follows unconditionally for primitive χ ≠ 1 and the Residue
-  rework can proceed. Certified theorems 208 → 218.
+  rework can proceed. Certified theorems 208 → 218. CORRECTION
+  Dec 9 (13): the rectangle-residue machinery is PROVED in
+  `Rectangle.lean` (14 theorems, Stages A–D for (R), standard
+  axioms) — FTC for integer powers, vanishing of (z−ρ)ⁿ boundary
+  integrals for n ≤ −2, the general finite-rectangle residue
+  theorem, and the log-derivative local lemma. (R) itself is NOT
+  proved: Stage E (pole data + conditional reduction) is
+  unwritten, and its input `perronPoleData` needs the
+  trivial-zero classification for Dirichlet L-functions (not in
+  this Mathlib rev). The RECT burner errored mid-session (output
+  token cap) with no report; the coordinator verified the file
+  firsthand and reconstructed the trace. Certified theorems
+  218 → 232.
   with an exponent-3
   conditional assembly already proved — and the unconditional
   exponent-3 theorem for χ ≠ 1 proved Dec 9 in
