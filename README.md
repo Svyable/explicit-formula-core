@@ -74,9 +74,12 @@ lines is nothing; we have done millions.
   for χ = 1 (pole at s = 1), so (D1) short-interval zero count
   is now unconditional for χ ≠ 1, and (B1) is DONE Dec 9
   (differentiated Poisson–Jensen proved, def statement
-  unchanged). (B) now assembles from (B1)+(D1)+(C3)+
-  `circle_bound`+(C4) via `logDeriv_offLine_of_completed_bound`),
-  with an exponent-3
+  unchanged). (B) assembly is PARTIAL Dec 9: the fixed-ε
+  version is proved for ε ∈ [1/2,1] by applying (B1) to L
+  directly (not the ξ-route); full ε ∈ (0,1] is blocked on
+  exactly one item, `logDerivOffLineBound_full_eps_blocker`
+  (integral-term bound — needs a Fourier/residue cancellation
+  argument for the near-boundary zero)), with an exponent-3
   conditional assembly already proved.
   The `(log Nx)²` exponent
   via the line-bound route is dead; recovering it needs a

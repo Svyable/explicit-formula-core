@@ -82,7 +82,16 @@ status:
     (D1) short-interval zero count is now unconditional for
     chi != 1; (B1) differentiated Poisson-Jensen PROVED Dec 9
     (differentiatedPoissonJensen_proof, def statement unchanged);
-    (B) now assembles from (B1)+(D1)+(C3)+circle_bound+(C4)), with an
+    (B) assembly PARTIAL Dec 9: the fixed-eps version
+    logDeriv_offLine_fixed_eps is proved for eps in [1/2,1] by
+    applying (B1) to L directly (NOT the xi-route — circle_bound
+    is centred at 2, and the xi-route needs a sharp Gamma-decay
+    bound; primitivity not needed, only chi != 1 + GRH). Full
+    eps in (0,1] is blocked on exactly one item,
+    logDerivOffLineBound_full_eps_blocker (the integral-term
+    bound (Cint/eps)*log; pointwise estimates give
+    O(log(1/eps)/eps) — the near-boundary zero needs a
+    Fourier/residue cancellation argument)), with an
     exponent-3 conditional assembly already proved. The (log Nx)^2
     exponent via the line-bound route is dead; recovering it needs
     a residue-sum route or a Spec weakening to (log Nx)^3 (decision
@@ -341,11 +350,21 @@ alignment:
       module: "ExplicitFormulaCore"
       status: "proved"
       note: "Proved Dec 9, sorry-free, with C = 10 (digamma series via Bohr-Mollerup + identity theorem; head/tail split at N = floor(||z||) + 1)."
+    - source: "Off-line (L'/L) bound, fixed eps in [1/2,1] (LogDeriv.lean)"
+      lean: "ExplicitFormulaCore.logDeriv_offLine_fixed_eps"
+      module: "ExplicitFormulaCore"
+      status: "proved"
+      note: "Proved Dec 9, sorry-free, standard axioms. (B1) applied to L directly on the disc centre 2+it, R = 3/2; integral term via integral_abs_log_LFunction_le, zero sum via zero_sum_bound + interval_zero_count_three_half, kernel bound diffPoissonKernel_norm_le (3/eps^2 absorbed as 6/eps via eps >= 1/2). C0 = 6*(2*Csup+log 4) + 2*Kcount. Only chi != 1 + GRH needed; primitivity not needed."
+    - source: "Full-eps integral-term bound, the remaining (B) blocker (LogDeriv.lean)"
+      lean: "ExplicitFormulaCore.logDerivOffLineBound_full_eps_blocker"
+      module: "ExplicitFormulaCore"
+      status: "pending"
+      note: "Stated as a Prop def in LogDeriv.lean; not proved. Exactly one item blocks full (B): the integral-term bound (Cint/eps)*log for eps in (0,1]. Pointwise estimates give O(log(1/eps)/eps) — the negative part of log||L|| near the boundary zero 1/2+it contributes (1/eps)*log(1/eps); the true integral is O(1/eps) (Fourier computation), so closing the gap needs a Fourier/residue cancellation argument for the near-boundary zero. Proving it + replaying the fixed-eps assembly with its Cint/eps gives full (B); logDeriv_offLine_of_completed_bound is not needed for that step."
     - source: "Off-line (L'/L) bound from the circle bound, given GRH + digamma bound (E blocker B) (not yet in the repo)"
       lean: "ExplicitFormulaCore.logDeriv_offLine_of_circle_bound"
       module: "ExplicitFormulaCore"
       status: "pending"
-      note: "Exact blocker proposition (E-TRACE.md section 9.3): GRH + digamma bound + circle_bound imply the uniform off-line bound with C <= C0/eps. REDUCED Dec 9 (LogDeriv.lean): (C1)-(C4) + the conditional theorem (B)-for-L-from-xi-bound proved; (B2) PROVED Dec 9 for chi != 1 and FALSE for chi = 1; (B1) PROVED Dec 9 (differentiatedPoissonJensen_proof). The assembly (B1)+(D1)+(C3)+circle_bound+(C4) is next — prove the xi-bound, then apply logDeriv_offLine_of_completed_bound to get logDerivOffLineBound."
+      note: "Exact blocker proposition (E-TRACE.md section 9.3): GRH + digamma bound + circle_bound imply the uniform off-line bound with C <= C0/eps. REDUCED Dec 9 (LogDeriv.lean): (C1)-(C4) + the conditional theorem (B)-for-L-from-xi-bound proved; (B2) PROVED Dec 9 for chi != 1 and FALSE for chi = 1; (B1) PROVED Dec 9 (differentiatedPoissonJensen_proof). ASSEMBLY PARTIAL Dec 9: applying (B1) to L directly (not the xi-route) proves the fixed-eps version logDeriv_offLine_fixed_eps for eps in [1/2,1]; full eps in (0,1] is blocked on exactly one item, logDerivOffLineBound_full_eps_blocker (integral-term bound; pointwise estimates give O(log(1/eps)/eps), needs Fourier/residue cancellation for the near-boundary zero)."
     - source: "Off-line (L'/L) bound for L from the same bound for the completed function (LogDeriv.lean)"
       lean: "ExplicitFormulaCore.logDeriv_offLine_of_completed_bound"
       module: "ExplicitFormulaCore"

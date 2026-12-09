@@ -1654,3 +1654,232 @@ DO NOT "fix" the def's parentheses — the statement is true as written.
    (C4) as in §11.10 item 4, feeding `logDeriv_offLine_of_completed_bound`.
 2. The (B1) proof is the full unconditional differentiated
    Poisson–Jensen formula; nothing in it is conditional or a fragment.
+
+## §14 — (B) fixed-ε assembly (Dec 9, 2026; burner 3CORE-2 (B))
+
+### 14.1 Verdict
+
+* `logDerivOffLineBound χ` for all `ε ∈ (0,1]`: **NOT proved**. The
+  remaining blocker is stated exactly as a Lean Prop def
+  (`logDerivOffLineBound_full_eps_blocker`, see §14.3).
+* `logDerivOffLineBound χ` restricted to `ε ∈ [1/2, 1]`: **PROVED**
+  (`logDeriv_offLine_fixed_eps`, exit 0, standard axioms only).
+  The full-ε statement needs one more ingredient (the near-boundary
+  cancellation for the integral term); everything else is in place.
+* All sub-lemmas proved and transplanted into `LogDeriv.lean`
+  (3836 → 4968 lines, +1132, no statement of any existing def/theorem
+  changed; `logDerivOffLineBound` itself untouched).
+
+### 14.2 Route (deviation from the brief's ξ-route, recorded as a correction)
+
+The brief's route was: prove the ξ-bound (the `hξ` hypothesis of
+`logDeriv_offLine_of_completed_bound`) from (B1) applied to
+`ξ = completedLFunction χ`, then apply the conditional theorem. That
+route was **not** followed; (B1) was applied to `L` directly, on the
+small disc centre `c = 2 + s.im·I`, radius `R = 3/2`. Reasons, all
+checked firsthand:
+
+* `circle_bound` is centred at `2` (not `2+it`) with radius `2T+4`;
+  it does not directly give a sup bound on the small circle. On the
+  small circle, `sup log ‖ξ‖` needs a sharp Γ-decay upper bound
+  (`‖Γ‖ ~ exp(−π|t|/4)`); the crude bound `‖Γ‖ ≤ 2` loses the decay,
+  leaving a `(π/4)|t|` slack in `sup log ‖ξ‖ − log ‖ξ(c)‖`, which
+  kills the integral-term bound even for fixed `ε`.
+* Applying (B1) to `L` avoids all gamma analysis: `log ‖L(c)‖ ∈
+  [log(1/4), log(π²/6)] = O(1)` by (C4), and `sup log ‖L‖ ≤ O(log)`
+  by convexity (B2).
+* Under GRH, zeros of `L` in the closed disc `|u − (2+it)| ≤ 3/2`
+  have `Re u = 1/2`, hence lie on the boundary circle at the single
+  point `1/2 + it`, where the Jensen weight
+  `log (R·‖c − u‖⁻¹) = log 1 = 0` and the (B1) Blaschke term
+  `β_u = 1/(σ − 1/2) − 1/(σ − 1/2) = 0`. So the Jensen average is
+  exactly `log ‖L(c)‖` and the zero sum has ≤ 1 contributing point.
+* Consequence: primitivity is **not** needed anywhere in this
+  assembly (no `circle_bound`, no `completedLFunction`). The only
+  hypotheses are `χ ≠ 1` and the global `GRHZerosOnLine`.
+
+The assembly chain (all in `LogDeriv.lean`, in dependency order):
+
+1. `LFunction_log_le_of_convexity` — sup bound for `log ‖L‖` on the
+   small circle: `log ‖L χ ζ‖ ≤ (max (Real.log C) 0 + 2*A + 1) *
+   log (N(|t|+2))` for `ζ ∈ sphere (2+it) (3/2)`, from explicit
+   convexity witnesses `(C, A, hbound)`.
+2. `circleAverage_log_LFunction_eq` — Jensen average:
+   `Real.circleAverage (fun z => Real.log ‖L χ z‖) (2+it) (3/2)
+   = Real.log ‖L χ (2+it)‖` under GRH (uses
+   `AnalyticOnNhd.circleAverage_log_norm` + the GRH trichotomy).
+3. `integral_abs_log_LFunction_le` — `∫₀^{2π} |log ‖L‖| ≤ 2π·
+   (2·Csup + log 4)·log (N(|t|+2))` with `Csup = max (Real.log C) 0
+   + 2*A + 1`, via `|g| = 2·max(g,0) − g`, the sup bound, and
+   `∫ g = 2π·log ‖L(2+it)‖ ≥ −2π·log 4`.
+4. `LFunction_zero_re_half_of_mem_ball` + `LFunction_eq_zero_of_divisor_ne_zero`
+   — GRH trichotomy and divisor-point-is-zero helpers for the small disc.
+5. `interval_zero_count_three_half` — the (D1) proof
+   (`interval_zero_count_of_convexity`) rerun at `r = 3/2`
+   (`R/r = 5/3`) via `AnalyticOnNhd.sum_divisor_le` directly (the
+   (C3) lemma `divisor_sum_le_of_sup_bound` has `r = 2` hardcoded):
+   the multiplicity-weighted count in `|u − (2+it)| ≤ 3/2` is
+   `≤ Kcount·log (N(|t|+2))` with
+   `Kcount = (log (4(2+C)) + A·log(5/2) + A) / log (5/3)`.
+6. `diffPoissonKernel_norm_le` — kernel pointwise bound
+   `‖2(ζ − c)/(ζ − s)²‖ ≤ 3/ε²` for `‖s − c‖ ≤ 3/2 − ε`
+   (`‖ζ − c‖ = 3/2`, `‖ζ − s‖ ≥ ε` by the triangle inequality).
+7. `zero_sum_bound` — the (B1) zero sum:
+   `‖∑ᶠ u, D(u)·β_u‖ ≤ (2/ε)·(Kcount·log (N(|t|+2)))`; each
+   Blaschke term is `≤ 2/ε` (its two summands each `≤ 1/ε`, the
+   second via `‖(3/2)² − conj(u−c)(s−c)‖ ≥ (3/2)·ε` from
+   `norm_sub_norm_le`).
+8. `logDeriv_offLine_fixed_eps` — the assembly: (B1) at `R = 3/2`
+   (kernel identity copied from the (B1) proof's `hKern`/`hK`/`hEqOn`
+   blocks), `intervalIntegral.integral_add` with
+   `derivPoissonIntegrand_integrable` for the integral term,
+   `intervalIntegral.integral_const` for the zero sum, then the norm
+   computation. With `C₀ = 6·(2·Csup + log 4) + 2·Kcount`:
+   `‖deriv (L χ) s / L χ s‖ ≤ (C₀/ε)·(log (N(|s.im|+2)))²`
+   for `ε ∈ [1/2, 1]`, `1/2 + ε ≤ Re s ≤ 2`. The `3/ε²` from the
+   kernel is absorbed as `6/ε` using `ε ≥ 1/2`.
+
+### 14.3 The remaining blocker (full `ε ∈ (0,1]`)
+
+The integral term is the only obstruction. Bounding
+`∫|log ‖L‖|·|K|` pointwise gives `O(log/ε²)`: the positive part is
+fine (`∫|K| ≤ 4π/ε` via the Poisson kernel), but the negative part of
+`log ‖L‖` near the boundary zero `1/2 + it` contributes
+`(1/ε)·log(1/ε)` under `|·|` estimates. The true integral is
+`O(1/ε)` (Fourier computation: `log|ζ − ρ|` against the kernel gives
+`~1/(σ − 1/2)`, no `log(1/ε)`), so the `log(1/ε)` loss is an artifact
+of `|·|` estimates; capturing the cancellation needs Fourier/residue
+machinery for the near-boundary zero, beyond one session. The exact
+missing statement is a Lean Prop def in `LogDeriv.lean`:
+
+`logDerivOffLineBound_full_eps_blocker` — `∃ Cint ≥ 0, ∀ ε ∈ (0,1],
+∀ s, 1/2+ε ≤ Re s ≤ 2 → ‖∫₀^{2π} (log ‖L χ (circleMap (2+s.im·I)
+(3/2) θ)‖ : ℂ)·(2(ζ−c)/(ζ−s)²)‖ ≤ (Cint/ε)·log (N(|s.im|+2))`.
+
+Proving the blocker + replaying the §14.2 assembly with it (replacing
+the `3/ε²` kernel estimate by the blocker's `Cint/ε`) gives
+`logDerivOffLineBound χ` for all `ε ∈ (0,1]`; the ξ-route and
+`logDeriv_offLine_of_completed_bound` are not needed for that step.
+
+### 14.4 Errors and fixes (exact Lean error text for the hard ones)
+
+* `bcheck.lean:269:4: error: failed to create binder due to failure
+  when reverting variable dependencies` — a `have` created after
+  `set` folds. Cause: `set` folds occurrences in hypotheses too, and
+  a later `have` whose type mentions the folded value breaks
+  elaboration. Fix: create the `have`s (e.g. `hN2`, `hlog1`) BEFORE
+  the `set` commands; the `set` then folds them automatically.
+* Name probes (see §13 pattern): `Complex.poissonKernel` unknown →
+  root `poissonKernel`; `norm_finsum_le` unknown → `norm_sum_le`
+  after `finsum_eq_sum_of_support_subset`; `Integrable.posPart` /
+  `intervalIntegral.integral_posPart` unknown → `max(g,0) =
+  (g+|g|)/2`; `div_le_div_left`, `inv_le_inv_of_le₀` unknown →
+  `one_div_le_one_div_of_le : 0 < a → a ≤ b → 1/b ≤ 1/a`;
+  `div_le_div_of_nonneg_left : 0 ≤ a → 0 < c → c ≤ b → a/b ≤ a/c`
+  (second arg is the SMALLER denominator's positivity).
+* Stage 4, `hb1`: `error: Type mismatch / one_div_le_one_div_of_le
+  hε hsu / has type 1 / ‖s - u‖ ≤ 1 / ε / but is expected to have
+  type ‖s - u‖⁻¹ ≤ 1 / ε` — fix: drop the `one_div` rewrite, apply
+  the lemma directly after `rw [norm_div, norm_one]`.
+* Stage 4, `hnum`: `error: Type mismatch / hdist / has type
+  ‖c - u‖ ≤ 3 / 2 / but is expected to have type ‖u - c‖ ≤ 3 / 2`
+  — fix: drop `norm_sub_rev` from the `dist_eq_norm` rewrite (it was
+  correct in the Jensen lemma where the goal was `‖c − u‖`, wrong
+  here).
+* Assembly: `error(lean.unknownIdentifier): Unknown identifier 'hε'`
+  (twice, at the `zero_sum_bound` and `diffPoissonKernel_norm_le`
+  applications) — the local hypothesis is named `hε0`, not `hε`.
+* Assembly, `hnorm1`: `error: Tactic 'rewrite' failed: Did not find
+  an occurrence of the pattern ‖↑?r‖ in the target expression
+  1 / ‖2 * ↑Real.pi‖ = 1 / (2 * Real.pi)` — `((2*π:ℝ):ℂ)`
+  elaborates as `(2:ℂ) * ↑π`, not `↑(2*π)`. Fix: `rw [norm_div,
+  norm_one, norm_mul, Complex.norm_real, Real.norm_eq_abs,
+  abs_of_pos Real.pi_pos, show ‖(2 : ℂ)‖ = 2 by norm_num]`.
+* Assembly, final calc first step: `error: invalid 'calc' step,
+  left-hand side is ‖1/(2*↑π) * ∫ θ, (log·kernel) + (2*π:ℝ) • S‖
+  but is expected to be ‖1/(2*↑π) * ((∫ θ, log·kernel) + (2*π:ℝ)
+  • S)‖` — after `integral_add`, the zero sum sits OUTSIDE the
+  integral; the calc's first two steps must parenthesize `(∫A) +
+  (2π:ℝ) • S`.
+* Assembly: `error: No goals to be solved` at the `ring` after
+  `field_simp` in the `(1/(2π))` cancellation step — `field_simp`
+  closed the goal alone; drop `ring`.
+* Assembly: `error: Type mismatch / add_le_add_right h32le ?m /
+  has type ?m + 3/ε²·… ≤ ?m + 6/ε·…` — in this Mathlib,
+  `add_le_add_right h c : c + a ≤ c + b`; the step needs the added
+  term on the right. Fix: `by linarith [h32le]`.
+* Transplant: first full-file run failed with
+  `error(lean.unknownIdentifier): Unknown identifier
+  'integral_abs_log_LFunction_le'` — the Stage 3 lemma was not
+  transplanted in the first pass (only Stage 4+ was). Second
+  transplant added Stages 1–3. In the broken run, `#print axioms`
+  showed `logDeriv_offLine_fixed_eps` depending on `sorryAx`; after
+  the fix, standard axioms only (see §14.5).
+* `MeromorphicOn.divisor f U : Function.locallyFinsuppWithin U ℤ`,
+  not a plain function — `set D` must ascribe that type for
+  `D.finiteSupport` / `D.supportWithinDomain` to resolve.
+  `Int.cast_sum` exists (`Algebra/BigOperators/Ring/Finset.lean:377`,
+  `@[simp, norm_cast]`).
+  `intervalIntegral.norm_integral_le_of_norm_le (hab : a ≤ b)
+  (h : ∀ᵐ t ∂μ, t ∈ Set.Ioc a b → ‖f t‖ ≤ g t)
+  (hbound : IntervalIntegrable g μ a b)` — it takes NO
+  `IntervalIntegrable f` hypothesis.
+* Runtime restart killed one `bcheck.lean` check mid-run (12m41s in,
+  no result recorded); re-ran from scratch. Cell load: other agents'
+  Lean jobs (`StepanovD2.lean`, `checks/Combined.lean`) ran
+  concurrently throughout; expect ~8–20 min wall per full check.
+
+### 14.5 Axioms (`#print axioms`, verbatim, final full-file check)
+
+```
+'ExplicitFormulaCore.LFunction_log_le_of_convexity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ExplicitFormulaCore.circleAverage_log_LFunction_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ExplicitFormulaCore.integral_abs_log_LFunction_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ExplicitFormulaCore.LFunction_zero_re_half_of_mem_ball' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ExplicitFormulaCore.LFunction_eq_zero_of_divisor_ne_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ExplicitFormulaCore.interval_zero_count_three_half' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ExplicitFormulaCore.diffPoissonKernel_norm_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ExplicitFormulaCore.zero_sum_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ExplicitFormulaCore.logDeriv_offLine_fixed_eps' depends on axioms: [propext, Classical.choice, Quot.sound]
+```
+
+### 14.6 Verification
+
+* `lake env lean bcheck.lean` (scratch, all 9 new results): exit 0,
+  1162 s wall under load, no errors/warnings.
+* `lake env lean ExplicitFormulaCore/LogDeriv.lean` (transplanted,
+  4968 lines): exit 0, 808 s wall, no errors/warnings; `#print
+  axioms` output as in §14.5.
+* `lake build ExplicitFormulaCore.LogDeriv`: exit 0, 166 s,
+  "Build completed successfully (3731 jobs)". Olean refreshed.
+* `grep -c sorry/admit/^axiom ExplicitFormulaCore/LogDeriv.lean`:
+  0 / 0 / 0.
+* `git diff --stat`: `ExplicitFormulaCore/LogDeriv.lean | 1132
+  +++++++++++++++++++++++++++++++++++++` (insertions only).
+  Scratch files deleted; `git status` shows only `LogDeriv.lean`
+  + `research/E-TRACE.md` modified.
+
+### 14.7 Files
+
+* `ExplicitFormulaCore/LogDeriv.lean` — the deliverable. New
+  lemmas/theorem/def inserted between the end of
+  `differentiatedPoissonJensen_proof` and the `logDerivOffLineBound`
+  def (which is untouched), plus 9 new `#print axioms` lines in the
+  existing block at the end of the file.
+* Scratch files `bcheck.lean`, `bcheck2.lean`, `stage3.lean`,
+  `stage4.lean`, `stage5.txt`, `probe0.lean`, `probe1.lean`,
+  `probe2.lean` (repo root) — DELETED after transplant verification.
+
+### 14.8 Next steps (for the coordinator)
+
+1. The blocker `logDerivOffLineBound_full_eps_blocker` is the single
+   remaining ingredient for full (B). Attack it with a
+   Fourier/residue cancellation argument for the near-boundary zero
+   (or a sharper Jensen/Poisson estimate); a pointwise kernel bound
+   cannot do it (it provably loses `log(1/ε)`).
+2. Once the blocker is proved, replay the §14.2 assembly with the
+   blocker's `Cint/ε` in place of the `3/ε²` kernel estimate to get
+   `logDerivOffLineBound χ` for all `ε ∈ (0,1]`; then feed
+   `smoothed_explicit_bound_of_logDeriv_bound_offLine`.
+3. The ξ-route of §11.10 item 4 is superseded for (B) — do not
+   resurrect it (the Γ-decay obstruction in §14.2 stands).

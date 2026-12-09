@@ -3734,6 +3734,1129 @@ theorem differentiatedPoissonJensen_proof : differentiatedPoissonJensen := by
     div_mul_cancel₀ 1 h2π, one_mul]
 
 
+
+/-- Sup bound for `log ‖L‖` on the small circle `|ζ - (2+it)| = 3/2`, from
+the convexity bound (for `Re ζ ≤ 2`) and the Dirichlet-series bound
+(for `Re ζ > 2`). The constant depends on `χ` (through `C`, `A`) but not
+on `t`. -/
+lemma LFunction_log_le_of_convexity {χ : DirichletCharacter ℂ N} (hχ : χ ≠ 1)
+    {C A : ℝ} (hC : 0 ≤ C) (hA : 0 ≤ A)
+    (hbound : ∀ z : ℂ, -1 ≤ z.re → z.re ≤ 2 →
+      ‖DirichletCharacter.LFunction χ z‖ ≤ C * ((N : ℝ) * (|z.im| + 2)) ^ A)
+    {t : ℝ} {ζ : ℂ} (hζ : ζ ∈ Metric.sphere (2 + t * Complex.I) (3 / 2)) :
+    Real.log ‖DirichletCharacter.LFunction χ ζ‖
+      ≤ (max (Real.log C) 0 + 2 * A + 1) * Real.log ((N : ℝ) * (|t| + 2)) := by
+  have hN2 : 2 ≤ N := by
+    by_contra hlt
+    push Not at hlt
+    interval_cases N
+    · exact (NeZero.ne 0) rfl
+    · exact hχ (Subsingleton.elim χ 1)
+  have hN2r : (2 : ℝ) ≤ (N : ℝ) := by exact_mod_cast hN2
+  have hlog1 : (1 : ℝ) ≤ Real.log ((N : ℝ) * (|t| + 2)) := one_le_log_N_add_two hN2
+  have hXpos : (0 : ℝ) < (N : ℝ) * (|t| + 2) :=
+    mul_pos (by linarith) (by linarith [abs_nonneg t])
+  have hCsup : (0 : ℝ) ≤ max (Real.log C) 0 + 2 * A + 1 := by
+    have h1 := le_max_right (Real.log C) 0
+    linarith [hA]
+  rw [Metric.mem_sphere, dist_eq_norm] at hζ
+  have hre : |ζ.re - 2| ≤ 3 / 2 := by
+    have h := Complex.abs_re_le_norm (ζ - (2 + t * Complex.I))
+    rw [hζ] at h
+    have h2 : (ζ - (2 + t * Complex.I)).re = ζ.re - 2 := by simp
+    rwa [h2] at h
+  have him : |ζ.im - t| ≤ 3 / 2 := by
+    have h := Complex.abs_im_le_norm (ζ - (2 + t * Complex.I))
+    rw [hζ] at h
+    have h2 : (ζ - (2 + t * Complex.I)).im = ζ.im - t := by simp
+    rwa [h2] at h
+  have him2 : |ζ.im| ≤ |t| + 3 / 2 := by
+    calc |ζ.im| = |(ζ.im - t) + t| := by rw [sub_add_cancel]
+      _ ≤ |ζ.im - t| + |t| := abs_add_le _ _
+      _ ≤ 3 / 2 + |t| := by linarith [him]
+      _ = |t| + 3 / 2 := by ring
+  have hre1 : (1 : ℝ) / 2 ≤ ζ.re := by
+    have h3 := neg_abs_le (ζ.re - 2)
+    linarith
+  have hre2 : ζ.re ≤ 7 / 2 := by
+    have h3 := le_abs_self (ζ.re - 2)
+    linarith
+  by_cases hle : ζ.re ≤ 2
+  · have hb := hbound ζ (by linarith) hle
+    have hXle : (N : ℝ) * (|ζ.im| + 2) ≤ (7 / 4) * ((N : ℝ) * (|t| + 2)) := by
+      have h1 : |ζ.im| + 2 ≤ (7 / 4) * (|t| + 2) := by
+        have h2 := abs_nonneg t
+        linarith [him2]
+      calc (N : ℝ) * (|ζ.im| + 2) ≤ (N : ℝ) * ((7 / 4) * (|t| + 2)) :=
+            mul_le_mul_of_nonneg_left h1 (by linarith)
+        _ = (7 / 4) * ((N : ℝ) * (|t| + 2)) := by ring
+    by_cases hL0 : ‖DirichletCharacter.LFunction χ ζ‖ = 0
+    · rw [hL0, Real.log_zero]
+      exact mul_nonneg hCsup (by linarith)
+    · have hLpos : (0 : ℝ) < ‖DirichletCharacter.LFunction χ ζ‖ :=
+        lt_of_le_of_ne (norm_nonneg _) (Ne.symm hL0)
+      have hCpos : (0 : ℝ) < C := by
+        by_contra hc
+        push Not at hc
+        have hC0 : C = 0 := le_antisymm hc hC
+        rw [hC0] at hb
+        simp only [zero_mul, norm_le_zero_iff] at hb
+        rw [hb, norm_zero] at hLpos
+        exact lt_irrefl _ hLpos
+      have hrpow : ((N : ℝ) * (|ζ.im| + 2)) ^ A
+          ≤ ((7 / 4) * ((N : ℝ) * (|t| + 2))) ^ A :=
+        Real.rpow_le_rpow (by positivity) hXle hA
+      have hle2 : ‖DirichletCharacter.LFunction χ ζ‖
+          ≤ C * (((7 / 4) * ((N : ℝ) * (|t| + 2))) ^ A) :=
+        le_trans hb (mul_le_mul_of_nonneg_left hrpow hC)
+      have hlog : Real.log ‖DirichletCharacter.LFunction χ ζ‖
+          ≤ Real.log C + A * (Real.log (7 / 4) + Real.log ((N : ℝ) * (|t| + 2))) := by
+        have h1 := Real.log_le_log hLpos hle2
+        rw [Real.log_mul hCpos.ne'
+            (Real.rpow_pos_of_pos (show (0:ℝ) < (7/4) * ((N:ℝ) * (|t| + 2)) by positivity) A).ne',
+          Real.log_rpow (show (0:ℝ) < (7/4) * ((N:ℝ) * (|t| + 2)) by positivity),
+          Real.log_mul (by norm_num : (7/4:ℝ) ≠ 0) hXpos.ne'] at h1
+        -- h1 : log ‖L‖ ≤ log (C * ...) -- after rw, RHS is log C + A * (log (7/4) + log X)?
+        exact h1
+      have h74 : Real.log (7 / 4) ≤ 1 := by
+        have h := Real.log_le_sub_one_of_pos (show (0:ℝ) < 7 / 4 by norm_num)
+        linarith
+      have hlogC : Real.log C
+          ≤ max (Real.log C) 0 * Real.log ((N : ℝ) * (|t| + 2)) := by
+        calc Real.log C ≤ max (Real.log C) 0 := le_max_left _ _
+          _ = max (Real.log C) 0 * 1 := by ring
+          _ ≤ max (Real.log C) 0 * Real.log ((N : ℝ) * (|t| + 2)) :=
+              mul_le_mul_of_nonneg_left hlog1 (le_max_right _ _)
+      have hAterm : A * (Real.log (7 / 4) + Real.log ((N : ℝ) * (|t| + 2)))
+          ≤ 2 * A * Real.log ((N : ℝ) * (|t| + 2)) := by
+        have hle3 : Real.log (7 / 4) + Real.log ((N : ℝ) * (|t| + 2))
+            ≤ 2 * Real.log ((N : ℝ) * (|t| + 2)) := by linarith [h74, hlog1]
+        calc A * (Real.log (7 / 4) + Real.log ((N : ℝ) * (|t| + 2)))
+            ≤ A * (2 * Real.log ((N : ℝ) * (|t| + 2))) :=
+              mul_le_mul_of_nonneg_left hle3 hA
+          _ = 2 * A * Real.log ((N : ℝ) * (|t| + 2)) := by ring
+      calc Real.log ‖DirichletCharacter.LFunction χ ζ‖
+          ≤ Real.log C + A * (Real.log (7 / 4) + Real.log ((N : ℝ) * (|t| + 2))) := hlog
+        _ ≤ (max (Real.log C) 0 + 2 * A + 1) * Real.log ((N : ℝ) * (|t| + 2)) := by
+            have h1 : Real.log C + A * (Real.log (7 / 4) + Real.log ((N : ℝ) * (|t| + 2)))
+                ≤ max (Real.log C) 0 * Real.log ((N : ℝ) * (|t| + 2))
+                  + 2 * A * Real.log ((N : ℝ) * (|t| + 2)) :=
+              add_le_add hlogC hAterm
+            have h2 : max (Real.log C) 0 * Real.log ((N : ℝ) * (|t| + 2))
+                  + 2 * A * Real.log ((N : ℝ) * (|t| + 2))
+                ≤ (max (Real.log C) 0 + 2 * A + 1) * Real.log ((N : ℝ) * (|t| + 2)) := by
+              have hlogX : (0:ℝ) ≤ Real.log ((N : ℝ) * (|t| + 2)) := by linarith
+              nlinarith [hlogX]
+            exact le_trans h1 h2
+  · push Not at hle
+    have hb := LFunction_norm_le_of_two_le_re χ (by linarith : (2 : ℝ) ≤ ζ.re)
+    have hpi : Real.log (Real.pi ^ 2 / 6) ≤ 1 := by
+      have h1 : Real.pi ^ 2 / 6 ≤ Real.exp 1 := by
+        have ha := Real.pi_lt_d2
+        have hb2 := Real.exp_one_gt_d9
+        have hc := Real.pi_pos
+        nlinarith [ha, hb2, hc, sq_nonneg (Real.pi - 3)]
+      calc Real.log (Real.pi ^ 2 / 6) ≤ Real.log (Real.exp 1) :=
+            Real.log_le_log (by positivity) h1
+        _ = 1 := Real.log_exp 1
+    by_cases hL0 : ‖DirichletCharacter.LFunction χ ζ‖ = 0
+    · rw [hL0, Real.log_zero]
+      exact mul_nonneg hCsup (by linarith)
+    · have hLpos : (0 : ℝ) < ‖DirichletCharacter.LFunction χ ζ‖ :=
+        lt_of_le_of_ne (norm_nonneg _) (Ne.symm hL0)
+      calc Real.log ‖DirichletCharacter.LFunction χ ζ‖ ≤ Real.log (Real.pi ^ 2 / 6) :=
+            Real.log_le_log hLpos hb
+        _ ≤ 1 := hpi
+        _ ≤ (max (Real.log C) 0 + 2 * A + 1) * Real.log ((N : ℝ) * (|t| + 2)) := by
+            calc (1 : ℝ) = 1 * 1 := by ring
+              _ ≤ (max (Real.log C) 0 + 2 * A + 1) * Real.log ((N : ℝ) * (|t| + 2)) :=
+                  mul_le_mul (by linarith [hA, le_max_right (Real.log C) 0]) hlog1
+                    (by norm_num) (by linarith [hA, le_max_right (Real.log C) 0])
+
+/-- Jensen average for `L` on the small disc: under GRH every zero of `L`
+in the closed disc `|u - (2+it)| ≤ 3/2` lies on `Re u = 1/2`, hence on
+the boundary circle at the single point `1/2 + it`, where the Jensen
+weight `log (R * ‖c - u‖⁻¹)` vanishes. So the circle average of
+`log ‖L‖` is exactly `log ‖L(2+it)‖`. -/
+lemma circleAverage_log_LFunction_eq {χ : DirichletCharacter ℂ N} (hχ : χ ≠ 1)
+    (hGRH : GRHZerosOnLine) {t : ℝ} :
+    Real.circleAverage (fun z => Real.log ‖DirichletCharacter.LFunction χ z‖)
+        (2 + t * Complex.I) (3 / 2)
+      = Real.log ‖DirichletCharacter.LFunction χ (2 + t * Complex.I)‖ := by
+  set c : ℂ := 2 + t * Complex.I with hcdef
+  have hA : AnalyticOnNhd ℂ (DirichletCharacter.LFunction χ)
+      (Metric.closedBall c |(3 : ℝ) / 2|) := by
+    rw [show |(3 : ℝ) / 2| = 3 / 2 by norm_num]
+    intro x _
+    exact Differentiable.analyticAt (DirichletCharacter.differentiable_LFunction hχ) x
+  have hLc : DirichletCharacter.LFunction χ c ≠ 0 := by
+    have h := LFunction_norm_ge_quarter_of_re_eq_two χ (t := t)
+    intro h0
+    rw [hcdef] at h0
+    rw [h0, norm_zero] at h
+    norm_num at h
+  have hjen := AnalyticOnNhd.circleAverage_log_norm (show (3 : ℝ) / 2 ≠ 0 by norm_num) hA hLc
+  rw [show |(3 : ℝ) / 2| = 3 / 2 by norm_num] at hjen
+  rw [hjen]
+  have hterm : ∀ u : ℂ, ((MeromorphicOn.divisor (DirichletCharacter.LFunction χ)
+        (Metric.closedBall c (3 / 2)) u : ℤ) : ℝ)
+        * Real.log ((3 / 2) * ‖c - u‖⁻¹) = 0 := by
+    intro u
+    by_cases hDu : MeromorphicOn.divisor (DirichletCharacter.LFunction χ)
+        (Metric.closedBall c (3 / 2)) u = 0
+    · simp [hDu]
+    · have huCB : u ∈ Metric.closedBall c (3 / 2) := by
+        have hsup : (MeromorphicOn.divisor (DirichletCharacter.LFunction χ)
+            (Metric.closedBall c (3 / 2))).support
+            ⊆ Metric.closedBall c (3 / 2) :=
+          (MeromorphicOn.divisor (DirichletCharacter.LFunction χ)
+            (Metric.closedBall c (3 / 2))).supportWithinDomain
+        apply hsup
+        exact Function.mem_support.mpr hDu
+      have hfu : DirichletCharacter.LFunction χ u = 0 := by
+        by_contra hne'
+        have hord : analyticOrderAt (DirichletCharacter.LFunction χ) u = 0 :=
+          (AnalyticAt.analyticOrderAt_eq_zero (hA u (by
+            rw [show |(3 : ℝ) / 2| = 3 / 2 by norm_num]; exact huCB))).mpr hne'
+        have hD0 : MeromorphicOn.divisor (DirichletCharacter.LFunction χ)
+            (Metric.closedBall c (3 / 2)) u = 0 := by
+          have h := MeromorphicOn.AnalyticOnNhd.divisor_apply hA
+            (by rw [show |(3 : ℝ) / 2| = 3 / 2 by norm_num]; exact huCB)
+          rw [hord] at h
+          rw [show |(3 : ℝ) / 2| = 3 / 2 by norm_num] at h
+          simpa using h
+        exact hDu hD0
+      by_cases hle0 : u.re ≤ 0
+      · exfalso
+        have hge : (2 : ℝ) ≤ ‖c - u‖ := by
+          have h := Complex.abs_re_le_norm (c - u)
+          have hre : (c - u).re = 2 - u.re := by simp [hcdef]
+          rw [hre] at h
+          have h2 : (2 : ℝ) - u.re ≥ 2 := by linarith
+          calc (2 : ℝ) ≤ |2 - u.re| := by
+                rw [abs_of_nonneg (by linarith : (0:ℝ) ≤ 2 - u.re)]
+                linarith
+              _ ≤ ‖c - u‖ := h
+        have hle : ‖c - u‖ ≤ 3 / 2 := by
+          have hdist : dist u c ≤ 3 / 2 := Metric.mem_closedBall.mp huCB
+          rw [dist_eq_norm, norm_sub_rev] at hdist
+          exact hdist
+        linarith
+      · by_cases hge1 : (1 : ℝ) ≤ u.re
+        · exfalso
+          exact (DirichletCharacter.LFunction_ne_zero_of_one_le_re χ (Or.inl hχ) hge1) hfu
+        · push Not at hge1
+          have h0 : (0 : ℝ) < u.re := lt_of_not_ge hle0
+          have hGRHeq : u.re = 1 / 2 := hGRH N χ u h0 hge1 hfu
+          have hnorm : ‖c - u‖ = 3 / 2 := by
+            apply le_antisymm
+            · have hdist : dist u c ≤ 3 / 2 := Metric.mem_closedBall.mp huCB
+              rw [dist_eq_norm, norm_sub_rev] at hdist
+              exact hdist
+            · have h := Complex.abs_re_le_norm (c - u)
+              have hre : (c - u).re = 2 - u.re := by simp [hcdef]
+              rw [hre, hGRHeq] at h
+              have h2 : |(2 : ℝ) - 1 / 2| = 3 / 2 := by norm_num
+              rw [h2] at h
+              exact h
+          rw [hnorm]
+          simp
+  have hsum : (∑ᶠ u, ((MeromorphicOn.divisor (DirichletCharacter.LFunction χ)
+        (Metric.closedBall c (3 / 2)) u : ℤ) : ℝ)
+        * Real.log ((3 / 2) * ‖c - u‖⁻¹)) = 0 := by
+    calc (∑ᶠ u, ((MeromorphicOn.divisor (DirichletCharacter.LFunction χ)
+          (Metric.closedBall c (3 / 2)) u : ℤ) : ℝ)
+          * Real.log ((3 / 2) * ‖c - u‖⁻¹))
+        = ∑ᶠ _u, (0 : ℝ) := finsum_congr hterm
+      _ = 0 := finsum_zero
+  rw [hsum, zero_add]
+
+/-- `∫ |log ‖L‖|` on the small circle, from the Jensen average
+(`circleAverage_log_LFunction_eq`) and the sup bound
+(`LFunction_log_le_of_convexity`): write `|g| = 2·max(g,0) - g`, bound
+`∫ max(g,0)` by the sup bound, and use `∫ g = 2π·log ‖L(2+it)‖` with
+`log ‖L(2+it)‖ ≥ -log 4`. -/
+lemma integral_abs_log_LFunction_le {χ : DirichletCharacter ℂ N} (hχ : χ ≠ 1)
+    (hGRH : GRHZerosOnLine)
+    {C A : ℝ} (hC : 0 ≤ C) (hA : 0 ≤ A)
+    (hbound : ∀ z : ℂ, -1 ≤ z.re → z.re ≤ 2 →
+      ‖DirichletCharacter.LFunction χ z‖ ≤ C * ((N : ℝ) * (|z.im| + 2)) ^ A)
+    {t : ℝ} :
+    ∫ θ in (0:ℝ)..(2 * Real.pi),
+        |Real.log ‖DirichletCharacter.LFunction χ
+          (circleMap (2 + t * Complex.I) (3 / 2) θ)‖|
+      ≤ 2 * Real.pi * (2 * (max (Real.log C) 0 + 2 * A + 1) + Real.log 4)
+          * Real.log ((N : ℝ) * (|t| + 2)) := by
+  have hN2 : 2 ≤ N := by
+    by_contra hlt
+    push Not at hlt
+    interval_cases N
+    · exact (NeZero.ne 0) rfl
+    · exact hχ (Subsingleton.elim χ 1)
+  have hlog1 : (1 : ℝ) ≤ Real.log ((N : ℝ) * (|t| + 2)) := one_le_log_N_add_two hN2
+  set c : ℂ := 2 + t * Complex.I with hcdef
+  set g : ℝ → ℝ := fun θ => Real.log ‖DirichletCharacter.LFunction χ (circleMap c (3 / 2) θ)‖ with hgdef
+  set X : ℝ := (N : ℝ) * (|t| + 2) with hXdef
+  set Csup : ℝ := max (Real.log C) 0 + 2 * A + 1 with hCsupdef
+  have hCsup0 : (0 : ℝ) ≤ Csup := by
+    rw [hCsupdef]
+    have h1 := le_max_right (Real.log C) 0
+    linarith [hA]
+  have hAn : AnalyticOnNhd ℂ (DirichletCharacter.LFunction χ)
+      (Metric.closedBall c |(3 : ℝ) / 2|) := by
+    rw [show |(3 : ℝ) / 2| = 3 / 2 by norm_num]
+    intro x _
+    exact Differentiable.analyticAt (DirichletCharacter.differentiable_LFunction hχ) x
+  have hCirc : CircleIntegrable (fun z => Real.log ‖DirichletCharacter.LFunction χ z‖)
+      c (3 / 2) :=
+    (hAn.mono Metric.sphere_subset_closedBall).meromorphicOn.circleIntegrable_log_norm
+  have hInt : IntervalIntegrable g MeasureTheory.volume 0 (2 * Real.pi) := hCirc
+  have hAbs : IntervalIntegrable (fun θ => |g θ|) MeasureTheory.volume 0 (2 * Real.pi) :=
+    CircleIntegrable.abs hCirc
+  have hmax_eq : (fun θ => max (g θ) 0) = fun θ => (g θ + |g θ|) / 2 := by
+    funext θ
+    by_cases h : (0 : ℝ) ≤ g θ
+    · rw [max_eq_left h, abs_of_nonneg h]; ring
+    · rw [max_eq_right (le_of_lt (lt_of_not_ge h)),
+        abs_of_nonpos (le_of_lt (lt_of_not_ge h))]; ring
+  have hpos : IntervalIntegrable (fun θ => max (g θ) 0) MeasureTheory.volume 0 (2 * Real.pi) := by
+    rw [hmax_eq]
+    exact (hInt.add hAbs).div_const 2
+  have havg := circleAverage_log_LFunction_eq hχ hGRH (t := t)
+  rw [Real.circleAverage_def] at havg
+  have hIntg : (∫ θ in (0:ℝ)..(2 * Real.pi), g θ)
+      = 2 * Real.pi * Real.log ‖DirichletCharacter.LFunction χ c‖ := by
+    have h2π : (2 : ℝ) * Real.pi ≠ 0 := mul_ne_zero (by norm_num) Real.pi_ne_zero
+    rw [smul_eq_mul] at havg
+    have h := congrArg (fun x : ℝ => (2 * Real.pi) * x) havg
+    rw [← mul_assoc, mul_inv_cancel₀ h2π, one_mul] at h
+    exact h
+  have hpos_le : ∀ θ ∈ Set.Icc (0 : ℝ) (2 * Real.pi), max (g θ) 0 ≤ Csup * Real.log X := by
+    intro θ _
+    have h1 : g θ ≤ Csup * Real.log X := by
+      have hmem : circleMap c (3 / 2) θ ∈ Metric.sphere c (3 / 2) :=
+        circleMap_mem_sphere c (by norm_num : (0:ℝ) ≤ 3 / 2) θ
+      have h2 := LFunction_log_le_of_convexity hχ hC hA hbound (t := t)
+        (ζ := circleMap c (3 / 2) θ) (by rw [hcdef] at hmem ⊢; exact hmem)
+      exact h2
+    have h2 : (0 : ℝ) ≤ Csup * Real.log X := mul_nonneg hCsup0 (by linarith)
+    exact max_le h1 h2
+  have hIntpos : (∫ θ in (0:ℝ)..(2 * Real.pi), max (g θ) 0)
+      ≤ 2 * Real.pi * (Csup * Real.log X) := by
+    have h := intervalIntegral.integral_mono_on (show (0:ℝ) ≤ 2 * Real.pi by positivity)
+      hpos intervalIntegrable_const hpos_le
+    rw [intervalIntegral.integral_const] at h
+    simpa using h
+  have hsplit : (∫ θ in (0:ℝ)..(2 * Real.pi), |g θ|)
+      = 2 * (∫ θ in (0:ℝ)..(2 * Real.pi), max (g θ) 0)
+        - (∫ θ in (0:ℝ)..(2 * Real.pi), g θ) := by
+    have h2 : IntervalIntegrable (fun θ => 2 * max (g θ) 0) MeasureTheory.volume 0 (2 * Real.pi) :=
+      hpos.const_mul 2
+    calc (∫ θ in (0:ℝ)..(2 * Real.pi), |g θ|)
+        = ∫ θ in (0:ℝ)..(2 * Real.pi), (2 * max (g θ) 0 - g θ) := by
+          apply intervalIntegral.integral_congr
+          intro θ _
+          show |g θ| = 2 * max (g θ) 0 - g θ
+          by_cases h : (0 : ℝ) ≤ g θ
+          · rw [max_eq_left h, abs_of_nonneg h]; ring
+          · rw [max_eq_right (le_of_lt (lt_of_not_ge h)),
+              abs_of_nonpos (le_of_lt (lt_of_not_ge h))]; ring
+      _ = (∫ θ in (0:ℝ)..(2 * Real.pi), 2 * max (g θ) 0)
+          - (∫ θ in (0:ℝ)..(2 * Real.pi), g θ) :=
+          intervalIntegral.integral_sub h2 hInt
+      _ = 2 * (∫ θ in (0:ℝ)..(2 * Real.pi), max (g θ) 0)
+          - (∫ θ in (0:ℝ)..(2 * Real.pi), g θ) := by
+          rw [intervalIntegral.integral_const_mul]
+  rw [hsplit, hIntg]
+  have hLcge : - Real.log ‖DirichletCharacter.LFunction χ c‖ ≤ Real.log 4 := by
+    have h := LFunction_norm_ge_quarter_of_re_eq_two χ (t := t)
+    have hne : DirichletCharacter.LFunction χ c ≠ 0 := by
+      intro h0
+      rw [hcdef] at h0
+      rw [h0, norm_zero] at h
+      norm_num at h
+    have hpos : (0 : ℝ) < ‖DirichletCharacter.LFunction χ c‖ := norm_pos_iff.mpr hne
+    have hle : Real.log (1 / 4 : ℝ) ≤ Real.log ‖DirichletCharacter.LFunction χ c‖ :=
+      Real.log_le_log (by norm_num) h
+    rw [show Real.log (1 / 4 : ℝ) = - Real.log 4 by
+      rw [show (1 / 4 : ℝ) = 4⁻¹ by norm_num, Real.log_inv]] at hle
+    linarith
+  calc 2 * (∫ θ in (0:ℝ)..(2 * Real.pi), max (g θ) 0)
+        - 2 * Real.pi * Real.log ‖DirichletCharacter.LFunction χ c‖
+      ≤ 2 * (2 * Real.pi * (Csup * Real.log X))
+        - 2 * Real.pi * Real.log ‖DirichletCharacter.LFunction χ c‖ :=
+        sub_le_sub_right (mul_le_mul_of_nonneg_left hIntpos (by norm_num)) _
+    _ ≤ 2 * Real.pi * (2 * Csup + Real.log 4) * Real.log X := by
+          have h1 : - 2 * Real.pi * Real.log ‖DirichletCharacter.LFunction χ c‖
+              ≤ 2 * Real.pi * Real.log 4 * Real.log X := by
+            have h2 : (0 : ℝ) ≤ Real.log X := by linarith
+            have h3 : - Real.log ‖DirichletCharacter.LFunction χ c‖ ≤ Real.log 4 :=
+              hLcge
+            calc - 2 * Real.pi * Real.log ‖DirichletCharacter.LFunction χ c‖
+                = (2 * Real.pi) * (- Real.log ‖DirichletCharacter.LFunction χ c‖) := by ring
+              _ ≤ (2 * Real.pi) * Real.log 4 :=
+                  mul_le_mul_of_nonneg_left h3 (by positivity)
+              _ = 2 * Real.pi * Real.log 4 := by ring
+              _ ≤ 2 * Real.pi * Real.log 4 * Real.log X := by
+                  have h4 : (0 : ℝ) ≤ 2 * Real.pi * Real.log 4 := by positivity
+                  calc 2 * Real.pi * Real.log 4 = (2 * Real.pi * Real.log 4) * 1 := by ring
+                    _ ≤ (2 * Real.pi * Real.log 4) * Real.log X :=
+                        mul_le_mul_of_nonneg_left hlog1 h4
+          have h5 : 2 * (2 * Real.pi * (Csup * Real.log X))
+              = 2 * Real.pi * (2 * Csup) * Real.log X := by ring
+          rw [h5]
+          have h6 : 2 * Real.pi * (2 * Csup + Real.log 4) * Real.log X
+              = 2 * Real.pi * (2 * Csup) * Real.log X
+                + 2 * Real.pi * Real.log 4 * Real.log X := by ring
+          rw [h6]
+          linarith [h1]
+
+
+/-- GRH trichotomy for a zero of `L` in the small disc: if `L χ u = 0`
+with `|u - (2+it)| ≤ 3/2`, then `u.re = 1/2`. -/
+lemma LFunction_zero_re_half_of_mem_ball {χ : DirichletCharacter ℂ N} (hχ : χ ≠ 1)
+    (hGRH : GRHZerosOnLine) {t : ℝ} {u : ℂ}
+    (hu : u ∈ Metric.closedBall (2 + t * Complex.I) (3 / 2))
+    (hfu : DirichletCharacter.LFunction χ u = 0) : u.re = 1 / 2 := by
+  by_cases hle0 : u.re ≤ 0
+  · exfalso
+    have hge : (2 : ℝ) ≤ ‖(2 + t * Complex.I) - u‖ := by
+      have h := Complex.abs_re_le_norm ((2 + t * Complex.I) - u)
+      have hre : ((2 + t * Complex.I) - u).re = 2 - u.re := by simp
+      rw [hre] at h
+      calc (2 : ℝ) ≤ |2 - u.re| := by
+            rw [abs_of_nonneg (by linarith : (0 : ℝ) ≤ 2 - u.re)]
+            linarith
+        _ ≤ ‖(2 + t * Complex.I) - u‖ := h
+    have hle : ‖(2 + t * Complex.I) - u‖ ≤ 3 / 2 := by
+      have hdist : dist u (2 + t * Complex.I) ≤ 3 / 2 := Metric.mem_closedBall.mp hu
+      rw [dist_eq_norm, norm_sub_rev] at hdist
+      exact hdist
+    linarith
+  · by_cases hge1 : (1 : ℝ) ≤ u.re
+    · exfalso
+      exact (DirichletCharacter.LFunction_ne_zero_of_one_le_re χ (Or.inl hχ) hge1) hfu
+    · push Not at hge1
+      have h0 : (0 : ℝ) < u.re := lt_of_not_ge hle0
+      exact hGRH N χ u h0 hge1 hfu
+
+/-- A point of the small-disc divisor is a zero of `L`. -/
+lemma LFunction_eq_zero_of_divisor_ne_zero {χ : DirichletCharacter ℂ N} (hχ : χ ≠ 1)
+    {t : ℝ} {u : ℂ}
+    (hu : u ∈ Metric.closedBall (2 + t * Complex.I) (3 / 2))
+    (hDu : MeromorphicOn.divisor (DirichletCharacter.LFunction χ)
+        (Metric.closedBall (2 + t * Complex.I) (3 / 2)) u ≠ 0) :
+    DirichletCharacter.LFunction χ u = 0 := by
+  have hA : AnalyticOnNhd ℂ (DirichletCharacter.LFunction χ)
+      (Metric.closedBall (2 + t * Complex.I) (3 / 2)) := by
+    intro x _
+    exact Differentiable.analyticAt (DirichletCharacter.differentiable_LFunction hχ) x
+  by_contra hne'
+  have hord : analyticOrderAt (DirichletCharacter.LFunction χ) u = 0 :=
+    (AnalyticAt.analyticOrderAt_eq_zero (hA u hu)).mpr hne'
+  have hD0 : MeromorphicOn.divisor (DirichletCharacter.LFunction χ)
+      (Metric.closedBall (2 + t * Complex.I) (3 / 2)) u = 0 := by
+    have h := MeromorphicOn.AnalyticOnNhd.divisor_apply hA hu
+    rw [hord] at h
+    simpa using h
+  exact hDu hD0
+
+/-- Radius-`3/2` disc zero count with an explicit constant in terms of the
+convexity witnesses: the multiplicity-weighted number of zeros of `L` in
+`|u - (2+it)| ≤ 3/2` is `≤ K * log (N(|t|+2))` with
+`K = (log (4(2+C)) + A*log(5/2) + A) / log (5/3)`. This is the `(D1)`
+proof (`interval_zero_count_of_convexity`) rerun at `r = 3/2` (so
+`R/r = 5/3`) instead of `r = 2`. -/
+lemma interval_zero_count_three_half {χ : DirichletCharacter ℂ N} (hχ : χ ≠ 1)
+    {C A : ℝ} (hC : 0 ≤ C) (hA : 0 ≤ A)
+    (hbound : ∀ z : ℂ, -1 ≤ z.re → z.re ≤ 2 →
+      ‖DirichletCharacter.LFunction χ z‖ ≤ C * ((N : ℝ) * (|z.im| + 2)) ^ A)
+    {t : ℝ} :
+    ((∑ᶠ u, MeromorphicOn.divisor (DirichletCharacter.LFunction χ)
+        (Metric.closedBall (2 + t * Complex.I) (3 / 2)) u : ℤ) : ℝ)
+      ≤ ((Real.log (4 * (2 + C)) + A * Real.log (5 / 2) + A) / Real.log (5 / 3))
+          * Real.log ((N : ℝ) * (|t| + 2)) := by
+  have hN2 : 2 ≤ N := by
+    by_contra hlt
+    push Not at hlt
+    interval_cases N
+    · exact (NeZero.ne 0) rfl
+    · exact hχ (Subsingleton.elim χ 1)
+  have hlogN : (1 : ℝ) ≤ Real.log ((N : ℝ) * (|t| + 2)) := one_le_log_N_add_two hN2
+  set X : ℝ := (N : ℝ) * (|t| + 5) with hXdef
+  have hX1 : (1 : ℝ) ≤ X := by
+    rw [hXdef]
+    calc (1 : ℝ) ≤ 2 * 5 := by norm_num
+      _ ≤ (N : ℝ) * (|t| + 5) :=
+          mul_le_mul (by exact_mod_cast hN2) (by linarith [abs_nonneg t])
+            (by norm_num) (by positivity)
+  have hXrpow : (1 : ℝ) ≤ X ^ A := Real.one_le_rpow hX1 hA
+  set M : ℝ := max 2 (C * X ^ A) with hMdef
+  have hM : (1 : ℝ) ≤ M := by
+    rw [hMdef]
+    exact le_trans (by norm_num) (le_max_left _ _)
+  have hsup : ∀ z ∈ Metric.sphere (2 + t * Complex.I) (5 / 2),
+      ‖DirichletCharacter.LFunction χ z‖ ≤ M := by
+    intro z hz
+    rw [Metric.mem_sphere, dist_eq_norm] at hz
+    have hre : |z.re - 2| ≤ 5 / 2 := by
+      have h := Complex.abs_re_le_norm (z - (2 + t * Complex.I))
+      rw [hz] at h
+      have h2 : (z - (2 + t * Complex.I)).re = z.re - 2 := by simp
+      rwa [h2] at h
+    have him : |z.im - t| ≤ 5 / 2 := by
+      have h := Complex.abs_im_le_norm (z - (2 + t * Complex.I))
+      rw [hz] at h
+      have h2 : (z - (2 + t * Complex.I)).im = z.im - t := by simp
+      rwa [h2] at h
+    have hre1 : (-1 : ℝ) ≤ z.re := by
+      have h3 := neg_abs_le (z.re - 2)
+      linarith
+    have him2 : |z.im| ≤ |t| + 5 / 2 := by
+      calc |z.im| = |(z.im - t) + t| := by rw [sub_add_cancel]
+        _ ≤ |z.im - t| + |t| := abs_add_le _ _
+        _ ≤ 5 / 2 + |t| := by linarith [him]
+        _ = |t| + 5 / 2 := by ring
+    by_cases hz2 : z.re ≤ 2
+    · have hb := hbound z hre1 hz2
+      have hmono : (N : ℝ) * (|z.im| + 2) ≤ X := by
+        rw [hXdef]
+        apply mul_le_mul_of_nonneg_left _ (by positivity)
+        linarith [him2, abs_nonneg t]
+      have hrpow : ((N : ℝ) * (|z.im| + 2)) ^ A ≤ X ^ A :=
+        Real.rpow_le_rpow (by positivity) hmono hA
+      calc ‖DirichletCharacter.LFunction χ z‖
+          ≤ C * ((N : ℝ) * (|z.im| + 2)) ^ A := hb
+        _ ≤ C * X ^ A := mul_le_mul_of_nonneg_left hrpow hC
+        _ ≤ M := by rw [hMdef]; exact le_max_right _ _
+    · push Not at hz2
+      have hb := LFunction_norm_le_of_two_le_re χ (by linarith : (2 : ℝ) ≤ z.re)
+      calc ‖DirichletCharacter.LFunction χ z‖ ≤ Real.pi ^ 2 / 6 := hb
+        _ ≤ 2 := by
+            have hpi : Real.pi ^ 2 ≤ 12 := by
+              have h := Real.pi_lt_d2
+              have hpos := Real.pi_pos
+              nlinarith [h, hpos]
+            linarith
+        _ ≤ M := by rw [hMdef]; exact le_max_left _ _
+  have hsup' : ∀ z ∈ Metric.sphere (2 + t * Complex.I) |(5 : ℝ) / 2|,
+      ‖DirichletCharacter.LFunction χ z‖ ≤ M := by
+    intro z hz
+    rw [show |(5 : ℝ) / 2| = 5 / 2 by norm_num] at hz
+    exact hsup z hz
+  have hAanalytic : AnalyticOnNhd ℂ (DirichletCharacter.LFunction χ)
+      (Metric.closedBall (2 + t * Complex.I) |(5 : ℝ) / 2|) := by
+    rw [show |(5 : ℝ) / 2| = 5 / 2 by norm_num]
+    intro x _
+    exact Differentiable.analyticAt (DirichletCharacter.differentiable_LFunction hχ) x
+  have hLcne : DirichletCharacter.LFunction χ (2 + t * Complex.I) ≠ 0 := by
+    have h := LFunction_norm_ge_quarter_of_re_eq_two χ (t := t)
+    intro h0
+    rw [h0, norm_zero] at h
+    norm_num at h
+  have hcount := AnalyticOnNhd.sum_divisor_le (c := 2 + t * Complex.I) (r := 3 / 2)
+    (R := 5 / 2) (f := DirichletCharacter.LFunction χ) (by norm_num) (by norm_num)
+    hM hAanalytic hLcne hsup'
+  rw [show |(3 : ℝ) / 2| = 3 / 2 by norm_num,
+    show (5 : ℝ) / 2 / (3 / 2) = 5 / 3 by norm_num] at hcount
+  have hlog : Real.log (M / ‖DirichletCharacter.LFunction χ (2 + t * Complex.I)‖)
+      ≤ Real.log (4 * M) := by
+    apply Real.log_le_log (by positivity)
+    have hge := LFunction_norm_ge_quarter_of_re_eq_two χ (t := t)
+    have hpos : (0 : ℝ) < ‖DirichletCharacter.LFunction χ (2 + t * Complex.I)‖ :=
+      norm_pos_iff.mpr hLcne
+    rw [div_le_iff₀ hpos]
+    have h1 : (1 : ℝ) / 4 * (4 * M)
+        ≤ ‖DirichletCharacter.LFunction χ (2 + t * Complex.I)‖ * (4 * M) :=
+      mul_le_mul_of_nonneg_right hge (by positivity)
+    have h2 : (1 : ℝ) / 4 * (4 * M) = M := by ring
+    rw [h2] at h1
+    calc M ≤ ‖DirichletCharacter.LFunction χ (2 + t * Complex.I)‖ * (4 * M) := h1
+      _ = 4 * M * ‖DirichletCharacter.LFunction χ (2 + t * Complex.I)‖ := by ring
+  have h4M : (4 : ℝ) * M ≤ 4 * (2 + C) * X ^ A := by
+    rw [hMdef]
+    have h1 : (2 : ℝ) ≤ (2 + C) * X ^ A := by
+      calc (2 : ℝ) = 2 * 1 := by ring
+        _ ≤ 2 * X ^ A :=
+            mul_le_mul_of_nonneg_left hXrpow (by norm_num)
+        _ ≤ (2 + C) * X ^ A :=
+            mul_le_mul_of_nonneg_right (by linarith [hC]) (by positivity)
+    have h2 : C * X ^ A ≤ (2 + C) * X ^ A :=
+      mul_le_mul_of_nonneg_right (by linarith [hC]) (by positivity)
+    have h3 := max_le h1 h2
+    calc (4 : ℝ) * max 2 (C * X ^ A) ≤ 4 * ((2 + C) * X ^ A) :=
+          mul_le_mul_of_nonneg_left h3 (by norm_num)
+      _ = 4 * (2 + C) * X ^ A := by ring
+  have hlog4M : Real.log (4 * M) ≤ Real.log (4 * (2 + C) * X ^ A) :=
+    Real.log_le_log (by positivity) h4M
+  have hlogX : Real.log X ≤ Real.log (5 / 2) + Real.log ((N : ℝ) * (|t| + 2)) := by
+    have hle : X ≤ (5 / 2) * ((N : ℝ) * (|t| + 2)) := by
+      rw [hXdef]
+      have h1 : (N : ℝ) * (|t| + 5) ≤ (N : ℝ) * ((5 / 2) * (|t| + 2)) := by
+        apply mul_le_mul_of_nonneg_left _ (by positivity)
+        have h2 := abs_nonneg t
+        linarith
+      calc (N : ℝ) * (|t| + 5) ≤ (N : ℝ) * ((5 / 2) * (|t| + 2)) := h1
+        _ = (5 / 2) * ((N : ℝ) * (|t| + 2)) := by ring
+    calc Real.log X ≤ Real.log ((5 / 2) * ((N : ℝ) * (|t| + 2))) :=
+          Real.log_le_log (by positivity) hle
+      _ = Real.log (5 / 2) + Real.log ((N : ℝ) * (|t| + 2)) :=
+          Real.log_mul (by norm_num) (by positivity)
+  have hlog4M2 : Real.log (4 * (2 + C) * X ^ A)
+      = Real.log (4 * (2 + C)) + A * Real.log X := by
+    rw [Real.log_mul (by positivity) (by positivity), Real.log_rpow (by positivity)]
+  calc ((∑ᶠ u, MeromorphicOn.divisor (DirichletCharacter.LFunction χ)
+          (Metric.closedBall (2 + t * Complex.I) (3 / 2)) u : ℤ) : ℝ)
+      ≤ Real.log (4 * M) / Real.log (5 / 3) :=
+        le_trans hcount
+          (div_le_div_of_nonneg_right hlog
+            (Real.log_nonneg (by norm_num : (1 : ℝ) ≤ 5 / 3)))
+    _ ≤ (Real.log (4 * (2 + C)) + A * Real.log (5 / 2) + A)
+          * Real.log ((N : ℝ) * (|t| + 2)) / Real.log (5 / 3) := by
+        apply div_le_div_of_nonneg_right _ (Real.log_nonneg (by norm_num : (1 : ℝ) ≤ 5 / 3))
+        calc Real.log (4 * M) ≤ Real.log (4 * (2 + C)) + A * Real.log X := by
+              rw [← hlog4M2]; exact hlog4M
+          _ ≤ Real.log (4 * (2 + C))
+                + A * (Real.log (5 / 2) + Real.log ((N : ℝ) * (|t| + 2))) :=
+              add_le_add le_rfl (mul_le_mul_of_nonneg_left hlogX hA)
+          _ ≤ (Real.log (4 * (2 + C)) + A * Real.log (5 / 2) + A)
+                * Real.log ((N : ℝ) * (|t| + 2)) := by
+              have hc1 : Real.log (4 * (2 + C))
+                  ≤ Real.log (4 * (2 + C)) * Real.log ((N : ℝ) * (|t| + 2)) := by
+                have h0 : (0 : ℝ) ≤ Real.log (4 * (2 + C)) := by
+                  apply Real.log_nonneg
+                  have h2 : (8 : ℝ) ≤ 4 * (2 + C) := by linarith [hC]
+                  linarith
+                calc Real.log (4 * (2 + C)) = Real.log (4 * (2 + C)) * 1 := by ring
+                  _ ≤ Real.log (4 * (2 + C)) * Real.log ((N : ℝ) * (|t| + 2)) :=
+                      mul_le_mul_of_nonneg_left hlogN h0
+              have hc2 : A * Real.log (5 / 2)
+                  ≤ A * Real.log (5 / 2) * Real.log ((N : ℝ) * (|t| + 2)) := by
+                calc A * Real.log (5 / 2) = (A * Real.log (5 / 2)) * 1 := by ring
+                  _ ≤ (A * Real.log (5 / 2)) * Real.log ((N : ℝ) * (|t| + 2)) :=
+                      mul_le_mul_of_nonneg_left hlogN
+                        (mul_nonneg hA (Real.log_nonneg (by norm_num : (1 : ℝ) ≤ 5 / 2)))
+              have hc3 : A * (Real.log (5 / 2) + Real.log ((N : ℝ) * (|t| + 2)))
+                  = A * Real.log (5 / 2)
+                    + A * Real.log ((N : ℝ) * (|t| + 2)) := by ring
+              rw [hc3]
+              have hexp : (Real.log (4 * (2 + C)) + A * Real.log (5 / 2) + A)
+                    * Real.log ((N : ℝ) * (|t| + 2))
+                  = Real.log (4 * (2 + C)) * Real.log ((N : ℝ) * (|t| + 2))
+                    + A * Real.log (5 / 2) * Real.log ((N : ℝ) * (|t| + 2))
+                    + A * Real.log ((N : ℝ) * (|t| + 2)) := by ring
+              rw [hexp]
+              linarith [hc1, hc2]
+    _ = ((Real.log (4 * (2 + C)) + A * Real.log (5 / 2) + A) / Real.log (5 / 3))
+          * Real.log ((N : ℝ) * (|t| + 2)) := by
+        rw [div_mul_eq_mul_div]
+
+/-- Pointwise bound for the (B1) kernel on the small disc: with
+`ζ = circleMap (2+it) (3/2) θ` and `‖s - (2+it)‖ ≤ 3/2 - ε`, the kernel
+`2(ζ - c)/(ζ - s)²` has norm `≤ 3/ε²`, since `‖ζ - c‖ = 3/2` and
+`‖ζ - s‖ ≥ ε` by the triangle inequality. -/
+lemma diffPoissonKernel_norm_le {ε : ℝ} (hε : 0 < ε) {t : ℝ} {s : ℂ}
+    (hs : ‖s - (2 + t * Complex.I)‖ ≤ 3 / 2 - ε) {θ : ℝ} :
+    ‖2 * (circleMap (2 + t * Complex.I) (3 / 2) θ - (2 + t * Complex.I))
+      / (circleMap (2 + t * Complex.I) (3 / 2) θ - s) ^ 2‖ ≤ 3 / ε ^ 2 := by
+  have hζnorm : ‖circleMap (2 + t * Complex.I) (3 / 2) θ - (2 + t * Complex.I)‖ = 3 / 2 := by
+    have hζ : circleMap (2 + t * Complex.I) (3 / 2) θ - (2 + t * Complex.I)
+        = ((3 / 2 : ℝ) : ℂ) * Complex.exp (θ * Complex.I) := by
+      show (2 + t * Complex.I) + ((3 / 2 : ℝ) : ℂ) * Complex.exp (θ * Complex.I)
+          - (2 + t * Complex.I) = _
+      ring
+    rw [hζ, norm_mul, Complex.norm_exp_ofReal_mul_I, mul_one, Complex.norm_real,
+      Real.norm_eq_abs, abs_of_pos (by norm_num : (0 : ℝ) < 3 / 2)]
+  have hzv : ε ≤ ‖circleMap (2 + t * Complex.I) (3 / 2) θ - s‖ := by
+    have htri := norm_sub_norm_le
+      (circleMap (2 + t * Complex.I) (3 / 2) θ - (2 + t * Complex.I)) (s - (2 + t * Complex.I))
+    have heq : (circleMap (2 + t * Complex.I) (3 / 2) θ - (2 + t * Complex.I))
+        - (s - (2 + t * Complex.I))
+        = circleMap (2 + t * Complex.I) (3 / 2) θ - s := by ring
+    rw [heq, hζnorm] at htri
+    have h1 : (3 / 2 : ℝ) - ‖s - (2 + t * Complex.I)‖
+        ≤ ‖circleMap (2 + t * Complex.I) (3 / 2) θ - s‖ := by
+      have h2 := le_abs_self ((3 / 2 : ℝ) - ‖s - (2 + t * Complex.I)‖)
+      linarith [h2, htri]
+    linarith [h1, hs]
+  have h2n : ‖(2 : ℂ)‖ = 2 := by norm_num
+  rw [norm_div, norm_mul, hζnorm, norm_pow, h2n]
+  have h3 : (2 : ℝ) * (3 / 2) = 3 := by norm_num
+  rw [h3]
+  apply div_le_div_of_nonneg_left (by norm_num : (0 : ℝ) ≤ 3)
+    (by positivity : (0 : ℝ) < ε ^ 2)
+  exact pow_le_pow_left₀ (by linarith [hε]) hzv 2
+
+/-- The (B1) zero sum on the small disc, under GRH: every contributing
+zero has `Re u = 1/2`, so each Blaschke term is `≤ 2/ε` (the two
+summands are each `≤ 1/ε`), and the multiplicity-weighted count is
+`O(log (N(|t|+2)))` by `interval_zero_count_three_half`. -/
+lemma zero_sum_bound {χ : DirichletCharacter ℂ N} (hχ : χ ≠ 1) (hGRH : GRHZerosOnLine)
+    {C A : ℝ} (hC : 0 ≤ C) (hA : 0 ≤ A)
+    (hbound : ∀ z : ℂ, -1 ≤ z.re → z.re ≤ 2 →
+      ‖DirichletCharacter.LFunction χ z‖ ≤ C * ((N : ℝ) * (|z.im| + 2)) ^ A)
+    {ε t : ℝ} (hε : 0 < ε) {s : ℂ}
+    (hs1 : 1 / 2 + ε ≤ s.re) (hs2 : s.re ≤ 2) (hst : s.im = t) :
+    ‖∑ᶠ u, ((MeromorphicOn.divisor (DirichletCharacter.LFunction χ)
+          (Metric.closedBall (2 + t * Complex.I) (3 / 2)) u : ℤ) : ℂ)
+        * (1 / (s - u) + conj (u - (2 + t * Complex.I))
+          / ((((3 / 2 : ℝ) : ℂ)) ^ 2 - conj (u - (2 + t * Complex.I))
+            * (s - (2 + t * Complex.I))))‖
+      ≤ (2 / ε) * (((Real.log (4 * (2 + C)) + A * Real.log (5 / 2) + A) / Real.log (5 / 3))
+          * Real.log ((N : ℝ) * (|t| + 2))) := by
+  set c : ℂ := 2 + t * Complex.I with hcdef
+  set D : Function.locallyFinsuppWithin (Metric.closedBall c (3 / 2)) ℤ :=
+    MeromorphicOn.divisor (DirichletCharacter.LFunction χ)
+      (Metric.closedBall c (3 / 2)) with hDdef
+  have hfin : D.support.Finite := D.finiteSupport (isCompact_closedBall c (3 / 2))
+  have hsupp : (fun u => ((D u : ℤ) : ℂ) * (1 / (s - u) + conj (u - c)
+        / ((((3 / 2 : ℝ) : ℂ)) ^ 2 - conj (u - c) * (s - c)))).support
+      ⊆ hfin.toFinset := by
+    intro u hu
+    have hu' : ((D u : ℤ) : ℂ) * (1 / (s - u) + conj (u - c)
+          / ((((3 / 2 : ℝ) : ℂ)) ^ 2 - conj (u - c) * (s - c))) ≠ 0 :=
+      Function.mem_support.mp hu
+    rw [Finset.mem_coe, hfin.mem_toFinset, Function.mem_support]
+    intro hDu0
+    exact hu' (by simp [hDu0])
+  rw [finsum_eq_sum_of_support_subset _ hsupp]
+  have hβbound : ∀ u ∈ hfin.toFinset,
+      ‖1 / (s - u) + conj (u - c)
+        / ((((3 / 2 : ℝ) : ℂ)) ^ 2 - conj (u - c) * (s - c))‖ ≤ 2 / ε := by
+    intro u hu
+    have huD : D u ≠ 0 := by
+      have hmem : u ∈ D.support := hfin.mem_toFinset.mp hu
+      exact Function.mem_support.mp hmem
+    have huCB : u ∈ Metric.closedBall c (3 / 2) :=
+      D.supportWithinDomain (hfin.mem_toFinset.mp hu)
+    rw [hcdef] at huCB
+    have hfu : DirichletCharacter.LFunction χ u = 0 :=
+      LFunction_eq_zero_of_divisor_ne_zero hχ huCB (by rw [hDdef, hcdef] at huD; exact huD)
+    have hre12 : u.re = 1 / 2 := LFunction_zero_re_half_of_mem_ball hχ hGRH huCB hfu
+    have hsu : ε ≤ ‖s - u‖ := by
+      have h := Complex.abs_re_le_norm (s - u)
+      have hre : (s - u).re = s.re - u.re := by simp
+      rw [hre, hre12] at h
+      have habs : |s.re - 1 / 2| = s.re - 1 / 2 := abs_of_nonneg (by linarith)
+      rw [habs] at h
+      linarith
+    have hb1 : ‖1 / (s - u)‖ ≤ 1 / ε := by
+      rw [norm_div, norm_one]
+      exact one_div_le_one_div_of_le hε hsu
+    have hb2 : ‖conj (u - c) / ((((3 / 2 : ℝ) : ℂ)) ^ 2 - conj (u - c) * (s - c))‖
+        ≤ 1 / ε := by
+      rw [norm_div]
+      have hnum : ‖conj (u - c)‖ ≤ 3 / 2 := by
+        rw [Complex.norm_conj]
+        have hdist : dist u c ≤ 3 / 2 := Metric.mem_closedBall.mp huCB
+        rw [dist_eq_norm] at hdist
+        exact hdist
+      have hsc : ‖s - c‖ ≤ 3 / 2 - ε := by
+        calc ‖s - c‖ ≤ |(s - c).re| + |(s - c).im| := Complex.norm_le_abs_re_add_abs_im _
+          _ = |s.re - 2| + 0 := by
+              have hre : (s - c).re = s.re - 2 := by simp [hcdef]
+              have him : (s - c).im = 0 := by simp [hcdef, hst]
+              rw [hre, him, abs_zero, add_zero]
+          _ = 2 - s.re := by
+              rw [abs_of_nonpos (by linarith : s.re - 2 ≤ 0)]; ring
+          _ ≤ 3 / 2 - ε := by linarith
+      have hden : (3 / 2) * ε ≤ ‖(((3 / 2 : ℝ) : ℂ)) ^ 2 - conj (u - c) * (s - c)‖ := by
+        have ha : ‖(((3 / 2 : ℝ) : ℂ)) ^ 2‖ = (3 / 2 : ℝ) ^ 2 := by
+          rw [norm_pow]
+          have hnorm : ‖(((3 / 2 : ℝ) : ℂ))‖ = 3 / 2 := by
+            rw [Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg (by norm_num)]
+          rw [hnorm]
+        have hb : ‖conj (u - c) * (s - c)‖ ≤ (3 / 2) * (3 / 2 - ε) := by
+          rw [norm_mul]
+          exact mul_le_mul hnum hsc (norm_nonneg _) (by norm_num)
+        have htri := norm_sub_norm_le ((((3 / 2 : ℝ) : ℂ)) ^ 2) (conj (u - c) * (s - c))
+        rw [ha] at htri
+        have h4 : (3 / 2 : ℝ) ^ 2 - (3 / 2) * (3 / 2 - ε) = (3 / 2) * ε := by ring
+        linarith [htri, hb, h4]
+      have hdenpos : (0 : ℝ) < ‖(((3 / 2 : ℝ) : ℂ)) ^ 2 - conj (u - c) * (s - c)‖ := by
+        have hpos : (0 : ℝ) < (3 / 2) * ε := by positivity
+        linarith [hden, hpos]
+      rw [div_le_iff₀ hdenpos]
+      calc ‖conj (u - c)‖ ≤ 3 / 2 := hnum
+        _ = (1 / ε) * ((3 / 2) * ε) := by field_simp
+        _ ≤ (1 / ε) * ‖(((3 / 2 : ℝ) : ℂ)) ^ 2 - conj (u - c) * (s - c)‖ :=
+            mul_le_mul_of_nonneg_left hden (by positivity)
+    calc ‖1 / (s - u) + conj (u - c)
+            / ((((3 / 2 : ℝ) : ℂ)) ^ 2 - conj (u - c) * (s - c))‖
+      ≤ ‖1 / (s - u)‖ + ‖conj (u - c)
+            / ((((3 / 2 : ℝ) : ℂ)) ^ 2 - conj (u - c) * (s - c))‖ := norm_add_le _ _
+      _ ≤ 1 / ε + 1 / ε := add_le_add hb1 hb2
+      _ = 2 / ε := by ring
+  calc ‖∑ u ∈ hfin.toFinset, ((D u : ℤ) : ℂ) * (1 / (s - u) + conj (u - c)
+          / ((((3 / 2 : ℝ) : ℂ)) ^ 2 - conj (u - c) * (s - c)))‖
+      ≤ ∑ u ∈ hfin.toFinset, ‖((D u : ℤ) : ℂ) * (1 / (s - u) + conj (u - c)
+          / ((((3 / 2 : ℝ) : ℂ)) ^ 2 - conj (u - c) * (s - c)))‖ := norm_sum_le _ _
+    _ = ∑ u ∈ hfin.toFinset, ((D u : ℤ) : ℝ) * ‖1 / (s - u) + conj (u - c)
+          / ((((3 / 2 : ℝ) : ℂ)) ^ 2 - conj (u - c) * (s - c))‖ := by
+        apply Finset.sum_congr rfl
+        intro u _
+        rw [norm_mul]
+        congr 1
+        have hnn : (0 : ℤ) ≤ D u := by
+          by_cases huCB : u ∈ Metric.closedBall c (3 / 2)
+          · have hA : AnalyticOnNhd ℂ (DirichletCharacter.LFunction χ)
+                (Metric.closedBall c (3 / 2)) := by
+              intro x _
+              exact Differentiable.analyticAt (DirichletCharacter.differentiable_LFunction hχ) x
+            rw [hDdef, MeromorphicOn.AnalyticOnNhd.divisor_apply hA huCB]
+            simp
+          · rw [hDdef, MeromorphicOn.divisor_def]
+            simp [huCB]
+        have hcast : (((D u : ℤ) : ℂ)) = (((D u : ℤ) : ℝ) : ℂ) := by
+          push_cast
+          ring
+        rw [hcast, Complex.norm_real, Real.norm_eq_abs,
+          abs_of_nonneg (by exact_mod_cast hnn)]
+    _ ≤ ∑ u ∈ hfin.toFinset, ((D u : ℤ) : ℝ) * (2 / ε) := by
+        apply Finset.sum_le_sum
+        intro u hu
+        have hnn : (0 : ℤ) ≤ D u := by
+          by_cases huCB : u ∈ Metric.closedBall c (3 / 2)
+          · have hA : AnalyticOnNhd ℂ (DirichletCharacter.LFunction χ)
+                (Metric.closedBall c (3 / 2)) := by
+              intro x _
+              exact Differentiable.analyticAt (DirichletCharacter.differentiable_LFunction hχ) x
+            rw [hDdef, MeromorphicOn.AnalyticOnNhd.divisor_apply hA huCB]
+            simp
+          · rw [hDdef, MeromorphicOn.divisor_def]
+            simp [huCB]
+        exact mul_le_mul_of_nonneg_left (hβbound u hu) (by exact_mod_cast hnn)
+    _ = (∑ u ∈ hfin.toFinset, ((D u : ℤ) : ℝ)) * (2 / ε) := by
+        rw [Finset.sum_mul]
+    _ = (∑ᶠ u, ((D u : ℤ) : ℝ)) * (2 / ε) := by
+        have h1 : (∑ᶠ u, ((D u : ℤ) : ℝ)) = ∑ u ∈ hfin.toFinset, ((D u : ℤ) : ℝ) :=
+          finsum_eq_sum_of_support_subset _ (by
+            intro u hu
+            have hDu0 : D u ≠ 0 := by
+              intro h0
+              exact (Function.mem_support.mp hu) (by simp [h0])
+            exact hfin.mem_toFinset.mpr (Function.mem_support.mpr hDu0))
+        have h2 : (∑ u ∈ hfin.toFinset, ((D u : ℤ) : ℝ))
+            = ((∑ u ∈ hfin.toFinset, D u : ℤ) : ℝ) := by
+          rw [Int.cast_sum]
+        have h3 : (∑ u ∈ hfin.toFinset, D u : ℤ) = ∑ᶠ u, D u :=
+          (finsum_eq_sum_of_support_subset D (by
+            intro u hu
+            exact hfin.mem_toFinset.mpr hu)).symm
+        rw [h1, h2, h3]
+    _ ≤ (((Real.log (4 * (2 + C)) + A * Real.log (5 / 2) + A) / Real.log (5 / 3))
+          * Real.log ((N : ℝ) * (|t| + 2))) * (2 / ε) := by
+        apply mul_le_mul_of_nonneg_right _ (by positivity)
+        have hcntR : (∑ᶠ u, ((D u : ℤ) : ℝ))
+            ≤ ((Real.log (4 * (2 + C)) + A * Real.log (5 / 2) + A) / Real.log (5 / 3))
+                * Real.log ((N : ℝ) * (|t| + 2)) := by
+          have h1 : (∑ᶠ u, ((D u : ℤ) : ℝ)) = ∑ u ∈ hfin.toFinset, ((D u : ℤ) : ℝ) :=
+            finsum_eq_sum_of_support_subset _ (by
+              intro u hu
+              have hDu0 : D u ≠ 0 := by
+                intro h0
+                exact (Function.mem_support.mp hu) (by simp [h0])
+              exact hfin.mem_toFinset.mpr (Function.mem_support.mpr hDu0))
+          have h2 : (∑ u ∈ hfin.toFinset, ((D u : ℤ) : ℝ))
+              = ((∑ u ∈ hfin.toFinset, D u : ℤ) : ℝ) := by
+            rw [Int.cast_sum]
+          have h3 : (∑ u ∈ hfin.toFinset, D u : ℤ) = ∑ᶠ u, D u :=
+            (finsum_eq_sum_of_support_subset D (by
+              intro u hu
+              exact hfin.mem_toFinset.mpr hu)).symm
+          rw [h1, h2, h3, hDdef]
+          have hcnt := interval_zero_count_three_half hχ hC hA hbound (t := t)
+          exact hcnt
+        exact hcntR
+    _ = (2 / ε) * (((Real.log (4 * (2 + C)) + A * Real.log (5 / 2) + A) / Real.log (5 / 3))
+          * Real.log ((N : ℝ) * (|t| + 2))) := by ring
+
+/-- The (B) bound for `ε ∈ [1/2, 1]`, proved directly for `L` via (B1)
+on the disc `centre 2 + s.im·I`, `R = 3/2`: the Jensen average
+(`circleAverage_log_LFunction_eq`) plus the integral bound
+(`integral_abs_log_LFunction_le`), the kernel bound
+(`diffPoissonKernel_norm_le`) and the zero-sum bound
+(`zero_sum_bound`). The kernel contributes `3/ε²`, absorbed as `6/ε`
+using `ε ≥ 1/2`. The full `ε ∈ (0,1]` range is NOT claimed here: the
+negative-part integral estimate loses a `log (1/ε)` factor (see
+E-TRACE §14); the remaining blocker is stated separately as
+`logDerivOffLineBound_full_eps_blocker` below. -/
+theorem logDeriv_offLine_fixed_eps {χ : DirichletCharacter ℂ N} (hχ : χ ≠ 1)
+    (hGRH : GRHZerosOnLine) :
+    ∃ C₀ : ℝ, 0 ≤ C₀ ∧ ∀ ε : ℝ, 1 / 2 ≤ ε → ε ≤ 1 → ∀ s : ℂ,
+      1 / 2 + ε ≤ s.re → s.re ≤ 2 →
+      ‖deriv (DirichletCharacter.LFunction χ) s / DirichletCharacter.LFunction χ s‖
+        ≤ (C₀ / ε) * (Real.log ((N : ℝ) * (|s.im| + 2))) ^ 2 := by
+  obtain ⟨C, A, hC, hA, hbound⟩ := LFunctionConvexityBound_of_ne_one hχ
+  set Csup : ℝ := max (Real.log C) 0 + 2 * A + 1 with hCsupdef
+  set Kcount : ℝ := (Real.log (4 * (2 + C)) + A * Real.log (5 / 2) + A) / Real.log (5 / 3)
+    with hKcountdef
+  have hCsup0 : (0 : ℝ) ≤ Csup := by
+    rw [hCsupdef]
+    have h1 : (0 : ℝ) ≤ max (Real.log C) 0 := le_max_right _ _
+    have h2 : (0 : ℝ) ≤ 2 * A := by linarith
+    linarith
+  have hKcount0 : (0 : ℝ) ≤ Kcount := by
+    rw [hKcountdef]
+    apply div_nonneg _ (Real.log_nonneg (by norm_num : (1 : ℝ) ≤ 5 / 3))
+    have h1 : (0 : ℝ) ≤ Real.log (4 * (2 + C)) := by
+      apply Real.log_nonneg
+      have h2 : (8 : ℝ) ≤ 4 * (2 + C) := by linarith [hC]
+      linarith
+    have h2 : (0 : ℝ) ≤ A * Real.log (5 / 2) :=
+      mul_nonneg hA (Real.log_nonneg (by norm_num : (1 : ℝ) ≤ 5 / 2))
+    linarith
+  have hlog4 : (0 : ℝ) ≤ Real.log 4 := Real.log_nonneg (by norm_num)
+  refine ⟨6 * (2 * Csup + Real.log 4) + 2 * Kcount, by linarith,
+    fun ε hεhalf hε1 s hs1 hs2 => ?_⟩
+  have hε0 : (0 : ℝ) < ε := by linarith
+  have hεne : ε ≠ 0 := ne_of_gt hε0
+  have hN2 : 2 ≤ N := by
+    by_contra hlt
+    push Not at hlt
+    interval_cases N
+    · exact (NeZero.ne 0) rfl
+    · exact hχ (Subsingleton.elim χ 1)
+  have hlog1 : (1 : ℝ) ≤ Real.log ((N : ℝ) * (|s.im| + 2)) := one_le_log_N_add_two hN2
+  set c : ℂ := 2 + s.im * Complex.I with hcdef
+  have hLsne : DirichletCharacter.LFunction χ s ≠ 0 := by
+    by_contra h0
+    by_cases h1 : (1 : ℝ) ≤ s.re
+    · exact (DirichletCharacter.LFunction_ne_zero_of_one_le_re χ (Or.inl hχ) h1) h0
+    · push Not at h1
+      have h0' : (0 : ℝ) < s.re := by linarith
+      have heq : s.re = 1 / 2 := hGRH N χ s h0' h1 h0
+      linarith
+  have hLcne : DirichletCharacter.LFunction χ c ≠ 0 := by
+    have h := LFunction_norm_ge_quarter_of_re_eq_two χ (t := s.im)
+    rw [← hcdef] at h
+    intro h0
+    rw [h0, norm_zero] at h
+    norm_num at h
+  have hsc : ‖s - c‖ ≤ 3 / 2 - ε := by
+    calc ‖s - c‖ ≤ |(s - c).re| + |(s - c).im| := Complex.norm_le_abs_re_add_abs_im _
+      _ = |s.re - 2| + 0 := by
+          have hre : (s - c).re = s.re - 2 := by simp [hcdef]
+          have him : (s - c).im = 0 := by simp [hcdef]
+          rw [hre, him, abs_zero, add_zero]
+      _ = 2 - s.re := by
+          rw [abs_of_nonpos (by linarith : s.re - 2 ≤ 0)]; ring
+      _ ≤ 3 / 2 - ε := by linarith
+  have hsball : s ∈ Metric.ball c (3 / 2) := by
+    rw [Metric.mem_ball, dist_eq_norm]
+    linarith [hsc, hε0]
+  have hAnalytic : AnalyticOnNhd ℂ (DirichletCharacter.LFunction χ)
+      (Metric.closedBall c (3 / 2)) := by
+    intro x _
+    exact Differentiable.analyticAt (DirichletCharacter.differentiable_LFunction hχ) x
+  have hPJ := differentiatedPoissonJensen_proof (R := 3 / 2) (c := c)
+    (f := DirichletCharacter.LFunction χ) (by norm_num) hAnalytic hLcne s hsball hLsne
+  have hKern : ∀ θ : ℝ,
+      2 * ((((3 / 2 : ℝ) : ℂ)) ^ 2 - conj (s - c) * ((3 / 2 : ℝ) : ℂ) * Complex.exp (θ * Complex.I))
+        / ((((3 / 2 : ℝ) : ℂ) * Complex.exp (θ * Complex.I) - (s - c)) ^ 2
+          * (((3 / 2 : ℝ) : ℂ) * Complex.exp (-θ * Complex.I) - conj (s - c)))
+      = 2 * (circleMap c (3 / 2) θ - c) / (circleMap c (3 / 2) θ - s) ^ 2 := by
+    intro θ
+    have hζ : circleMap c (3 / 2) θ - c = ((3 / 2 : ℝ) : ℂ) * Complex.exp (θ * Complex.I) := by
+      show c + ((3 / 2 : ℝ) : ℂ) * Complex.exp (θ * Complex.I) - c = _
+      ring
+    have hζnorm : ‖((3 / 2 : ℝ) : ℂ) * Complex.exp (θ * Complex.I)‖ = 3 / 2 := by
+      rw [norm_mul, Complex.norm_exp_ofReal_mul_I, mul_one, Complex.norm_real,
+        Real.norm_eq_abs, abs_of_pos (by norm_num : (0 : ℝ) < 3 / 2)]
+    have hv : ‖s - c‖ < 3 / 2 := by
+      have h := Metric.mem_ball.mp hsball
+      rwa [dist_eq_norm] at h
+    have hconj : conj (((3 / 2 : ℝ) : ℂ) * Complex.exp (θ * Complex.I))
+        = ((3 / 2 : ℝ) : ℂ) * Complex.exp (-θ * Complex.I) := by
+      rw [map_mul, Complex.conj_ofReal, ← Complex.exp_conj, map_mul,
+        Complex.conj_ofReal, Complex.conj_I]
+      ring_nf
+    have h2 : circleMap c (3 / 2) θ - s
+        = ((3 / 2 : ℝ) : ℂ) * Complex.exp (θ * Complex.I) - (s - c) := by
+      rw [show circleMap c (3 / 2) θ - s = (circleMap c (3 / 2) θ - c) - (s - c) by ring, hζ]
+    rw [mul_assoc (conj (s - c)) ((3 / 2 : ℝ) : ℂ) (Complex.exp (θ * Complex.I)),
+      ← hconj, diffPoissonKernel_eq (by norm_num : (0 : ℝ) < 3 / 2) hζnorm hv, hζ, h2]
+  have hK : ∀ θ : ℝ,
+      (Real.log ‖DirichletCharacter.LFunction χ (c + ((3 / 2 : ℝ) : ℂ) * Complex.exp (θ * Complex.I))‖ : ℂ)
+        * (2 * ((((3 / 2 : ℝ) : ℂ)) ^ 2 - conj (s - c) * ((3 / 2 : ℝ) : ℂ) * Complex.exp (θ * Complex.I))
+          / ((((3 / 2 : ℝ) : ℂ) * Complex.exp (θ * Complex.I) - (s - c)) ^ 2
+            * (((3 / 2 : ℝ) : ℂ) * Complex.exp (-θ * Complex.I) - conj (s - c))))
+      = (Real.log ‖DirichletCharacter.LFunction χ (circleMap c (3 / 2) θ)‖ : ℂ)
+        * (2 * (circleMap c (3 / 2) θ - c) / (circleMap c (3 / 2) θ - s) ^ 2) := by
+    intro θ
+    rw [hKern θ]
+    rfl
+  have hEqOn : Set.EqOn
+      (fun θ : ℝ => (Real.log ‖DirichletCharacter.LFunction χ (c + ((3 / 2 : ℝ) : ℂ) * Complex.exp (θ * Complex.I))‖ : ℂ)
+        * (2 * ((((3 / 2 : ℝ) : ℂ)) ^ 2 - conj (s - c) * ((3 / 2 : ℝ) : ℂ) * Complex.exp (θ * Complex.I))
+          / ((((3 / 2 : ℝ) : ℂ) * Complex.exp (θ * Complex.I) - (s - c)) ^ 2
+            * (((3 / 2 : ℝ) : ℂ) * Complex.exp (-θ * Complex.I) - conj (s - c))))
+        + ∑ᶠ u, ((MeromorphicOn.divisor (DirichletCharacter.LFunction χ)
+            (Metric.closedBall c (3 / 2))) u : ℂ)
+          * (1 / (s - u) + conj (u - c) / ((((3 / 2 : ℝ) : ℂ)) ^ 2 - conj (u - c) * (s - c))))
+      (fun θ : ℝ => (Real.log ‖DirichletCharacter.LFunction χ (circleMap c (3 / 2) θ)‖ : ℂ)
+        * (2 * (circleMap c (3 / 2) θ - c) / (circleMap c (3 / 2) θ - s) ^ 2)
+        + ∑ᶠ u, ((MeromorphicOn.divisor (DirichletCharacter.LFunction χ)
+            (Metric.closedBall c (3 / 2))) u : ℂ)
+          * (1 / (s - u) + conj (u - c) / ((((3 / 2 : ℝ) : ℂ)) ^ 2 - conj (u - c) * (s - c))))
+      (Set.uIcc 0 (2 * Real.pi)) := by
+    intro θ _
+    dsimp only
+    rw [hK θ]
+  rw [intervalIntegral.integral_congr hEqOn] at hPJ
+  have hAint := derivPoissonIntegrand_integrable (R := 3 / 2) (c := c)
+    (f := DirichletCharacter.LFunction χ) (by norm_num) hAnalytic hsball
+  rw [intervalIntegral.integral_add hAint intervalIntegrable_const,
+    intervalIntegral.integral_const] at hPJ
+  simp only [sub_zero] at hPJ
+  have hIntAbs := integral_abs_log_LFunction_le hχ hGRH hC hA hbound (t := s.im)
+  rw [← hCsupdef] at hIntAbs
+  have hZ := zero_sum_bound hχ hGRH hC hA hbound hε0 hs1 hs2 rfl
+  rw [← hKcountdef] at hZ
+  have hCirc : CircleIntegrable (fun z => Real.log ‖DirichletCharacter.LFunction χ z‖)
+      c (3 / 2) := by
+    have hAn : AnalyticOnNhd ℂ (DirichletCharacter.LFunction χ)
+        (Metric.closedBall c |(3 : ℝ) / 2|) := by
+      rw [show |(3 : ℝ) / 2| = 3 / 2 by norm_num]
+      intro x _
+      exact Differentiable.analyticAt (DirichletCharacter.differentiable_LFunction hχ) x
+    exact (hAn.mono Metric.sphere_subset_closedBall).meromorphicOn.circleIntegrable_log_norm
+  have hAbsInt : IntervalIntegrable
+      (fun θ => |Real.log ‖DirichletCharacter.LFunction χ (circleMap c (3 / 2) θ)‖|)
+      MeasureTheory.volume 0 (2 * Real.pi) := CircleIntegrable.abs hCirc
+  have hnorm1 : ‖(1 / (2 * Real.pi) : ℂ)‖ = 1 / (2 * Real.pi) := by
+    rw [norm_div, norm_one, norm_mul, Complex.norm_real, Real.norm_eq_abs,
+      abs_of_pos Real.pi_pos, show ‖(2 : ℂ)‖ = 2 by norm_num]
+  have h2πne : (2 : ℝ) * Real.pi ≠ 0 := by positivity
+  have hC0 : (0 : ℝ) ≤ (6 * (2 * Csup + Real.log 4) + 2 * Kcount) / ε := by
+    apply div_nonneg _ (by linarith)
+    linarith
+  have h32le : (3 / ε ^ 2) * (2 * Csup + Real.log 4) * Real.log ((N : ℝ) * (|s.im| + 2))
+      ≤ (6 / ε) * (2 * Csup + Real.log 4) * Real.log ((N : ℝ) * (|s.im| + 2)) := by
+    have h32 : (3 : ℝ) / ε ^ 2 ≤ 6 / ε := by
+      have h1 : (1 : ℝ) / ε ≤ 2 := by
+        rw [div_le_iff₀ hε0]
+        linarith
+      calc (3 : ℝ) / ε ^ 2 = (3 / ε) * (1 / ε) := by
+            rw [div_mul_div_comm, mul_one, ← pow_two]
+        _ ≤ (3 / ε) * 2 := mul_le_mul_of_nonneg_left h1 (by positivity)
+        _ = 6 / ε := by
+            rw [div_mul_eq_mul_div]; norm_num
+    have hCint0 : (0 : ℝ) ≤ 2 * Csup + Real.log 4 := by linarith
+    exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right h32 hCint0) (by linarith)
+  have hA_bound : ‖∫ θ : ℝ in (0 : ℝ)..(2 * Real.pi),
+        (Real.log ‖DirichletCharacter.LFunction χ (circleMap c (3 / 2) θ)‖ : ℂ)
+          * (2 * (circleMap c (3 / 2) θ - c) / (circleMap c (3 / 2) θ - s) ^ 2)‖
+      ≤ (3 / ε ^ 2) * (2 * Real.pi * (2 * Csup + Real.log 4)
+          * Real.log ((N : ℝ) * (|s.im| + 2))) := by
+    have hnorm : ∀ θ : ℝ, θ ∈ Set.uIcc (0 : ℝ) (2 * Real.pi) →
+        ‖(Real.log ‖DirichletCharacter.LFunction χ (circleMap c (3 / 2) θ)‖ : ℂ)
+          * (2 * (circleMap c (3 / 2) θ - c) / (circleMap c (3 / 2) θ - s) ^ 2)‖
+        ≤ (3 / ε ^ 2) * |Real.log ‖DirichletCharacter.LFunction χ (circleMap c (3 / 2) θ)‖| := by
+      intro θ _
+      have hk := diffPoissonKernel_norm_le hε0 (t := s.im) (s := s) hsc (θ := θ)
+      calc ‖(Real.log ‖DirichletCharacter.LFunction χ (circleMap c (3 / 2) θ)‖ : ℂ)
+            * (2 * (circleMap c (3 / 2) θ - c) / (circleMap c (3 / 2) θ - s) ^ 2)‖
+          = |Real.log ‖DirichletCharacter.LFunction χ (circleMap c (3 / 2) θ)‖|
+            * ‖2 * (circleMap c (3 / 2) θ - c) / (circleMap c (3 / 2) θ - s) ^ 2‖ := by
+            rw [norm_mul, Complex.norm_real, Real.norm_eq_abs]
+        _ ≤ |Real.log ‖DirichletCharacter.LFunction χ (circleMap c (3 / 2) θ)‖| * (3 / ε ^ 2) :=
+            mul_le_mul_of_nonneg_left hk (abs_nonneg _)
+        _ = (3 / ε ^ 2) * |Real.log ‖DirichletCharacter.LFunction χ (circleMap c (3 / 2) θ)‖| := by
+            ring
+    calc ‖∫ θ : ℝ in (0 : ℝ)..(2 * Real.pi),
+          (Real.log ‖DirichletCharacter.LFunction χ (circleMap c (3 / 2) θ)‖ : ℂ)
+            * (2 * (circleMap c (3 / 2) θ - c) / (circleMap c (3 / 2) θ - s) ^ 2)‖
+        ≤ ∫ θ : ℝ in (0 : ℝ)..(2 * Real.pi),
+            (3 / ε ^ 2) * |Real.log ‖DirichletCharacter.LFunction χ (circleMap c (3 / 2) θ)‖| := by
+          apply intervalIntegral.norm_integral_le_of_norm_le (by positivity : (0 : ℝ) ≤ 2 * Real.pi) _ _
+          · apply Filter.Eventually.of_forall
+            intro θ hθ
+            exact hnorm θ (by
+              rw [Set.uIcc_of_le (by positivity : (0 : ℝ) ≤ 2 * Real.pi)]
+              exact Set.Ioc_subset_Icc_self hθ)
+          · exact hAbsInt.const_mul (3 / ε ^ 2)
+      _ = (3 / ε ^ 2) * ∫ θ : ℝ in (0 : ℝ)..(2 * Real.pi),
+            |Real.log ‖DirichletCharacter.LFunction χ (circleMap c (3 / 2) θ)‖| := by
+          rw [intervalIntegral.integral_const_mul]
+      _ ≤ (3 / ε ^ 2) * (2 * Real.pi * (2 * Csup + Real.log 4)
+            * Real.log ((N : ℝ) * (|s.im| + 2))) := by
+          apply mul_le_mul_of_nonneg_left _ (by positivity)
+          exact hIntAbs
+  rw [hPJ]
+  calc ‖(1 / (2 * Real.pi) : ℂ) * ((∫ θ : ℝ in (0 : ℝ)..(2 * Real.pi),
+          (Real.log ‖DirichletCharacter.LFunction χ (circleMap c (3 / 2) θ)‖ : ℂ)
+            * (2 * (circleMap c (3 / 2) θ - c) / (circleMap c (3 / 2) θ - s) ^ 2))
+          + (2 * Real.pi : ℝ) • ∑ᶠ u, ((MeromorphicOn.divisor (DirichletCharacter.LFunction χ)
+              (Metric.closedBall c (3 / 2))) u : ℂ)
+            * (1 / (s - u) + conj (u - c) / ((((3 / 2 : ℝ) : ℂ)) ^ 2 - conj (u - c) * (s - c))))‖
+      ≤ ‖(1 / (2 * Real.pi) : ℂ)‖ * ‖(∫ θ : ℝ in (0 : ℝ)..(2 * Real.pi),
+            (Real.log ‖DirichletCharacter.LFunction χ (circleMap c (3 / 2) θ)‖ : ℂ)
+              * (2 * (circleMap c (3 / 2) θ - c) / (circleMap c (3 / 2) θ - s) ^ 2))
+            + (2 * Real.pi : ℝ) • ∑ᶠ u, ((MeromorphicOn.divisor (DirichletCharacter.LFunction χ)
+                (Metric.closedBall c (3 / 2))) u : ℂ)
+              * (1 / (s - u) + conj (u - c) / ((((3 / 2 : ℝ) : ℂ)) ^ 2 - conj (u - c) * (s - c)))‖ :=
+          norm_mul_le _ _
+    _ ≤ ‖(1 / (2 * Real.pi) : ℂ)‖ * (‖∫ θ : ℝ in (0 : ℝ)..(2 * Real.pi),
+            (Real.log ‖DirichletCharacter.LFunction χ (circleMap c (3 / 2) θ)‖ : ℂ)
+              * (2 * (circleMap c (3 / 2) θ - c) / (circleMap c (3 / 2) θ - s) ^ 2)‖
+          + ‖(2 * Real.pi : ℝ) • ∑ᶠ u, ((MeromorphicOn.divisor (DirichletCharacter.LFunction χ)
+              (Metric.closedBall c (3 / 2))) u : ℂ)
+            * (1 / (s - u) + conj (u - c) / ((((3 / 2 : ℝ) : ℂ)) ^ 2 - conj (u - c) * (s - c)))‖) :=
+        mul_le_mul_of_nonneg_left (norm_add_le _ _) (norm_nonneg _)
+    _ = (1 / (2 * Real.pi)) * (‖∫ θ : ℝ in (0 : ℝ)..(2 * Real.pi),
+            (Real.log ‖DirichletCharacter.LFunction χ (circleMap c (3 / 2) θ)‖ : ℂ)
+              * (2 * (circleMap c (3 / 2) θ - c) / (circleMap c (3 / 2) θ - s) ^ 2)‖
+          + 2 * Real.pi * ‖∑ᶠ u, ((MeromorphicOn.divisor (DirichletCharacter.LFunction χ)
+              (Metric.closedBall c (3 / 2))) u : ℂ)
+            * (1 / (s - u) + conj (u - c) / ((((3 / 2 : ℝ) : ℂ)) ^ 2 - conj (u - c) * (s - c)))‖) := by
+        rw [hnorm1, norm_smul, Real.norm_eq_abs, abs_of_pos (by positivity : (0 : ℝ) < 2 * Real.pi)]
+    _ ≤ (1 / (2 * Real.pi)) * ((3 / ε ^ 2) * (2 * Real.pi * (2 * Csup + Real.log 4)
+            * Real.log ((N : ℝ) * (|s.im| + 2)))
+          + 2 * Real.pi * ((2 / ε) * (Kcount * Real.log ((N : ℝ) * (|s.im| + 2))))) := by
+        apply mul_le_mul_of_nonneg_left _ (by positivity)
+        apply add_le_add hA_bound _
+        apply mul_le_mul_of_nonneg_left hZ (by positivity)
+    _ = (3 / ε ^ 2) * (2 * Csup + Real.log 4) * Real.log ((N : ℝ) * (|s.im| + 2))
+        + (2 / ε) * (Kcount * Real.log ((N : ℝ) * (|s.im| + 2))) := by
+        field_simp
+    _ ≤ (6 / ε) * (2 * Csup + Real.log 4) * Real.log ((N : ℝ) * (|s.im| + 2))
+        + (2 / ε) * (Kcount * Real.log ((N : ℝ) * (|s.im| + 2))) := by
+        linarith [h32le]
+    _ = ((6 * (2 * Csup + Real.log 4) + 2 * Kcount) / ε)
+        * Real.log ((N : ℝ) * (|s.im| + 2)) := by ring
+    _ ≤ ((6 * (2 * Csup + Real.log 4) + 2 * Kcount) / ε)
+        * (Real.log ((N : ℝ) * (|s.im| + 2))) ^ 2 := by
+        apply mul_le_mul_of_nonneg_left _ hC0
+        calc Real.log ((N : ℝ) * (|s.im| + 2))
+            = Real.log ((N : ℝ) * (|s.im| + 2)) * 1 := by ring
+          _ ≤ Real.log ((N : ℝ) * (|s.im| + 2)) * Real.log ((N : ℝ) * (|s.im| + 2)) :=
+              mul_le_mul_of_nonneg_left hlog1 (by linarith)
+          _ = (Real.log ((N : ℝ) * (|s.im| + 2))) ^ 2 := by ring
+
+/-- The exact remaining blocker for the full `ε ∈ (0,1]` off-line bound
+(B): the integral term of (B1) on the small disc, with the kernel
+estimated pointwise, is `O((log (1/ε))/ε)` rather than `O(1/ε)`,
+because the negative part of `log ‖L‖` near the boundary zero
+`1/2 + it` contributes `(1/ε)·log(1/ε)` under `|·|` estimates; the
+true integral is `O(1/ε)` (Fourier computation), so closing the gap
+needs a cancellation argument (Fourier/residue) for the near-boundary
+zero, not a pointwise kernel bound. Concretely: with `C, A` the
+convexity witnesses and `Csup = max (log C) 0 + 2*A + 1`, the
+statement below is the `ε → 0` integral-term bound that would, together
+with `logDeriv_offLine_fixed_eps` and `zero_sum_bound`, imply
+`logDerivOffLineBound χ`. -/
+def logDerivOffLineBound_full_eps_blocker {χ : DirichletCharacter ℂ N} (_hχ : χ ≠ 1)
+    (_hGRH : GRHZerosOnLine) : Prop :=
+  ∃ Cint : ℝ, 0 ≤ Cint ∧ ∀ ε : ℝ, 0 < ε → ε ≤ 1 → ∀ s : ℂ,
+    1 / 2 + ε ≤ s.re → s.re ≤ 2 →
+    ‖∫ θ : ℝ in (0 : ℝ)..(2 * Real.pi),
+        (Real.log ‖DirichletCharacter.LFunction χ
+          (circleMap (2 + s.im * Complex.I) (3 / 2) θ)‖ : ℂ)
+          * (2 * (circleMap (2 + s.im * Complex.I) (3 / 2) θ - (2 + s.im * Complex.I))
+            / (circleMap (2 + s.im * Complex.I) (3 / 2) θ - s) ^ 2)‖
+      ≤ (Cint / ε) * Real.log ((N : ℝ) * (|s.im| + 2))
+
 /-- The off-line bound (B), the target of this file (not proved here):
 the uniform `C₀/ε` bound the exponent-3 assembly
 `smoothed_explicit_bound_of_logDeriv_bound_offLine` consumes. Note the
@@ -3832,5 +4955,14 @@ theorem logDeriv_offLine_of_completed_bound {χ : DirichletCharacter ℂ N}
 #print axioms ExplicitFormulaCore.one_le_log_N_add_two
 #print axioms ExplicitFormulaCore.interval_zero_count_of_convexity
 #print axioms ExplicitFormulaCore.logDeriv_offLine_of_completed_bound
+#print axioms ExplicitFormulaCore.LFunction_log_le_of_convexity
+#print axioms ExplicitFormulaCore.circleAverage_log_LFunction_eq
+#print axioms ExplicitFormulaCore.integral_abs_log_LFunction_le
+#print axioms ExplicitFormulaCore.LFunction_zero_re_half_of_mem_ball
+#print axioms ExplicitFormulaCore.LFunction_eq_zero_of_divisor_ne_zero
+#print axioms ExplicitFormulaCore.interval_zero_count_three_half
+#print axioms ExplicitFormulaCore.diffPoissonKernel_norm_le
+#print axioms ExplicitFormulaCore.zero_sum_bound
+#print axioms ExplicitFormulaCore.logDeriv_offLine_fixed_eps
 
 end ExplicitFormulaCore
