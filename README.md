@@ -138,7 +138,15 @@ lines is nothing; we have done millions.
   this Mathlib rev). The RECT burner errored mid-session (output
   token cap) with no report; the coordinator verified the file
   firsthand and reconstructed the trace. Certified theorems
-  218 → 232.
+  218 → 232. CORRECTION Dec 9 (14): Stage E is complete except
+  for `perronPoleData` — 10 theorems in `RectanglePoles.lean`
+  (standard axioms), including the conditional reduction
+  `rectangleResidueIdentity_of_poleData` ((R) from `perronPoleData`
+  alone, via Stage C). The ONLY remaining input for (R) is
+  `perronPoleData` itself: existence of the corrected function
+  `g` — needs the trivial-zero classification for Dirichlet L
+  (not in this Mathlib rev) plus local factorizations at s = 0,
+  −1 and the trivial zeros. Certified theorems 232 → 242.
   with an exponent-3
   conditional assembly already proved — and the unconditional
   exponent-3 theorem for χ ≠ 1 proved Dec 9 in

@@ -118,3 +118,72 @@ while another burner still needs the landed files in the tree.**
   branch `3core-2/rectangle-poles` (stacked on `0e7dce8`); HEAD is
   left on that branch so the next Stage E burner has `Rectangle.lean`
   in the tree.
+
+### Status log — continuation burner, Stage E2 (Dec 9, ~14:05 CST)
+- `perronPoles_interior` PROVED (exit 0, standard axioms — see axiom
+  probe below). `perronPrincipalPart_continuousOn` PROVED (exit 0).
+  Both in `ExplicitFormulaCore/RectanglePoles.lean`, appended in a
+  second `namespace ExplicitFormulaCore` block (no existing lines
+  touched). Two deprecation warnings only (`if_pos`/`if_neg` →
+  `ite_eq_left`/`ite_eq_right`, lines 170/181); build succeeds.
+- Next: `perronPrincipalPart_boundary_integral` (single-pole
+  `boundary_rect_inv_sub_eq_two_pi_I` + Stage B vanishing of the
+  `(-2:ℤ)` piece), then the two `perronResidue_at_*` values,
+  `perronResidue_sum`, then `rectangleResidueIdentity_of_poleData`.
+- `perronPrincipalPart_boundary_integral` PROVED (exit 0). `#print
+  axioms` (all three E2 lemmas so far): only [propext,
+  Classical.choice, Quot.sound], zero sorryAx. Lesson: keep cast
+  forms identical to what the library lemmas produce (`↑(-T)`,
+  `↑(-(M+1/2))`, negation INSIDE the cast); `^(-1:ℤ)` vs `⁻¹`
+  must be converted explicitly (`zpow_neg_one`) before
+  `linear_combination` sees the atoms.
+- Next: `perronResidue_at_nontrivialZero` /
+  `perronResidue_of_mem_trivialPoles` + trivialZeroTerm
+  identifications, then `perronResidue_sum`, then
+  `rectangleResidueIdentity_of_poleData`.
+- `perronResidue_at_nontrivialZero`,
+  `perronResidue_of_mem_trivialPoles`,
+  `perronResidue_trivialZeroTerm_even/odd` PROVED (exit 0,
+  standard axioms — probe2). Lessons: the first two `if`s in
+  `perronResidue` are plain `ite` (use `ite_eq_right`), only the
+  existential branch is `dite` (`dif_pos`/`dif_neg`);
+  `Complex.cpow_neg (x y : ℂ)` takes no side condition;
+  `-(A)/B` vs `-(A/B)` needs `neg_div` at the end.
+- Next: `perronResidue_sum`, then
+  `rectangleResidueIdentity_of_poleData`.
+- `perronTrivialPoles_re_le` and `perronResidue_sum` PROVED (exit
+  0, standard axioms — probe3). Lessons: `rcases ... with rfl`
+  fails when the equation is about a projection (`↑ρ₀ = 0`) —
+  `rw` the equation into the hypothesis instead;
+  `Finset.sum_neg_distrib` needs `rw`, not `exact`, in a calc step.
+- Next (last E2 piece): `rectangleResidueIdentity_of_poleData`.
+- `rectangleResidueIdentity_of_poleData` PROVED (exit 0). **Stage E
+  is now complete except for `perronPoleData` itself.** All 10 E2
+  items Lean-green, standard axioms only, zero sorryAx (probe5,
+  Dec 9 ~14:30 CST):
+  `perronPoles_interior`, `perronPrincipalPart_continuousOn`,
+  `perronPrincipalPart_boundary_integral`,
+  `perronResidue_at_nontrivialZero`,
+  `perronResidue_of_mem_trivialPoles`,
+  `perronResidue_trivialZeroTerm_even/odd`,
+  `perronTrivialPoles_re_le`, `perronResidue_sum`,
+  `rectangleResidueIdentity_of_poleData`.
+  Final `lake build ExplicitFormulaCore.RectanglePoles` exit 0
+  (~14s); file is 751 lines; no `sorry`/`admit`/`axiom` text.
+  Two cosmetic linter warnings remain (pre-existing E1 `T`
+  unused, line 93; auto-included section var in
+  `perronTrivialPoles_re_le`). Lessons: `congr 1` on a
+  `perronIntegrand` application unfolds the def and times out —
+  rewrite the argument instead (`rw [harg]` after a `show` to
+  beta-reduce the `integral_congr` goal); `rw` cannot find
+  patterns under unapplied lambdas.
+- REMAINING INPUT, exact: `perronPoleData` — existence of the
+  corrected function `g` (trivial-zero classification for
+  Dirichlet `L`, not in Mathlib rev 0653561, + local
+  factorizations at `s = 0, -1` and the trivial zeros; Stage D
+  covers the nontrivial-zero case). Nothing else is missing for
+  (R): `rectangleResidueIdentity_of_poleData` + `perronPoleData`
+  is the full (R). (Coordinator: the root-module import of
+  `RectanglePoles` was already wired in commit `ec3d0fb` — the
+  note above is stale.) No git commands
+  were run; no existing file was touched.
