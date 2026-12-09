@@ -132,8 +132,18 @@ status:
     (part 2), which otherwise needs a rectangle identity + the
     residue/zero-sum route (the chi != 1 contour-shift route loses
     a log). Next: the two residue inputs (R) + (G), then the zeta
-    assembly rectangle identity. NOTE (Dec 9): SmoothedBound.lean
-    imports Spec.lean
+    assembly rectangle identity. CORRECTION Dec 9: the zeta
+    assembly gap zetaSmoothedAssemblyGap is FALSE as stated
+    (Lean-proved in ZetaRectangle.lean: at x = 1, LHS = 1/2,
+    RHS = 0), and so is the level-1 instance of
+    Spec.smoothed_explicit_bound at chi = 1 — Spec needs a
+    statement correction at chi = 1 ((log x + 1)^2, log (2x),
+    x >= 2, or an additive constant) before the corrected
+    assembly can be wired back in. The corrected assembly
+    (zetaSmoothedAssemblyGapCorrected, (log x + 1)^2) is reduced
+    to two gaps in ZetaRectangle.lean, with the pole-subtracted
+    vertical/horizontal estimates proved. NOTE (Dec 9):
+    SmoothedBound.lean imports Spec.lean
     (the one exception to lanes-never-import-Spec) since its purpose
     is Spec wiring; if Spec later imports SmoothedBound to discharge
     its sorry that is a cycle — the wiring must instead move
@@ -515,7 +525,7 @@ alignment:
       lean: "ExplicitFormulaCore.smoothed_explicit_bound"
       module: "ExplicitFormulaCore"
       status: "pending"
-      note: "Sorry-marked target in Spec.lean; not proved, not certified. Exponent-3 version proved Dec 9 for chi != 1 (smoothed_explicit_bound_exp3_of_ne_one); the 2-gap is half done Dec 9 — sum bound PROVED (zeroSumMultiplicityBoundGap_of_GRH), residue gap FALSE as stated for even chi (corrected O(log Nx) form smoothedExplicitResidueGapCorrected stated in Multiplicity.lean, combination theorem proved sufficient) — and the chi = 1 gaps (zetaLogDerivOffLineBound + zetaSmoothedAssemblyGap) are stated exactly in SmoothedBound.lean with combination theorems proved sufficient."
+      note: "Sorry-marked target in Spec.lean; not proved, not certified. Exponent-3 version proved Dec 9 for chi != 1 (smoothed_explicit_bound_exp3_of_ne_one); the 2-gap is half done Dec 9 — sum bound PROVED (zeroSumMultiplicityBoundGap_of_GRH), residue gap FALSE as stated for even chi (corrected O(log Nx) form smoothedExplicitResidueGapCorrected stated in Multiplicity.lean, combination theorem proved sufficient; conditional reduction from (R)+(G) proved in Residue.lean) — and the chi = 1 gaps: gap part 1 CLOSED Dec 9 (zetaLogDerivOffLineBound_of_GRH), but CORRECTION Dec 9: the level-1 instance of THIS Spec conclusion is FALSE as stated (Lean-proved not_smoothedExplicitBound_one_level_one in ZetaRectangle.lean: at chi = 1, N = 1, x = 1, LHS = 1/2, RHS = 0 since log 1 = 0). Spec needs a statement correction at chi = 1 — (log x + 1)^2, log (2x), x >= 2, or an additive constant — before the corrected assembly can be wired back in. The corrected chi = 1 assembly (zetaSmoothedAssemblyGapCorrected, (log x + 1)^2) is reduced to two gaps in ZetaRectangle.lean."
     - source: "Main term of the smoothed sum is zero for chi != 1 (SmoothedBound.lean)"
       lean: "ExplicitFormulaCore.mainTermSmooth_eq_zero_of_ne_one"
       module: "ExplicitFormulaCore"
@@ -600,12 +610,57 @@ alignment:
       lean: "ExplicitFormulaCore.zetaSmoothedAssemblyGap"
       module: "ExplicitFormulaCore"
       status: "pending"
-      note: "Stated as a Prop def in SmoothedBound.lean; not proved. From the pole-subtracted bound, the smoothed sum is x/2 up to O(sqrt(x)*(log x)^2); the chi != 1 assembly does not apply (s = 1 pole contributes residue x/2). PARTIALLY proved Dec 9 in ZetaBound.lean: perronIntegrand_residue_one proves (s-1)*perronIntegrand 1 x s -> x/2 as s -> 1 (the pole term), via the regularized zetaReg. The chi != 1 contour-shift route loses a log (exponent 3, not 2), so the assembly needs the residue/zero-sum route: a new rectangle identity with the s = 1 pole term plus pole-subtracted vertical/horizontal estimates."
+      note: "Stated as a Prop def in SmoothedBound.lean; FALSE as stated (Lean-proved not_zetaSmoothedAssemblyGap_of_bound in ZetaRectangle.lean, standard axioms: at x = 1, chebPsiSmooth 1 1 = 0 so LHS = 1/2 while RHS = C*sqrt(1)*(log 1)^2 = 0 for every C). Never to be proved as stated. Corrects the ZETA trace §1 claim that both target defs are TRUE as stated (that confused it with Bach part 3, whose + 3 saves x -> 1). The corrected form with (log x + 1)^2 is zetaSmoothedAssemblyGapCorrected in ZetaRectangle.lean (reduced to two gaps, combination proved)."
     - source: "Chi = 1 Spec statement at level 1 from the two zeta gaps (SmoothedBound.lean)"
       lean: "ExplicitFormulaCore.smoothed_explicit_bound_one_of_zeta_gaps"
       module: "ExplicitFormulaCore"
       status: "proved"
-      note: "Proved Dec 9, sorry-free, standard axioms. CONDITIONAL on the two zeta gap defs."
+      note: "Proved Dec 9, sorry-free, standard axioms. CONDITIONAL on the two zeta gap defs. SUPERSEDED: the assembly gap it conditions on is FALSE as stated (see its entry); the live combination is zetaSmoothedAssemblyGapCorrected_of_gaps in ZetaRectangle.lean, from the two corrected gaps."
+    - source: "Zeta assembly gap is false as stated (ZetaRectangle.lean)"
+      lean: "ExplicitFormulaCore.not_zetaSmoothedAssemblyBound"
+      module: "ExplicitFormulaCore"
+      status: "proved"
+      note: "Proved Dec 9, sorry-free, standard axioms. The existential bound the gap would deliver is unconditionally false: at x = 1, LHS = 1/2, RHS = 0 for every C. not_zetaSmoothedAssemblyGap_of_bound (same file) combines it with the proved off-line bound to negate the gap implication; not_smoothedExplicitBound_one_level_one negates the level-1 instance of the Spec conclusion. chebPsiSmooth_one_eq_zero_at_one (chebPsiSmooth 1 1 = 0) is the key lemma."
+    - source: "Zeta assembly gap is false given the off-line bound (ZetaRectangle.lean)"
+      lean: "ExplicitFormulaCore.not_zetaSmoothedAssemblyGap_of_bound"
+      module: "ExplicitFormulaCore"
+      status: "proved"
+      note: "Proved Dec 9, sorry-free, standard axioms. Under zetaLogDerivOffLineBound, zetaSmoothedAssemblyGap is false — in particular the gap is not a corollary of part 1."
+    - source: "Level-1 Spec smoothed bound is false as stated (ZetaRectangle.lean)"
+      lean: "ExplicitFormulaCore.not_smoothedExplicitBound_one_level_one"
+      module: "ExplicitFormulaCore"
+      status: "proved"
+      note: "Proved Dec 9, sorry-free, standard axioms. The level-1 (chi = 1, N = 1) instance of the Spec.smoothed_explicit_bound conclusion is unconditionally false: at x = 1, LHS = 1/2, RHS = 0. Spec needs a statement correction at chi = 1 before the corrected assembly can be wired back in. Decision needed from parent/Sven."
+    - source: "Smoothed zeta sum vanishes at x = 1 (ZetaRectangle.lean)"
+      lean: "ExplicitFormulaCore.chebPsiSmooth_one_eq_zero_at_one"
+      module: "ExplicitFormulaCore"
+      status: "proved"
+      note: "Proved Dec 9, sorry-free, standard axioms. chebPsiSmooth 1 1 = 0 (only summand is n = 1, Lambda 1 = 0, weight 1 - 1/1 = 0). Key lemma for the falsity proofs."
+    - source: "Corrected zeta residue gap, error O(log x + 1) (ZetaRectangle.lean)"
+      lean: "ExplicitFormulaCore.zetaResidueGapCorrected"
+      module: "ExplicitFormulaCore"
+      status: "pending"
+      note: "Stated as a Prop def in ZetaRectangle.lean; not proved. The zeta residue identity: the smoothed sum is x/2 minus the multiplicity-weighted zero sum, up to O(log x + 1). The + 1 is needed at x = 1, where log x vanishes but the left side does not. Needs the zeta rectangle identity with the s = 1 pole term (residue x/2, proved as perronIntegrand_residue_one) + the section-3 estimates. Analogue of the Residue burner's (R)+(G) reduction for chi != 1, without the s = 0 double pole (zeta(0) != 0)."
+    - source: "Corrected zeta multiplicity-weighted zero sum (ZetaRectangle.lean)"
+      lean: "ExplicitFormulaCore.zetaZeroSumMultiplicityBoundGapCorrected"
+      module: "ExplicitFormulaCore"
+      status: "pending"
+      note: "Stated as a Prop def in ZetaRectangle.lean; not proved. The multiplicity-weighted zero sum for zeta is << sqrt(x)*(log x + 1)^2 under GRH. Route: multiplicity m_rho << log(|gamma|+2) from the proved zetaPoleRemoved_interval_zero_count, then the Multiplicity.lean dyadic replay at level 1 with (log x + 1) replacing log (N*x) (the chi != 1 proof's log (N*x) >= log 2 step uses N >= 2 and must be re-derived)."
+    - source: "Corrected zeta assembly from the two corrected gaps (ZetaRectangle.lean)"
+      lean: "ExplicitFormulaCore.zetaSmoothedAssemblyGapCorrected_of_gaps"
+      module: "ExplicitFormulaCore"
+      status: "proved"
+      note: "Proved Dec 9, sorry-free, standard axioms. The two corrected zeta gaps together imply the corrected assembly ||psi_smooth(1,x) - x/2|| <= C*sqrt(x)*(log x + 1)^2; the O(log x + 1) residue error is absorbed since log x + 1 <= sqrt(x)*(log x + 1)^2 for x >= 1."
+    - source: "Pole-subtracted vertical estimate for the zeta Perron integrand (ZetaRectangle.lean)"
+      lean: "ExplicitFormulaCore.perronIntegrand_zeta_norm_le_of_re_half_eps"
+      module: "ExplicitFormulaCore"
+      status: "proved"
+      note: "Proved Dec 9, sorry-free, standard axioms. Vertical estimate on Re s = 1/2 + eps (eps <= 1/4) from the pole-subtracted off-line bound: (zeta'/zeta) = ((zeta'/zeta) + 1/(s-1)) - 1/(s-1), with ||1/(s-1)|| <= 4 on this line."
+    - source: "Pole-subtracted horizontal estimate for the zeta Perron integrand (ZetaRectangle.lean)"
+      lean: "ExplicitFormulaCore.perronIntegrand_zeta_norm_le_horizontal"
+      module: "ExplicitFormulaCore"
+      status: "proved"
+      note: "Proved Dec 9, sorry-free, standard axioms."
     - source: "Off-line bound for zetaXi'/zetaXi under GRH (ZetaAssembly.lean)"
       lean: "ExplicitFormulaCore.zetaXiLogDerivOffLineBound_of_GRH"
       module: "ExplicitFormulaCore"

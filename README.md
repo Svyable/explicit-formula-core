@@ -90,7 +90,15 @@ lines is nothing; we have done millions.
   `ZetaAssembly.lean` — **zeta gap part 1 CLOSED Dec 9**; the s = 1
   pole term (residue x/2) is proved as
   `perronIntegrand_residue_one`, first step of part 2),
-  then Bach (3)/(4).),
+  then Bach (3)/(4). CORRECTION Dec 9: the zeta assembly gap
+  `zetaSmoothedAssemblyGap` is FALSE as stated (Lean-proved in
+  `ZetaRectangle.lean`: at x = 1, LHS = 1/2, RHS = 0), and so is
+  the level-1 instance of `Spec.smoothed_explicit_bound` at χ = 1
+  — Spec needs a statement correction at χ = 1 before the
+  corrected assembly (log x + 1)² can be wired back in; the
+  corrected assembly is reduced to two gaps in
+  `ZetaRectangle.lean`, with pole-subtracted vertical/horizontal
+  estimates proved.
   with an exponent-3
   conditional assembly already proved — and the unconditional
   exponent-3 theorem for χ ≠ 1 proved Dec 9 in
