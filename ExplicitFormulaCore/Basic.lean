@@ -19,8 +19,10 @@ millions." The target is the COMPLETE core, not the largest provable
 fragment. See `research/CORE-INVENTORY.md` for the Mathlib inventory and
 the dependency order.
 
-GRH honesty: nothing in this file assumes GRH. The GRH hypotheses enter
-only in `Spec.lean`, as explicit hypotheses.
+GRH honesty: nothing in this file assumes GRH. The GRH hypotheses are
+stated here (as `Prop` definitions, moved verbatim from `Spec.lean` Dec 9,
+2026, so that `ZeroSum.lean` can use them without an import cycle) and
+enter only as explicit hypotheses in `Spec.lean`.
 -/
 
 open ArithmeticFunction in
@@ -47,6 +49,26 @@ variable {N : ℕ} [NeZero N]
 Same name, same namespace, same statement text.) -/
 def LZeros (χ : DirichletCharacter ℂ N) : Set ℂ :=
   {ρ | DirichletCharacter.LFunction χ ρ = 0 ∧ 0 < ρ.re ∧ ρ.re < 1}
+
+/-- GRH, nonvanishing form (grh-compact `DirichletLNonvanishingRightOfHalf`).
+No zero of any Dirichlet `L`-function with `Re s > 1/2` (except the pole
+of the principal character at `s = 1`).
+(Moved verbatim from `Spec.lean`, Dec 9, 2026, to break the import cycle:
+`ZeroSum.lean` needs `GRHZerosOnLine` but `Spec.lean` needs `ZeroSum`.
+Same name, same namespace, same statement text.) -/
+def GRHNonvanishing : Prop :=
+  ∀ (M : ℕ) [NeZero M] (χ : DirichletCharacter ℂ M) (s : ℂ),
+    1 / 2 < s.re → (χ ≠ 1 ∨ s ≠ 1) → DirichletCharacter.LFunction χ s ≠ 0
+
+/-- GRH, zero-location form (grh-compact `DirichletLZerosOnLine`). Every
+zero in the critical strip lies on `Re s = 1/2`. Follows from
+`GRHNonvanishing` + the functional equation (proved in grh-compact's
+`New.zeros_on_line`).
+(Moved verbatim from `Spec.lean`, Dec 9, 2026 — see `GRHNonvanishing`
+above.) -/
+def GRHZerosOnLine : Prop :=
+  ∀ (M : ℕ) [NeZero M] (χ : DirichletCharacter ℂ M) (s : ℂ),
+    0 < s.re → s.re < 1 → DirichletCharacter.LFunction χ s = 0 → s.re = 1 / 2
 
 omit [NeZero N] in
 /-- `ψ(x, χ) = 0` for `x < 1`: the sum is empty. -/

@@ -9,9 +9,9 @@ project:
     for Erdos 770, 985, 695, 820 and Goldbach short intervals. LIBRARY, not a
     single-theorem Palomar submission: downstream lanes import the proved
     files. GRH enters only as explicit hypotheses; Perron at Re s = 2 and zero
-    counting are unconditional. sorry_count 5, all in Spec.lean by design (the
+    counting are unconditional. sorry_count 4, all in Spec.lean by design (the
     work list); the proved files Basic/Chebyshev/Continuity/Perron/
-    CompletedGrowth/ZeroCounting/ZetaZeroCounting are sorry-free.
+    CompletedGrowth/ZeroCounting/ZetaZeroCounting/ZeroSum are sorry-free.
   authors:
     - "Sven Hardy Benson"
   license: "Apache-2.0"
@@ -43,7 +43,7 @@ sources:
 #
 # sorry_count counts tactic `sorry` lines (grep -E '^\s*sorry\s*$'):
 # 0 in Basic/Chebyshev/Continuity/Perron/CompletedGrowth/ZeroCounting/
-# ZetaZeroCounting (proved files), 5 in Spec.lean by design.
+# ZetaZeroCounting/ZeroSum (proved files), 4 in Spec.lean by design.
 # When a Spec theorem is proved, move it to a proved file and update this
 # count AND the workflow gate together.
 status:
@@ -58,10 +58,12 @@ status:
     N(T, chi) << T log (qT) for all characters (Spec.lean, Dec 9:
     primitive non-principal case via Jensen + circle bound, zeta case
     in ZetaZeroCounting.lean, imprimitive reduction, bridge to
-    Spec.zeroCount). Pending (sorry-marked in Spec.lean, the work
-    list, not a dependency): the zero-sum bound, the truncated and
-    smoothed explicit formulas, and Bach Lemma 1 parts (3) and (4).
-  sorry_count: 5
+    Spec.zeroCount), and the zero-sum bound (ZeroSum.lean, Dec 9:
+    dyadic-block estimate from (N) + |x^rho| = sqrt x under GRH).
+    Pending (sorry-marked in Spec.lean, the work list, not a
+    dependency): the truncated and smoothed explicit formulas, and
+    Bach Lemma 1 parts (3) and (4).
+  sorry_count: 4
   sorry_in_definitions: 0
   axioms: ["propext", "Classical.choice", "Quot.sound"]
 
@@ -256,8 +258,13 @@ alignment:
     - source: "Zero-sum estimate, Bach (4) (Z) (Spec.lean, target)"
       lean: "ExplicitFormulaCore.zeroSum_tsum_bound"
       module: "ExplicitFormulaCore"
-      status: "pending"
-      note: "Sorry-marked target in Spec.lean; not proved, not certified."
+      status: "proved"
+      note: "Proved Dec 9, sorry-free (dyadic blocks from (N); aux lemma zeroSum_tsum_bound_aux in ZeroSum.lean)."
+    - source: "Zero-sum estimate, dyadic-block assembly (Z) (ZeroSum.lean)"
+      lean: "ExplicitFormulaCore.zeroSum_tsum_bound_aux"
+      module: "ExplicitFormulaCore"
+      status: "proved"
+      note: "Proved Dec 9, sorry-free."
     - source: "Truncated explicit formula (E) (Spec.lean, target)"
       lean: "ExplicitFormulaCore.explicitFormula_truncated"
       module: "ExplicitFormulaCore"

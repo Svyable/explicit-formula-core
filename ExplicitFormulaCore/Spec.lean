@@ -1,6 +1,7 @@
 import ExplicitFormulaCore.Basic
 import ExplicitFormulaCore.ZeroCounting
 import ExplicitFormulaCore.ZetaZeroCounting
+import ExplicitFormulaCore.ZeroSum
 import Mathlib.MeasureTheory.Integral.Bochner.Basic
 import Mathlib.Analysis.Complex.JensenFormula
 
@@ -8,9 +9,10 @@ import Mathlib.Analysis.Complex.JensenFormula
 # Explicit-formula core — specification (target theorems, sorry-marked)
 
 Burner 3CORE (Dec 8, 2026). Status: **specification — most theorems in
-this file are `sorry` TODOs, honestly labeled; two are proved:**
+this file are `sorry` TODOs, honestly labeled; three are proved:**
 `zeros_finite_of_isCompact` and `zeroCount_bound` (piece (N), Dec 9,
-2026, unconditional, for all characters). Nothing else here is claimed
+2026, unconditional, for all characters) and `zeroSum_tsum_bound`
+(piece (Z), Dec 9, 2026, under GRH). Nothing else here is claimed
 proved. Proved pieces live in `Basic.lean` (sorry-free); when a theorem
 below is proved, it moves there and the `sorry` disappears.
 
@@ -20,7 +22,7 @@ the Perron/Mellin pieces, all proved, as a reusable library. "A few
 thousand lines is nothing we have done millions."
 
 GRH honesty: the GRH content enters ONLY as the two explicit hypotheses
-below (`GRHNonvanishing`, `GRHZerosOnLine`), restated in Mathlib terms,
+defined in `Basic.lean` (`GRHNonvanishing`, `GRHZerosOnLine`), restated in Mathlib terms,
 copied verbatim from grh-compact's `src/Statements.lean` (verified
 firsthand Dec 8). The import (`lsernau/grh-lean`, Alpöge's archive,
 independently compiled by Sutherland) proves both; wiring the import in
@@ -30,21 +32,6 @@ is a separate step. **Never claim ZFC-unconditional.**
 namespace ExplicitFormulaCore
 
 variable {N : ℕ} [NeZero N]
-
-/-- GRH, nonvanishing form (grh-compact `DirichletLNonvanishingRightOfHalf`).
-No zero of any Dirichlet `L`-function with `Re s > 1/2` (except the pole
-of the principal character at `s = 1`). -/
-def GRHNonvanishing : Prop :=
-  ∀ (M : ℕ) [NeZero M] (χ : DirichletCharacter ℂ M) (s : ℂ),
-    1 / 2 < s.re → (χ ≠ 1 ∨ s ≠ 1) → DirichletCharacter.LFunction χ s ≠ 0
-
-/-- GRH, zero-location form (grh-compact `DirichletLZerosOnLine`). Every
-zero in the critical strip lies on `Re s = 1/2`. Follows from
-`GRHNonvanishing` + the functional equation (proved in grh-compact's
-`New.zeros_on_line`). -/
-def GRHZerosOnLine : Prop :=
-  ∀ (M : ℕ) [NeZero M] (χ : DirichletCharacter ℂ M) (s : ℂ),
-    0 < s.re → s.re < 1 → DirichletCharacter.LFunction χ s = 0 → s.re = 1 / 2
 
 /-- Zeros of `L(s, χ)` in a compact set are finite. For `χ ≠ 1` this is
 `LZeros_finite_of_isCompact` (isolated zeros of the analytic function
@@ -162,13 +149,15 @@ theorem zeroCount_bound (χ : DirichletCharacter ℂ N) :
 GRH every zero has `|x^ρ| = √x` (`zero_abs_pow`, proved in `Basic.lean`);
 zero counting (N) controls the tail. Stated as a `tsum` over the zero
 set; the truncated form follows by partial summation given (N).
-TARGET. -/
+PROVED Dec 9, 2026: `zeroSum_tsum_bound_aux` in
+`ExplicitFormulaCore/ZeroSum.lean` (dyadic blocks + `summable_partition`).
+-/
 theorem zeroSum_tsum_bound {p : ℕ} [Fact p.Prime] (χ : DirichletCharacter ℂ p)
     (hχ : χ ≠ 1) (hGRH : GRHZerosOnLine) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ x : ℝ, 1 ≤ x →
       Summable (fun ρ : LZeros χ => (x : ℂ) ^ ρ.1 / (ρ.1 * (ρ.1 + 1))) ∧
       ‖∑' ρ : LZeros χ, (x : ℂ) ^ ρ.1 / (ρ.1 * (ρ.1 + 1))‖ ≤ C * Real.sqrt x * Real.log p := by
-  sorry
+  exact zeroSum_tsum_bound_aux χ hχ hGRH
 
 /-- (E) Truncated explicit formula (LLS Lemma 2.1 shape). Under GRH, the
 unsmoothed sum equals the main term minus the zero sum truncated at
