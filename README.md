@@ -115,7 +115,18 @@ lines is nothing; we have done millions.
   missed an unbound `C` (lakefile sets autoImplicit = false;
   `lake build` is the authoritative check) — fixed with a
   one-line binder, then `lake build` exit 0, 14/14 standard
-  axioms. Certified theorems 194 → 208.
+  axioms. Certified theorems 194 → 208. CORRECTION Dec 9 (12):
+  the horizontal bound is CONDITIONALLY proved in
+  `HorizontalBound.lean`
+  (`logDerivHorizontalBound_of_goodHeightBound`, χ ≠ 1,
+  standard axioms) — the hard point
+  `quantitativeZeroAvoidingSequence` is proved (Tₙ ∈ [n+1, n+2],
+  gap ≥ 1/((K+1)·log(N(Tₙ+2))) for every zero, via the
+  radius-5/2 Jensen count + pigeonhole), and the single
+  remaining analytic input `logDerivBoundAtGoodHeight` is stated
+  exactly as a Prop def. Once it is proved, the corrected (G)
+  follows unconditionally for primitive χ ≠ 1 and the Residue
+  rework can proceed. Certified theorems 208 → 218.
   with an exponent-3
   conditional assembly already proved — and the unconditional
   exponent-3 theorem for χ ≠ 1 proved Dec 9 in

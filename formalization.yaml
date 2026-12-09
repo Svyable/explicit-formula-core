@@ -13,8 +13,8 @@ project:
     work list); the proved files Basic/Chebyshev/Continuity/Perron/
     CompletedGrowth/ZeroCounting/ZetaZeroCounting/ZeroSum/ExplicitFormula/
     Digamma/LogDeriv/SmoothedBound/Multiplicity/ZetaBound/ZetaInterval/
-    ZetaAssembly/Residue/ZetaRectangle/ZetaZeroSum/LeftHalfPlane/ZetaResidue
-    are sorry-free.
+    ZetaAssembly/Residue/ZetaRectangle/ZetaZeroSum/LeftHalfPlane/ZetaResidue/
+    HorizontalBound are sorry-free.
   authors:
     - "Sven Hardy Benson"
   license: "Apache-2.0"
@@ -48,7 +48,7 @@ sources:
 # 0 in Basic/Chebyshev/Continuity/Perron/CompletedGrowth/ZeroCounting/
 # ZetaZeroCounting/ZeroSum/ExplicitFormula/Digamma/LogDeriv/SmoothedBound/
 # Multiplicity/ZetaBound/ZetaInterval/ZetaAssembly/Residue/ZetaRectangle/
-# ZetaZeroSum/LeftHalfPlane/ZetaResidue (proved
+# ZetaZeroSum/LeftHalfPlane/ZetaResidue/HorizontalBound (proved
 # files), 4 in Spec.lean by design. When a Spec theorem is proved, move
 # it to a proved file and update this count AND the workflow gate together.
 status:
