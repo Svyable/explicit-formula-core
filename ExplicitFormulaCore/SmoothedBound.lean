@@ -109,13 +109,10 @@ theorem smoothed_explicit_bound_exp3_specShape_of_ne_one
   rw [mainTermSmooth_eq_zero_of_ne_one χ hχ x, sub_zero]
   exact hC x hx
 
-/-- Multiplicity of `ρ` as a zero of `L(s, χ)`: the divisor of
-`LFunction χ` at `ρ` (the order of vanishing; `0` off the zero set).
-The residue theorem weights each zero by this multiplicity, while
-the proved (Z) bound `zeroSum_tsum_bound_aux` sums each distinct
-zero once — the gap between the two is the multiplicity lemma. -/
-noncomputable def LZeroMultiplicity (χ : DirichletCharacter ℂ N) (ρ : ℂ) : ℤ :=
-  MeromorphicOn.divisor (DirichletCharacter.LFunction χ) Set.univ ρ
+/- `LZeroMultiplicity` now lives in `Basic.lean` (moved Dec 9, 2026):
+`Spec.lean` needs it for the multiplicity-weighted
+`explicitFormula_truncated`, and this file imports `Spec.lean`, so
+keeping the definition here would create an import cycle. -/
 
 /-- The multiplicity-weighted zero-sum summand for the smoothed
 explicit formula. -/

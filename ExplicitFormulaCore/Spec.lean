@@ -163,12 +163,19 @@ theorem zeroSum_tsum_bound {p : ℕ} [Fact p.Prime] (χ : DirichletCharacter ℂ
 unsmoothed sum equals the main term minus the zero sum truncated at
 height `T`, with an explicit error term. The error's `x·log²/T` piece is
 the tail of the zero sum; the `log` piece is the archimedean terms.
+The zero sum is multiplicity-weighted: each zero `ρ` contributes
+`(LZeroMultiplicity χ ρ : ℂ) * (x : ℂ) ^ ρ / ρ`, counting `ρ` with
+its order of vanishing as a zero of `L(s, χ)` (the residue theorem's
+weighting), not once per distinct zero. These multiplicities are
+unchanged in the open critical strip when passing to the inducing
+primitive character, so this form is compatible with the imprimitive
+extension (Sven, Dec 9, 2026).
 TARGET — needs (P) + (N) + (Z). -/
 theorem explicitFormula_truncated (χ : DirichletCharacter ℂ N)
     (hχ : χ.IsPrimitive) (hGRH : GRHNonvanishing) (hGRH2 : GRHZerosOnLine) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ x : ℝ, ∀ T : ℝ, 1 ≤ x → 1 ≤ T →
       ‖chebPsi χ x - mainTerm χ x
-        + ∑ ρ ∈ zerosUpTo χ T, (x : ℂ) ^ ρ / ρ‖ ≤
+        + ∑ ρ ∈ zerosUpTo χ T, (LZeroMultiplicity χ ρ : ℂ) * ((x : ℂ) ^ ρ / ρ)‖ ≤
         C * (x * (Real.log (N * x)) ^ 2 / T + Real.log (N * x)) := by
   sorry
 
