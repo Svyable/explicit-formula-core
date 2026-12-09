@@ -78,10 +78,12 @@ lines is nothing; we have done millions.
   proved for χ ≠ 1 + GRH via Poisson–Jensen on the big disc
   (the previous full-ε burner died mid-flight; a repair burner
   fixed its 13 localized errors, no statements changed).
-  Next: feed (B) into the exponent-3 smoothed bound
-  (`Spec.smoothed_explicit_bound`), then Bach (3)/(4).),
+  Next: the multiplicity-weighted zero sum (the ²-gap for χ ≠ 1),
+  then the zeta gaps (χ = 1), then Bach (3)/(4).),
   with an exponent-3
-  conditional assembly already proved.
+  conditional assembly already proved — and the unconditional
+  exponent-3 theorem for χ ≠ 1 proved Dec 9 in
+  `SmoothedBound.lean`.
   The `(log Nx)²` exponent
   via the line-bound route is dead; recovering it needs a
   residue-sum route (exact residues + multiplicity handling) or a

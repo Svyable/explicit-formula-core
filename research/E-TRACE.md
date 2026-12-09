@@ -2123,3 +2123,218 @@ verify + commit, and feeding `logDerivOffLineBound χ` to
 3. Cosmetic: the file-header roadmap at `LogDeriv.lean:17` still
    lists `logDeriv_offLine_of_circle_bound` as a planned result; it
    is now proved — update the header when convenient.
+
+## 16. Exponent-3 unconditional for χ ≠ 1 PROVED; exponent-2 and χ = 1 gaps stated exactly (3CORE-2, Dec 9, 2026)
+
+Target: close the gap between proved (B) and `Spec.smoothed_explicit_bound`.
+Deliverable file: new `ExplicitFormulaCore/SmoothedBound.lean` (254
+lines), wired into the root module `ExplicitFormulaCore.lean` and the CI
+sorry gate (`.github/workflows/verify.yml`, proved-file list) plus the
+proved-files list in `formalization.yaml` (sorry_count unchanged: 4,
+all in `Spec.lean`). `Spec.lean` untouched. Nothing committed, pushed,
+or PR'd.
+
+### 16.1 Verdicts
+
+1. **Main term (1): PROVED trivial, as suspected.** `mainTermSmooth`
+   (`Spec.lean`) is `if χ = 1 then (x : ℂ) / 2 else 0`, so for
+   `χ ≠ 1` it is `0` (`mainTermSmooth_eq_zero_of_ne_one`, by
+   `simp [mainTermSmooth, hχ]` — the §6 wiring shape) and for
+   `χ = 1` it is `(x : ℂ) / 2` (`mainTermSmooth_eq_of_one`, by
+   `simp [mainTermSmooth]`). For `χ ≠ 1` the Spec LHS
+   `‖chebPsiSmooth χ x - mainTermSmooth χ x‖` is therefore just
+   `‖chebPsiSmooth χ x‖`; the assembly's conclusion matches Spec's
+   LHS for `χ ≠ 1` on the nose.
+2. **Exponent-3 theorem (2): PROVED, unconditional under the two GRH
+   hypotheses.** `smoothed_explicit_bound_exp3_of_ne_one`
+   (`χ ≠ 1`, `GRHNonvanishing`, `GRHZerosOnLine`):
+   `∃ C ≥ 0, ∀ x ≥ 1, ‖chebPsiSmooth χ x‖ ≤ C·√x·(log (Nx))³`,
+   plus the Spec-shaped twin
+   `smoothed_explicit_bound_exp3_specShape_of_ne_one` (same bound
+   with `mainTermSmooth` subtracted). One-line application: `obtain`
+   the `∃ C₀` from `logDeriv_offLine_of_circle_bound hχ hGRH2`
+   (`rcases` unfolds the `logDerivOffLineBound` def directly — no
+   `unfold` needed) and feed it to
+   `smoothed_explicit_bound_of_logDeriv_bound_offLine χ hχ hGRH hC₀ hL`.
+   **Hypothesis-shape check, character-for-character:** (B) delivers
+   `∀ ε, 0 < ε → ε ≤ 1 → ∀ s, 1/2 + ε ≤ s.re → s.re ≤ 2 →
+   ‖deriv (LFunction χ) s / LFunction χ s‖ ≤ (C₀/ε)·(log (N(|t|+2)))²`
+   (`LogDeriv.lean`, `logDerivOffLineBound` def); the assembly's `hL`
+   (`ExplicitFormula.lean:2350`) is the identical string. No
+   primitivity needed anywhere (neither (B) nor the assembly asks for
+   it). No `ε`-range or log-factor mismatch: the fallback (proved
+   sub-lemmas + blocker Prop) was NOT needed.
+3. **Exponent 2 for `χ ≠ 1`: NOT proved — gap stated exactly, and the
+   decomposition is proved sufficient.** The `³` comes from
+   `ε = 1/log x` in the contour shift: the `C₀/ε` off-line constant
+   costs one `log`. The residue-sum route to `²` needs two missing
+   pieces, stated as Lean `Prop` defs in `SmoothedBound.lean`:
+   * `smoothedExplicitResidueGap χ` — the smoothed explicit formula
+     as an identity: `∃ C ≥ 0, ∀ x ≥ 1, Summable (mult-weighted zero
+     sum) ∧ ‖chebPsiSmooth χ x + ∑' ρ : LZeros χ,
+     zeroSumMultTerm χ x ρ‖ ≤ C`, where
+     `zeroSumMultTerm χ x ρ = (LZeroMultiplicity χ ρ.1 : ℂ) *
+     (x:ℂ)^ρ.1 / (ρ.1 * (ρ.1 + 1))` and `LZeroMultiplicity χ ρ` is
+     the divisor `MeromorphicOn.divisor (LFunction χ) Set.univ ρ`
+     (order of vanishing; `0` off the zero set). The `O(1)` error
+     absorbs the archimedean terms (`(L'/L)(0)`, the `s = 0` pole of
+     the kernel `x^s/(s(s+1))`) and the trivial zeros. This is the
+     smoothed analogue of `Spec.explicitFormula_truncated`, zero sum
+     untruncated and multiplicity-weighted.
+   * `zeroSumMultiplicityBoundGap χ` — the multiplicity-weighted zero
+     sum is `≪ √x·(log Nx)²` (plus `Summable`). Under GRH
+     `|x^ρ| = √x`, so this is a bound on `∑_ρ m_ρ/|ρ(ρ+1)|`; the
+     missing input is the multiplicity bound
+     `m_ρ ≪ log (N(|γ|+2))` (Jensen/local zero count) plus dyadic
+     summation as in `ZeroSum.lean`.
+   * **Multiplicity subtlety (the exact point):** the proved (Z)
+     bound `zeroSum_tsum_bound_aux` sums each *distinct* zero once,
+     but the residue theorem weights each zero by its multiplicity.
+     The multiplicity-weighted version is the missing lemma; it is
+     NOT a corollary of (Z).
+   * Proved combination theorem `smoothed_explicit_bound_exp2_of_gaps`:
+     the two gaps together imply the Spec exponent-2 statement for
+     `χ ≠ 1` (the `O(1)` error is absorbed since
+     `√x·(log Nx)² ≥ (log 2)²` for `x ≥ 1`, `N ≥ 2`). So the `²` gap
+     is exactly these two defs — no hidden third piece in the
+     combination step.
+4. **`χ = 1`: NOT proved — gap stated exactly.** `Spec` needs
+   `‖chebPsiSmooth 1 x - x/2‖ ≤ C·√x·(log Nx)²`; the pole at `s = 1`
+   must be subtracted before any off-line bound can hold (the `χ ≠ 1`
+   convexity bound (B2) is FALSE for `χ = 1`, §12/§15, and
+   `logDeriv_offLine_of_circle_bound` requires `χ ≠ 1`). Two defs:
+   * `zetaLogDerivOffLineBound` — the pole-subtracted off-line bound
+     for `ζ = L(s, 1)` at level 1: `∃ C₀ ≥ 0, ∀ ε ∈ (0,1], ∀ s,
+     1/2+ε ≤ Re s ≤ 2 → ‖(ζ'/ζ)(s) + 1/(s-1)‖ ≤
+     (C₀/ε)·(log (|t|+2))²`. (Plain `(ζ'/ζ)` is unbounded near
+     `s = 1` since `(ζ'/ζ)(s) ~ -1/(s-1)`.)
+   * `zetaSmoothedAssemblyGap` — the `ζ` contour-shift assembly as an
+     implication: from the pole-subtracted bound,
+     `∃ C ≥ 0, ∀ x ≥ 1, ‖chebPsiSmooth 1 x - x/2‖ ≤ C·√x·(log x)²`.
+     The `χ ≠ 1` assembly does not apply (it needs `χ ≠ 1`
+     throughout, and the `s = 1` pole contributes the residue `x/2`
+     when the contour shifts). The sharp form is
+     `Spec.bach_lemma1_part3` (`≤ √x/20 + 3`).
+   * Proved combination theorem
+     `smoothed_explicit_bound_one_of_zeta_gaps`: the two gaps give
+     the `χ = 1` instance of the Spec exponent-2 statement at level 1
+     (where the principal character is primitive).
+5. **`Spec.smoothed_explicit_bound` is NOT closed.** It needs `²`
+   (not `³`), the main-term subtraction (done for `χ ≠ 1` here), and
+   `χ = 1` included. The `³` theorem + the exact gap defs are the
+   honest deliverable; no `Spec.lean` statement was weakened.
+
+### 16.2 `#print axioms` (verbatim, `lake env lean` exit 0)
+
+```
+'ExplicitFormulaCore.mainTermSmooth_eq_zero_of_ne_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ExplicitFormulaCore.mainTermSmooth_eq_of_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ExplicitFormulaCore.smoothed_explicit_bound_exp3_of_ne_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ExplicitFormulaCore.smoothed_explicit_bound_exp3_specShape_of_ne_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ExplicitFormulaCore.smoothed_explicit_bound_exp2_of_gaps' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ExplicitFormulaCore.smoothed_explicit_bound_one_of_zeta_gaps' depends on axioms: [propext, Classical.choice, Quot.sound]
+```
+
+### 16.3 Final Lean status (Dec 9)
+
+* `lake env lean ExplicitFormulaCore/SmoothedBound.lean` → **exit 0**
+  (6.5s). Only output: the benign manifest warning
+  (`git revision of dependency 'mathlib' changed`) + the six
+  `#print axioms` lines above. No errors, no warnings, no `sorryAx`.
+* `lake build` (full, root now imports `SmoothedBound`) → **exit 0**
+  (12.0s; 3744 jobs). First full build (3m4.6s) failed only on
+  `SmoothedBound` (see §16.4); nothing else in the repo broke.
+* `lake env lean ExplicitFormulaCore/Spec.lean` → **exit 0** (6.1s);
+  its 4 sorries by design (warnings at lines 179/189/199 + one more).
+* CI sorry gate (workflow's exact grep): proved-file sorries **0**,
+  Spec sorries **4** — matches.
+* `grep` for `sorry`/`admit`/`axiom` in `SmoothedBound.lean`: no
+  matches (only the words "sorry-free"/"sorryAx" in comments/doc).
+
+### 16.4 Errors and fixes (this session)
+
+1. `field_simp` without a nonvanishing hypothesis (first build).
+   The inner calc step `C₁ = (C₁ / (Real.log 2)^2) * (Real.log 2)^2
+   := by field_simp` failed; the build log showed the leftover goal
+   `⊢ C₁ + C₂ * √x * Real.log (↑N * x) ^ 2 ≤ C₁ / Real.log 2 ^ 2 *
+   (√x * Real.log (↑N * x) ^ 2) + C₂ * √x * Real.log (↑N * x) ^ 2`
+   and `'smoothed_explicit_bound_exp2_of_gaps' depends on axioms:
+   [propext, sorryAx, Classical.choice, Quot.sound]`. Fix: add
+   `have hlog2ne : (Real.log 2 : ℝ)^2 ≠ 0 := pow_ne_zero 2
+   (ne_of_gt hlog2pos)` and prove the step as
+   `(div_mul_cancel₀ C₁ hlog2ne).symm` instead of `field_simp`.
+2. `add_le_add_right` argument order (second build). Exact error:
+   `ExplicitFormulaCore/SmoothedBound.lean:199:8: error: Tactic
+   'apply' failed: could not unify the type of 'add_le_add_right
+   ?m.703 ?m.704', '?m.704 + ?m.698 ≤ ?m.704 + ?m.699', with the
+   goal 'C₁ + C₂ * √x * Real.log (↑N * x) ^ 2 ≤ C₁ / Real.log 2 ^ 2
+   * (√x * Real.log (↑N * x) ^ 2) + C₂ * √x * Real.log (↑N * x) ^ 2'`.
+   In this Mathlib rev `add_le_add_right h c` puts the common addend
+   on the LEFT (`c + a ≤ c + b`), so it cannot match a goal with the
+   common addend on the right. Fix: `apply add_le_add _ le_rfl`
+   (i.e. `add_le_add : a ≤ b → c ≤ d → a + c ≤ b + d`) and prove the
+   `C₁ ≤ (C₁/(log 2)^2) * (√x * (log Nx)^2)` side by the calc.
+   Lesson: do not trust `add_le_add_right`/`add_le_add_left` names
+   for side; `add_le_add` + `le_rfl` is side-explicit.
+3. `omit ... in` placement (third check). Exact error:
+   `ExplicitFormulaCore/SmoothedBound.lean:76:42: error: unexpected
+   token 'omit'; expected 'lemma'`. The `omit [NeZero N] in` prefix
+   must come BEFORE the `/-- -/` doc comment, not between the doc
+   comment and the theorem. Fix: reorder to `omit ... in` / doc /
+   theorem.
+4. Deprecation + linter warnings (fixed in the same pass as (3)):
+   `` `if_neg` has been deprecated: Use `ite_eq_right` instead `` and
+   `` `if_pos` has been deprecated: Use `ite_eq_left` instead `` —
+   replaced both proofs with `simp [mainTermSmooth, hχ]` /
+   `simp [mainTermSmooth]` (the §6 wiring shape); and the
+   unused-section-variable linter for `[NeZero N]` on the two
+   main-term lemmas — fixed with `omit [NeZero N] in` (see (3)).
+
+### 16.5 Files
+
+* `ExplicitFormulaCore/SmoothedBound.lean` — NEW, 254 lines, untracked,
+  uncommitted. Six proved theorems + `LZeroMultiplicity` /
+  `zeroSumMultTerm` defs + four gap defs
+  (`smoothedExplicitResidueGap`, `zeroSumMultiplicityBoundGap`,
+  `zetaLogDerivOffLineBound`, `zetaSmoothedAssemblyGap`).
+* `ExplicitFormulaCore.lean` — root module, +1 import line.
+* `.github/workflows/verify.yml` — proved-file grep list + comment,
+  `SmoothedBound.lean` added.
+* `formalization.yaml` — proved-files list in the description,
+  `SmoothedBound` added; `sorry_count` unchanged (4).
+* `research/E-TRACE.md` — this section.
+* Scratch: `/tmp/sbcheck.log`, `/tmp/sbcheck2.log`,
+  `/tmp/sbcheck3.log` (per-check `lake env lean` output) — ephemeral,
+  deleted at session end. No scratch files in the repo.
+
+### 16.6 Next steps (for the coordinator)
+
+1. Verify + commit: `git status` should show only
+   `ExplicitFormulaCore/SmoothedBound.lean` (untracked),
+   `ExplicitFormulaCore.lean`, `.github/workflows/verify.yml`,
+   `formalization.yaml`, `research/E-TRACE.md` modified. Nothing was
+   committed, pushed, or PR'd by this session, per the brief.
+2. `Spec.smoothed_explicit_bound` wiring is now mechanical for the
+   `χ ≠ 1` part once the two `²`-gap defs are proved: `Spec` needs
+   `import ExplicitFormulaCore.SmoothedBound` (no cycle:
+   `SmoothedBound` imports only `Basic`, `ExplicitFormula`,
+   `LogDeriv`, `Spec` — wait, that IS a cycle if `Spec` imports
+   `SmoothedBound` and `SmoothedBound` imports `Spec`. The wiring
+   must go the other way: the `²` combination theorem lives in
+   `SmoothedBound` and already has Spec shape, so `Spec`'s sorry is
+   discharged by moving the proved statement — either `Spec` drops
+   its `mainTermSmooth` def into `Basic` (breaking the cycle the way
+   `GRHNonvanishing` was moved Dec 9) or the coordinator rewires
+   `SmoothedBound` to not import `Spec` once the gaps land. Flag,
+   do not silently create the cycle.)
+3. Attack order for the `²` gap: `zeroSumMultiplicityBoundGap` first
+   (multiplicity bound `m_ρ ≪ log (N(|γ|+2))` + dyadic summation —
+   closest to the proved (Z) machinery), then
+   `smoothedExplicitResidueGap` (smoothed Perron + rectangle residue
+   theorem `boundary_rect_inv_sub_eq_two_pi_I` already proved in
+   `ExplicitFormula.lean`; needs the multiplicity-weighted divisor sum
+   and the `s = 0`/`s = -1` pole + trivial-zero bookkeeping).
+4. `χ = 1` is Bach-part-(3) territory: `zetaLogDerivOffLineBound`
+   (pole-subtracted convexity/Poisson–Jensen for `ζ`) then the `ζ`
+   assembly. The `χ ≠ 1` (B) proof does not transfer (its (B2) is
+   false for `χ = 1`).

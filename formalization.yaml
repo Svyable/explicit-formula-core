@@ -12,7 +12,7 @@ project:
     counting are unconditional. sorry_count 4, all in Spec.lean by design (the
     work list); the proved files Basic/Chebyshev/Continuity/Perron/
     CompletedGrowth/ZeroCounting/ZetaZeroCounting/ZeroSum/ExplicitFormula/
-    Digamma/LogDeriv are sorry-free.
+    Digamma/LogDeriv/SmoothedBound are sorry-free.
   authors:
     - "Sven Hardy Benson"
   license: "Apache-2.0"
@@ -90,10 +90,24 @@ status:
     integral-term bound proved the same way (previous full-eps
     burner died mid-flight leaving fcheck.lean with 13 localized
     errors; a repair burner fixed them all, no statements
-    changed). Next: feed (B) into the exponent-3 smoothed bound
-    (Spec.smoothed_explicit_bound)), with an
-    exponent-3 conditional assembly already proved. The (log Nx)^2
-    exponent via the line-bound route is dead; recovering it needs
+    changed). Exponent-3 smoothed bound PROVED Dec 9 for chi != 1
+    (smoothed_explicit_bound_exp3_of_ne_one, one-line application
+    of (B) to the assembly; mainTermSmooth = 0 for chi != 1, x/2
+    for chi = 1). Spec.smoothed_explicit_bound NOT closed: needs
+    exponent 2 + chi = 1. The 2-gap is stated exactly
+    (smoothedExplicitResidueGap + zeroSumMultiplicityBoundGap;
+    missing lemma is the multiplicity-weighted zero sum, m_rho <<
+    log) with the combination theorem proved sufficient; the chi = 1
+    gap is stated exactly (zetaLogDerivOffLineBound
+    pole-subtracted + zetaSmoothedAssemblyGap) with its combination
+    theorem proved. Next: the multiplicity-weighted zero sum, then
+    the zeta gaps. NOTE (Dec 9): SmoothedBound.lean imports Spec.lean
+    (the one exception to lanes-never-import-Spec) since its purpose
+    is Spec wiring; if Spec later imports SmoothedBound to discharge
+    its sorry that is a cycle — the wiring must instead move
+    mainTermSmooth into Basic (as was done for GRHNonvanishing) or
+    rewire SmoothedBound to not import Spec once the gaps land.
+    The (log Nx)^2 exponent via the line-bound route is dead; recovering it needs
     a residue-sum route or a Spec weakening to (log Nx)^3 (decision
     open). Pending (sorry-marked in
     Spec.lean, the work list, not a dependency): the truncated and
@@ -469,7 +483,57 @@ alignment:
       lean: "ExplicitFormulaCore.smoothed_explicit_bound"
       module: "ExplicitFormulaCore"
       status: "pending"
-      note: "Sorry-marked target in Spec.lean; not proved, not certified."
+      note: "Sorry-marked target in Spec.lean; not proved, not certified. Exponent-3 version proved Dec 9 for chi != 1 (smoothed_explicit_bound_exp3_of_ne_one); the 2-gap (smoothedExplicitResidueGap + zeroSumMultiplicityBoundGap) and the chi = 1 gaps (zetaLogDerivOffLineBound + zetaSmoothedAssemblyGap) are stated exactly in SmoothedBound.lean with combination theorems proved sufficient."
+    - source: "Main term of the smoothed sum is zero for chi != 1 (SmoothedBound.lean)"
+      lean: "ExplicitFormulaCore.mainTermSmooth_eq_zero_of_ne_one"
+      module: "ExplicitFormulaCore"
+      status: "proved"
+      note: "Proved Dec 9, sorry-free, standard axioms. mainTermSmooth chi x = if chi = 1 then x/2 else 0."
+    - source: "Main term of the smoothed sum for chi = 1 (SmoothedBound.lean)"
+      lean: "ExplicitFormulaCore.mainTermSmooth_eq_of_one"
+      module: "ExplicitFormulaCore"
+      status: "proved"
+      note: "Proved Dec 9, sorry-free, standard axioms. mainTermSmooth 1 x = x/2."
+    - source: "Smoothed explicit bound, exponent 3, chi != 1 (SmoothedBound.lean)"
+      lean: "ExplicitFormulaCore.smoothed_explicit_bound_exp3_of_ne_one"
+      module: "ExplicitFormulaCore"
+      status: "proved"
+      note: "Proved Dec 9, sorry-free, standard axioms. One-line application of proved (B) (logDeriv_offLine_of_circle_bound) to the exponent-3 conditional assembly; hypothesis shapes match character-for-character; no primitivity needed."
+    - source: "Smoothed explicit bound, exponent 3, Spec-shaped, chi != 1 (SmoothedBound.lean)"
+      lean: "ExplicitFormulaCore.smoothed_explicit_bound_exp3_specShape_of_ne_one"
+      module: "ExplicitFormulaCore"
+      status: "proved"
+      note: "Proved Dec 9, sorry-free, standard axioms. Same bound with mainTermSmooth subtracted (zero for chi != 1)."
+    - source: "Smoothed explicit formula with multiplicity-weighted zero sum (2-gap, part 1) (SmoothedBound.lean)"
+      lean: "ExplicitFormulaCore.smoothedExplicitResidueGap"
+      module: "ExplicitFormulaCore"
+      status: "pending"
+      note: "Stated as a Prop def in SmoothedBound.lean; not proved. The smoothed sum is minus the multiplicity-weighted zero sum, up to a bounded error absorbing the archimedean terms and the trivial zeros."
+    - source: "Multiplicity-weighted zero sum is << sqrt(x)*(log Nx)^2 (2-gap, part 2) (SmoothedBound.lean)"
+      lean: "ExplicitFormulaCore.zeroSumMultiplicityBoundGap"
+      module: "ExplicitFormulaCore"
+      status: "pending"
+      note: "Stated as a Prop def in SmoothedBound.lean; not proved. Missing input is the multiplicity bound m_rho << log (N(|gamma|+2)) plus dyadic summation as in ZeroSum.lean; proved (Z) is the multiplicity-1 special case."
+    - source: "Exponent-2 Spec statement for chi != 1 from the two residue gaps (SmoothedBound.lean)"
+      lean: "ExplicitFormulaCore.smoothed_explicit_bound_exp2_of_gaps"
+      module: "ExplicitFormulaCore"
+      status: "proved"
+      note: "Proved Dec 9, sorry-free, standard axioms. CONDITIONAL on the two gap defs; the O(1) error is absorbed since sqrt(x)*(log Nx)^2 >= (log 2)^2 for x >= 1, N >= 2."
+    - source: "Pole-subtracted off-line bound for zeta (chi = 1 gap, part 1) (SmoothedBound.lean)"
+      lean: "ExplicitFormulaCore.zetaLogDerivOffLineBound"
+      module: "ExplicitFormulaCore"
+      status: "pending"
+      note: "Stated as a Prop def in SmoothedBound.lean; not proved. The plain off-line bound is FALSE for chi = 1 (pole at s = 1); the bound is for (zeta'/zeta)(s) + 1/(s-1) at level 1."
+    - source: "Zeta contour-shift assembly (chi = 1 gap, part 2) (SmoothedBound.lean)"
+      lean: "ExplicitFormulaCore.zetaSmoothedAssemblyGap"
+      module: "ExplicitFormulaCore"
+      status: "pending"
+      note: "Stated as a Prop def in SmoothedBound.lean; not proved. From the pole-subtracted bound, the smoothed sum is x/2 up to O(sqrt(x)*(log x)^2); the chi != 1 assembly does not apply (s = 1 pole contributes residue x/2)."
+    - source: "Chi = 1 Spec statement at level 1 from the two zeta gaps (SmoothedBound.lean)"
+      lean: "ExplicitFormulaCore.smoothed_explicit_bound_one_of_zeta_gaps"
+      module: "ExplicitFormulaCore"
+      status: "proved"
+      note: "Proved Dec 9, sorry-free, standard axioms. CONDITIONAL on the two zeta gap defs."
     - source: "Bach Lemma 1 part (3), principal character (Spec.lean, target)"
       lean: "ExplicitFormulaCore.bach_lemma1_part3"
       module: "ExplicitFormulaCore"
