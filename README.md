@@ -155,7 +155,15 @@ lines is nothing; we have done millions.
   Residue rework can proceed. Scope: primitive χ ≠ 1 only — the
   def is false for imprimitive χ ≠ 1 (Euler-factor zeros on the
   imaginary axis) and χ = 1 needs its own FE. Certified theorems
-  242 → 265.
+  242 → 265. CORRECTION Dec 9 (16): the trivial-zero
+  classification (F1) is PROVED in `TrivialZeros.lean` (20
+  theorems, primitive χ ≠ 1, standard axioms) — `L(s,χ) = 0`
+  on Re s ≤ 0 iff s is a trivial zero of the right parity,
+  all simple (order exactly 1), plus the F2 bridge
+  (`analyticOrderAt_LFunction_nontrivialZero`: order m > 0
+  with `LZeroMultiplicity = m`). Full `perronPoleData` still
+  open: F2 per-pole factorizations + F3 assembly. Certified
+  theorems 265 → 285.
   with an exponent-3
   conditional assembly already proved — and the unconditional
   exponent-3 theorem for χ ≠ 1 proved Dec 9 in

@@ -14,7 +14,8 @@ project:
     CompletedGrowth/ZeroCounting/ZetaZeroCounting/ZeroSum/ExplicitFormula/
     Digamma/LogDeriv/SmoothedBound/Multiplicity/ZetaBound/ZetaInterval/
     ZetaAssembly/Residue/ZetaRectangle/ZetaZeroSum/LeftHalfPlane/ZetaResidue/
-    HorizontalBound/Rectangle/RectanglePoles/GoodHeight are sorry-free.
+    HorizontalBound/Rectangle/RectanglePoles/GoodHeight/TrivialZeros
+    are sorry-free.
   authors:
     - "Sven Hardy Benson"
   license: "Apache-2.0"
@@ -49,7 +50,7 @@ sources:
 # ZetaZeroCounting/ZeroSum/ExplicitFormula/Digamma/LogDeriv/SmoothedBound/
 # Multiplicity/ZetaBound/ZetaInterval/ZetaAssembly/Residue/ZetaRectangle/
 # ZetaZeroSum/LeftHalfPlane/ZetaResidue/HorizontalBound/Rectangle/
-# RectanglePoles/GoodHeight (proved
+# RectanglePoles/GoodHeight/TrivialZeros (proved
 # files), 4 in Spec.lean by design. When a Spec theorem is proved, move
 # it to a proved file and update this count AND the workflow gate together.
 status:

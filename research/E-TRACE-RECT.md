@@ -187,3 +187,195 @@ while another burner still needs the landed files in the tree.**
   `RectanglePoles` was already wired in commit `ec3d0fb` — the
   note above is stale.) No git commands
   were run; no existing file was touched.
+
+### Stage F — `perronPoleData` burner (Dec 9, ~14:25 CST, session 3c3c693d)
+
+New file `ExplicitFormulaCore/TrivialZeros.lean` (imports
+`RectanglePoles` + `LeftHalfPlane`).
+
+#### F0 — SCOPE: `perronPoleData` is FALSE for χ = 1 and for imprimitive χ
+(verified mathematically, Dec 9; this bounds the target)
+
+- **χ = 1 (ζ):** `ζ(0) = -1/2 ≠ 0`, so the Perron integrand has only
+  a simple pole at `s = 0` (kernel pole), residue `-(ζ'/ζ)(0)` —
+  but `archimedeanResidue`'s even branch claims
+  `-(log x - 1 + a₀)`. Also `ζ` has a pole at `s = 1`, inside the
+  rectangle, not in `perronPoles`. So `perronPoleData` for `χ = 1`
+  is unprovable (and `(R)` false there).
+- **Imprimitive χ (conductor q < N):** `L(s,χ) = L(s,χ*)·∏_{p|N,
+  p∤q}(1-χ*(p)p^{-s})`, and each factor `(1-χ*(p)p^{-s})` vanishes
+  at `s = (log χ*(p) + 2πik)/log p`, `Re s = 0` — infinitely many
+  zeros on the imaginary axis, inside the rectangle for large `T`,
+  none of them in `perronPoles` (not `LZeros`, not trivial poles,
+  not `0`/`-1`). E.g. principal χ mod 4: `L(s,χ₀) = ζ(s)(1-2^{-s})`
+  has zeros at `s = 2πik/log 2`. So `perronPoleData` is unprovable
+  for imprimitive χ.
+- **Target scope: primitive χ ≠ 1 only.** The consumer
+  `smoothedExplicitResidueGapCorrected_of_identities` takes
+  `(hχ : χ ≠ 1)` + `(hR : rectangleResidueIdentity χ)`; the
+  coordinator must apply `(R)` at primitive χ ≠ 1 (the LHP bound
+  `(G)` is likewise only proved for primitive χ ≠ 1, in corrected
+  form). `perronPoleData` below is stated/proved with hypotheses
+  `(hχ : χ ≠ 1) (hprim : χ.IsPrimitive)`.
+
+#### F1 — plan (small chunks; trace updated after each proved lemma)
+- **F1a (gamma factor):** `γ_χ(s) = 0 ↔ s` is a negative integer of
+  the right parity (even: `-2n`; odd: `-(2n+1)`), from
+  `Complex.Gamma_eq_zero_iff` + `gammaFactor_def`. `γ_χ(s) ≠ 0`
+  elsewhere, in particular for `Re s > 0` (already
+  `gammaFactor_ne_zero_of_pos_re` in LHP).
+- **F1b (ξ nonvanishing, Re s ≤ 0):** for primitive χ ≠ 1,
+  `ξ_χ(s) ≠ 0` when `Re s ≤ 0`, via FE
+  (`completedLFunction_one_sub`: `ξ_χ(s) = N^{1/2-s}·W·ξ_{χ⁻¹}(1-s)`)
+  + `LFunction_ne_zero_of_one_le_re` at `Re(1-s) ≥ 1` (covers
+  `Re = 1` — Mathlib `Nonvanishing.lean:400`) + `γ_{χ⁻¹}(1-s) ≠ 0`
+  + `rootNumber_ne_zero_of_primitive` (LHP).
+- **F1c (L classification):** for primitive χ ≠ 1 and `Re s ≤ 0`:
+  `L(s,χ) = 0 ↔ s` is a trivial-zero point of the right parity.
+  `←`: limit argument — `L = ξ/γ` off the point, `1/γ → 0`,
+  `L` continuous. `→`: `ξ(s) = L(s)γ(s)` (ZeroCounting's
+  `completedLFunction_eq_mul_gammaFactor`, needs `s ≠ 0 ∨ N ≠ 1`
+  + `γ ≠ 0`) with `ξ(s) ≠ 0`, `γ(s) ≠ 0`. Plus `Re s ≥ 1`:
+  `L ≠ 0` (Mathlib); `0 < Re < 1`: zeros are `LZeros` by def.
+- **F1d (simple zeros):** `analyticOrderAt (LFunction χ) s₀ = 1`
+  at each trivial zero, via `1/Γ` local form:
+  `Γ(w) = Γ(w+n+1)/∏_{j=0}^n (w+j)` off `{0,…,-n}` (induction from
+  `Complex.Gamma_add_one`), so `ψ(s) := 1/γ(s)` is analytic at
+  `s₀` with `ψ(s) = (s-s₀)·θ(s)`, `θ(s₀) ≠ 0`; then
+  `L = ξ·ψ` near `s₀` (eventuallyEq off `s₀` + continuity) and
+  `analyticOrderAt_eq_natCast` gives order 1. This feeds Stage D
+  (`logDeriv_corrected_differentiableAt`) at trivial zeros.
+- **F2 (local factorizations):** at each pole ρ, `f - pp ρ` agrees
+  near ρ (off ρ) with a differentiable function: nontrivial zeros
+  via Stage D + kernel analyticity; `s = 0` (even) / `s = -1`
+  (odd) double poles via Stage D (m = 1) + kernel Laurent
+  coefficients (`A(z) = x^z/(z+1)`, `A'(0) = log x - 1`;
+  `B(z) = x^z/z`, `B'(-1)/B(-1) = log x + 1`) matched against
+  `perronResidue`/`perronDoubleCoeff` and the `logDerivConstTerm*`
+  defs; trivial zeros via Stage D (m = 1) + kernel analytic.
+  F2 bridge (needed first): at a nontrivial zero `ρ₀ : LZeros χ`,
+  `analyticOrderAt (LFunction χ) ρ₀.1 = (m : ℕ∞)` with
+  `m = (LZeroMultiplicity χ ρ₀.1).toNat > 0` — via
+  `MeromorphicOn.AnalyticOnNhd.divisor_apply`
+  (`divisor = ((analyticOrderAt).map ↑).untop₀`) + order `≠ 0`
+  (`AnalyticAt.analyticOrderAt_ne_zero`, `L ρ₀.1 = 0`) + order
+  `≠ ⊤` (identity principle on a closed ball about `2`, against
+  `LFunction_ne_zero_of_one_le_re` at `s = 2`). Then Stage D
+  (`logDeriv_corrected_differentiableAt`) fires at `ρ₀` with that
+  `m`, and the residue matches `perronResidue` via E2
+  `perronResidue_at_nontrivialZero` (`-zeroSumMultTerm`, already
+  proved) since `zeroSumMultTerm = m·x^ρ/(ρ(ρ+1))`.
+  F2 per-pole shape (to prove): `∃ h, DifferentiableAt ℂ h ρ ∧
+  (f - pp ρ) =ᶠ[𝓝[≠] ρ] h` for each pole kind; the analytic
+  extension across ρ then follows from
+  `DifferentiableAt` + agreement (no separate removable-singularity
+  lemma needed if `g` is built from the `h`s — see F3).
+- **F3 (assembly):** define `g` as `f - Σ pp` off poles and the
+  regularized value at each pole; continuity/differentiability
+  from F2 + finiteness of the pole set. Then
+  `perronPoleData_of_primitive` (primitive χ ≠ 1). Assembly
+  sketch: for `z₀` in the open rectangle, if `z₀ ∉ poles`,
+  `g = f - Σ pp` near `z₀` with every piece differentiable
+  there (`differentiableAt_perronIntegrand` + principal parts
+  differentiable off their pole); if `z₀ = ρ ∈ poles`,
+  `g = h_ρ - Σ_{σ≠ρ} pp σ` near `ρ` where `h_ρ` is the F2
+  function and each `pp σ` (`σ ≠ ρ`) is differentiable at `ρ`.
+  So `g` is differentiable at every point of the open rectangle
+  (hence continuous on the closed rectangle), and the defining
+  identity holds off the poles by construction.
+- If F2/F3 do not land this session, the proved deliverable is
+  F1 (classification + orders) + a proved conditional reduction
+  `perronPoleData` from the exact remaining local-factorization
+  input, stated as a `Prop` def.
+
+#### Status log — Stage F
+- **F1a+F1b+F1c PROVED (Dec 9, ~14:40 CST).** `lake build
+  ExplicitFormulaCore.TrivialZeros` exit 0; `#print axioms` for all
+  12 theorems: only [propext, Classical.choice, Quot.sound], zero
+  sorryAx. Proved: `gammaFactor_eq_zero_iff_of_even/odd`,
+  `gammaFactor_ne_zero_of_even/odd`, `completedLFunction_ne_zero_of_re_nonpos`
+  (ξ ≠ 0 for Re ≤ 0, primitive χ ≠ 1, via FE + Re ≥ 1 nonvanishing),
+  `level_ne_one_of_ne_one` (χ ≠ 1 → N ≠ 1; the `ext` gives a unit
+  `a : (ZMod 1)ˣ`, use the coercion `(a : ZMod 1) = 1` via `0 = 1`),
+  `LFunction_eq_zero_of_trivial_even/odd` (via Mathlib's
+  `LFunction_eq_completed_div_gammaFactor`, stated to hold at γ-poles),
+  `LFunction_ne_zero_of_re_nonpos_of_not_trivial_even/odd`,
+  `LFunction_eq_zero_iff_of_re_nonpos`, `LFunction_ne_zero_of_re_le_two`
+  (Re ≤ 2 off trivial zeros + off `LZeros`). Lessons: `le_or_lt` /
+  `le_of_not_lt` are unknown in this rev — use `by_cases` +
+  `lt_of_not_ge` / `not_lt.mp`; `push_neg` is deprecated, use
+  `push Not`. Two cosmetic linter warnings remain (unused `[NeZero N]`
+  in the F1a iff lemmas).
+- Next: F1d (analyticOrderAt = 1 at trivial zeros, via the
+  `Γ(w) = Γ(w+n+1)/∏(w+j)` local form), then F2/F3.
+- **F1d part 1 + part 2 PROVED (Dec 9, ~14:50 CST).** `lake build
+  ExplicitFormulaCore.TrivialZeros` exit 0 (log `/tmp/tz8.log`),
+  `#print axioms` for all 5 new theorems: only [propext,
+  Classical.choice, Quot.sound], zero sorryAx. Proved:
+  `Gamma_add_natCast` (Γ recurrence), `analyticAt_prod_linear`
+  (finite products of linear factors are analytic),
+  `Gamma_inv_eventuallyEq_mul` (`(Γ w)⁻¹ = (w - w₀)·θ(w)` near
+  `w₀ = -n`, θ analytic, θ(w₀) ≠ 0), and
+  `gammaFactor_inv_eventuallyEq_mul_even/odd` (`ψ(s) = 1/γ(s) =
+  (s - s₀)·η(s)` near `s₀ = -2n` / `-(2n+1)`, η analytic,
+  η(s₀) ≠ 0, with `η(s) = π^{s/2}·(1/2)·θ(s/2)` resp.
+  `π^{(s+1)/2}·(1/2)·θ((s+1)/2)`). Lessons: `AnalyticAt.div_const`
+  takes the constant implicitly (drop the explicit arg);
+  `AnalyticAt.comp` unifies `?g (?f ?x)` badly against a
+  beta-reduced application — pass `(g := …) (f := …) (x := …)`
+  explicitly; `AnalyticAt.mul_const` does not exist — use
+  `.mul analyticAt_const`; `Complex.cpow_neg` needs the exponent
+  as a genuine negation (`-s/2` is `(-s)/2`, rewrite to `-(s/2)`
+  first); `s/2 - -n` is NOT defeq to `s/2 + n` (keep the
+  `w - -n` form from the `Γ`-identity); un-beta-reduced
+  `hball` equalities need a beta-reduced type ascription to `rw`
+  with them. Next: F1d order theorems
+  (`analyticOrderAt (LFunction χ) s₀ = 1` at trivial zeros, via
+  `AnalyticAt.analyticOrderAt_eq_natCast` with `g = ξ·η`).
+- **F1d COMPLETE (Dec 9, ~14:55 CST).** `lake build
+  ExplicitFormulaCore.TrivialZeros` exit 0 (log `/tmp/tz11.log`),
+  `#print axioms` for both: only [propext, Classical.choice,
+  Quot.sound], zero sorryAx. Proved:
+  `analyticOrderAt_LFunction_trivial_even/odd`
+  (`analyticOrderAt (LFunction χ) s₀ = ((1:ℕ):ℕ∞)` at
+  `s₀ = -2n` / `-(2n+1)`, primitive χ ≠ 1, via
+  `analyticOrderAt_eq_natCast` with `g = ξ·η`; the local identity
+  `L z = (z - s₀)·(ξ z·η z)` uses `ξ = L·γ` off `s₀` plus the
+  distance argument `‖z - s₀‖ = 2|n - m| ≥ 2` for a distinct
+  trivial zero, via `Complex.abs_re_le_norm`). Lessons: new
+  theorems must go BEFORE `end ExplicitFormulaCore` (line 561
+  closes the namespace; appending after it loses `N` and all
+  section variables); in the distance argument, `hz` gives
+  `‖z - s₀‖ < min ε 1`, so extract `< 1` via
+  `lt_of_lt_of_le hz (min_le_right ε 1)` first. **F1 DONE.**
+  Next: F2 local factorizations (Stage D + kernel Laurent
+  coefficients at `s = 0` / `s = -1`), then F3 assembly.
+- **F2 bridge PROVED (Dec 9, ~15:00 CST).** `lake build
+  ExplicitFormulaCore.TrivialZeros` exit 0 (log `/tmp/tz14.log`),
+  `#print axioms`: only [propext, Classical.choice, Quot.sound],
+  zero sorryAx. Proved:
+  `analyticOrderAt_LFunction_nontrivialZero` — at `ρ₀ : LZeros χ`
+  (χ ≠ 1), `∃ m > 0, analyticOrderAt (LFunction χ) ρ₀.1 = (m:ℕ∞)
+  ∧ LZeroMultiplicity χ ρ₀.1 = (m:ℤ)`. Proof: order `≠ 0` via
+  `AnalyticAt.analyticOrderAt_ne_zero` (`L ρ₀.1 = 0`); order `≠ ⊤`
+  via the identity principle (`analyticOrderAt_eq_top` +
+  `AnalyticOnNhd.eqOn_zero_of_preconnected_of_frequently_eq_zero`
+  on `closedBall 2 (‖ρ₀.1 - 2‖ + 1)`) against
+  `LFunction_ne_zero_of_one_le_re` at `s = 2`; then
+  `WithTop.ne_top_iff_exists` + `MeromorphicOn.AnalyticOnNhd.divisor_apply`.
+  Lessons: `WithTop.ne_top_iff_exists.mp` gives `↑m = order`
+  (NOT `order = ↑m`) — use `hm.symm` / `rw [← hm]`;
+  `LFunction_ne_zero_of_one_le_re` takes `χ` explicitly first;
+  the divisor computation closes with
+  `simp only [ENat.map, WithTop.map_coe, WithTop.untop₀_coe]`
+  (plain `simp` leaves `(ENat.map Nat.cast ↑m).untop₀ = ↑m`);
+  after `rw [← hm, h]` the goal `↑(0:ℕ) = 0` closes with
+  `exact Nat.cast_zero` (plain `simp` leaves `0 = 0` unsolved).
+  **F1 + F2 bridge DONE.** Remaining: F2 per-pole local
+  factorizations (`∃ h, DifferentiableAt ℂ h ρ ∧
+  (f - pp ρ) =ᶠ[𝓝[≠] ρ] h` for each pole kind — nontrivial zeros
+  now unlocked via Stage D + this bridge + kernel analyticity;
+  `s = 0`/`s = -1` double poles need the kernel Laurent
+  coefficients; trivial zeros via Stage D (m = 1) + kernel
+  analytic) and F3 assembly (`g` from the F2 `h`s as sketched
+  above) → `perronPoleData_of_primitive`.

@@ -25,3 +25,4 @@ import ExplicitFormulaCore.HorizontalBound
 import ExplicitFormulaCore.Rectangle
 import ExplicitFormulaCore.RectanglePoles
 import ExplicitFormulaCore.GoodHeight
+import ExplicitFormulaCore.TrivialZeros
