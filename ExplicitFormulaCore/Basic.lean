@@ -3,6 +3,7 @@ import Mathlib.NumberTheory.LSeries.DirichletContinuation
 import Mathlib.NumberTheory.LSeries.Dirichlet
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import Mathlib.Algebra.Order.Floor.Semiring
+import Mathlib.Analysis.Meromorphic.Divisor
 
 /-!
 # Explicit-formula core — basic definitions and first proved pieces
@@ -97,6 +98,19 @@ import). The 985 file `ZeroAbsPow.lean` states the same lemma
 theorem zero_abs_pow {x : ℝ} (hx : 0 < x) {ρ : ℂ} (hρ : ρ.re = 1 / 2) :
     ‖(x : ℂ) ^ ρ‖ = Real.sqrt x := by
   rw [Complex.norm_cpow_eq_rpow_re_of_pos hx, hρ, Real.sqrt_eq_rpow]
+
+/-- Multiplicity of `ρ` as a zero of `L(s, χ)`: the divisor of
+`LFunction χ` at `ρ` (the order of vanishing; `0` off the zero set).
+The residue theorem weights each zero by this multiplicity, while
+the proved (Z) bound `zeroSum_tsum_bound_aux` sums each distinct
+zero once — the gap between the two is the multiplicity lemma.
+(Moved verbatim from `SmoothedBound.lean`, Dec 9, 2026, to break the
+import cycle: `Spec.lean` needs `LZeroMultiplicity` for the
+multiplicity-weighted `explicitFormula_truncated`, but
+`SmoothedBound.lean` imports `Spec.lean`. Same name, same namespace,
+same statement text.) -/
+noncomputable def LZeroMultiplicity (χ : DirichletCharacter ℂ N) (ρ : ℂ) : ℤ :=
+  MeromorphicOn.divisor (DirichletCharacter.LFunction χ) Set.univ ρ
 
 /-- The negative logarithmic derivative of `LFunction χ` is the Dirichlet
 series of `Λ` twisted by `χ`, for `Re s > 1`. This is Mathlib's
